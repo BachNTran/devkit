@@ -2,11 +2,11 @@
 // designed group with a clear active tab, and a compact status cluster; repo links behind one button. Plus the two pages it opens that are not
 // a canvas: Docs (the repos' own READMEs, DOC-9) and Releases.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { BookOpen, Boxes, ChevronDown, ChevronRight, FlaskConical, FolderGit2, KanbanSquare, Lock, Network, Package, PanelLeft, Search, X } from 'lucide-react';
+import { BookOpen, Boxes, ChevronRight, FlaskConical, FolderGit2, KanbanSquare, Lock, Network, Package, PanelLeftClose, PanelLeftOpen, Search, X } from 'lucide-react';
 import { useStore, useCurrent } from '../store';
 import { statusColor, statusLabel, layerColor } from '../lib/theme';
 import { relTime, useIsPhone } from '../lib/hooks';
-import { IconButton, Kbd, Mark, Md, OriginBadge } from './bits';
+import { Kbd, Mark, Md, OriginBadge } from './bits';
 import { itemOrigin, moduleOrigin, releaseOrigin, ORIGIN } from '../lib/origin';
 import { goItem } from '../lib/actions';
 import { AgentsBadge } from './Agents';
@@ -74,17 +74,14 @@ export function usePrimaryGo() {
   };
 }
 
-/** DIA-15, DIA-17: desktop — brand, the page tabs as one designed group, search, a compact status cluster.
+/** DIA-15, DIA-17, WI-0059: desktop — the page rail on the left (NavRail) under a slim top bar (GlobalBar).
  *  Phone — a bottom tab bar; the status cluster and repo links sit in the menu drawer. */
 export function PrimaryBar() {
   const page = useStore((s) => s.page);
-  const set = useStore((s) => s.set);
-  const rail = useStore((s) => s.rail);
   const { facet } = useCurrent();
   const phone = useIsPhone();
   const active = activeTab(page, facet?.viewpoint);
   const go = usePrimaryGo();
-  const mac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 
   if (phone)
     return (
@@ -100,29 +97,69 @@ export function PrimaryBar() {
       </nav>
     );
 
+  return <NavRail active={active} go={go} />;
+}
+
+/** WI-0059: pages by group (DIA-18), content first; a new page joins a group, so the rail grows downwards. */
+const GROUPS: { id: 'content' | 'devkit'; label: string; tabs: Tab[] }[] = [
+  { id: 'content', label: 'Content', tabs: ['system', 'work', 'releases', 'docs'] },
+  { id: 'devkit', label: 'Dev kit', tabs: ['devkit'] },
+];
+
+/** WI-0059: the slim top bar — who and what (brand, the dev kit build), how things stand, who is talking. */
+export function GlobalBar() {
   return (
-    <div className="relative z-40 flex h-14 min-w-0 shrink-0 items-center gap-2 border-b border-line bg-[#0d1210] px-2 xl:gap-3 xl:px-3" data-testid="primary-bar">
-      <IconButton label={rail ? 'Hide module tree' : 'Show module tree'} onClick={() => set({ rail: !rail })}><PanelLeft size={16} /></IconButton>
+    <div className="relative z-40 flex h-12 min-w-0 shrink-0 items-center gap-3 border-b border-line bg-[#0d1210] px-3" data-testid="top-bar">
       <Mark />
       <KitVersion />
-      <nav aria-label="Pages" className="fx-tabs ml-1" role="tablist">
-        {TABS.map(({ id, label, icon: I }) => (
-          <button key={id} role="tab" aria-selected={id === active} data-testid={`tab-${id}`} onClick={() => go(id)} className="fx-tab whitespace-nowrap" title={label} aria-label={label}>
-            <I size={15} className="shrink-0 text-dim" />
-            <span className="max-lg:hidden">{label}</span>
-          </button>
-        ))}
-      </nav>
-      <ReposMenu />
-      <button data-testid="search" onClick={() => set({ palette: true })}
-        aria-label="Search" title={`Search (${mac ? '⌘' : 'Ctrl'}+K)`}
-        className="ml-auto flex h-9 shrink-0 items-center gap-2 rounded-lg border border-line bg-black/20 px-2.5 text-sm text-dim transition-colors hover:border-line2 hover:text-mute 2xl:w-[240px]">
-        <Search size={14} />
-        <span className="max-2xl:hidden">Search</span>
-        <span className="ml-auto flex gap-0.5 max-2xl:hidden"><Kbd>{mac ? '⌘' : 'Ctrl'}</Kbd><Kbd>K</Kbd></span>
-      </button>
-      <StatusCluster />
+      <div className="ml-auto flex min-w-0 items-center gap-1.5">
+        <StatusCluster />
+        <AgentsBadge />
+        <ChatBadge />
+      </div>
     </div>
+  );
+}
+
+/** WI-0059: the page rail, collapsible (icons with a caption, or icons beside labels), grouped content / dev kit. */
+function NavRail({ active, go }: { active: Tab; go: (t: Tab) => void }) {
+  const wide = useStore((s) => s.nav);
+  const set = useStore((s) => s.set);
+  const mac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+  const item = (id: Tab) => {
+    const { label, icon: I } = TABS.find((t) => t.id === id)!;
+    return (
+      <button key={id} role="tab" aria-selected={id === active} data-testid={`tab-${id}`} onClick={() => go(id)} title={label}
+        className={`fx-nav ${wide ? 'is-wide' : ''}`}>
+        <I size={17} className="shrink-0" />
+        <span className="fx-nav-label">{label}</span>
+      </button>
+    );
+  };
+  return (
+    <nav aria-label="Pages" data-testid="primary-bar" data-wide={wide ? '1' : '0'}
+      className={`flex shrink-0 flex-col border-r border-line bg-[#0d1210] py-2 transition-[width] duration-150 ${wide ? 'w-[180px] px-2' : 'w-[68px] px-1.5'}`}>
+      <button data-testid="search" onClick={() => set({ palette: true })} title={`Search and commands (/ or ${mac ? '⌘' : 'Ctrl'}+K)`} aria-label="Search"
+        className={`fx-nav mb-1 ${wide ? 'is-wide' : ''}`}>
+        <Search size={17} className="shrink-0" />
+        <span className="fx-nav-label">Search</span>
+        {wide && <span className="ml-auto"><Kbd>/</Kbd></span>}
+      </button>
+      <div role="tablist" aria-orientation="vertical" className="no-scrollbar flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto">
+        {GROUPS.map((g) => (
+          <div key={g.id} className="flex flex-col gap-0.5" data-nav-group={g.id}>
+            <div className={`fx-nav-group ${g.id === 'devkit' ? 'is-kit' : ''}`}>{g.label}</div>
+            {g.tabs.map(item)}
+            {g.id === 'content' && <ReposMenu wide={wide} />}
+          </div>
+        ))}
+      </div>
+      <button onClick={() => set({ nav: !wide })} data-testid="nav-toggle" aria-label={wide ? 'Collapse the page rail' : 'Expand the page rail'} title={wide ? 'Collapse' : 'Expand'}
+        className={`fx-nav mt-1 ${wide ? 'is-wide' : ''}`}>
+        {wide ? <PanelLeftClose size={16} className="shrink-0" /> : <PanelLeftOpen size={16} className="shrink-0" />}
+        <span className="fx-nav-label">{wide ? 'Collapse' : 'Expand'}</span>
+      </button>
+    </nav>
   );
 }
 
@@ -167,7 +204,7 @@ export function KitVersion({ compact = false }: { compact?: boolean }) {
 }
 
 /** Get started and every repo, behind one button (desktop) or in the drawer (phone). */
-function ReposMenu() {
+function ReposMenu({ wide }: { wide: boolean }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -178,11 +215,13 @@ function ReposMenu() {
   }, [open]);
   return (
     <div ref={ref} className="relative">
-      <button className={`fx-btn ${open ? 'is-on' : ''}`} onClick={() => setOpen(!open)} aria-expanded={open} data-testid="repos-menu">
-        <FolderGit2 size={13} className="text-dim" /> <span className="max-2xl:hidden">Repos</span> <ChevronDown size={13} className={`text-dim transition-transform ${open ? 'rotate-180' : ''}`} />
+      <button className={`fx-nav ${wide ? 'is-wide' : ''} ${open ? 'is-open' : ''}`} onClick={() => setOpen(!open)} aria-expanded={open} data-testid="repos-menu" title="Repos and get started">
+        <FolderGit2 size={17} className="shrink-0" />
+        <span className="fx-nav-label">Repos</span>
+        {wide && <ChevronRight size={13} className="ml-auto text-dim" />}
       </button>
       {open && (
-        <div className="absolute left-0 top-10 z-50 w-[300px] rounded-xl border border-line bg-s2 p-1.5 shadow-pop" onClick={() => setOpen(false)}>
+        <div className="absolute left-full top-0 z-50 ml-2 w-[300px] rounded-xl border border-line bg-s2 p-1.5 shadow-pop" onClick={() => setOpen(false)}>
           <QuickLinks />
         </div>
       )}

@@ -167,3 +167,31 @@ tests:
   file: test/write.test.ts
   verifies:
   - ENG-REQ-128
+- id: ENG-TC-129
+  title: Chat attachments
+  env: host
+  kind: unit
+  file: test/write.test.ts
+  verifies:
+  - ENG-REQ-129
+- id: ENG-TC-130
+  title: Attention queue
+  env: host
+  kind: unit
+  file: test/write.test.ts
+  verifies:
+  - ENG-REQ-130
+- id: ENG-TC-131
+  title: Review backlog and seen marks
+  env: host
+  kind: unit
+  file: test/write.test.ts
+  verifies:
+  - ENG-REQ-131
+- id: ENG-TC-132
+  title: Usage and cost from session logs
+  env: host
+  kind: unit
+  file: test/write.test.ts
+  verifies:
+  - ENG-REQ-132

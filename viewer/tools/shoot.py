@@ -197,12 +197,12 @@ def menu_items(page):
         .map(b => b.dataset.item + (b.getAttribute('aria-disabled') ? ':off' : ''))""")
 
 
-def pane_point(page):
+def pane_point(page, fx0=0.2):
     """A point on the empty canvas (no block, no link, no overlay)."""
-    return page.evaluate("""() => { const r = document.querySelector('[data-testid=canvas]').getBoundingClientRect();
-        for (let fy = 0.85; fy > 0.15; fy -= 0.07) for (let fx = 0.2; fx < 0.9; fx += 0.06) {
+    return page.evaluate("""(fx0) => { const r = document.querySelector('[data-testid=canvas]').getBoundingClientRect();
+        for (let fy = 0.85; fy > 0.15; fy -= 0.07) for (let fx = fx0; fx < 0.9; fx += 0.06) {
           const x = r.left + r.width * fx, y = r.top + r.height * fy, el = document.elementFromPoint(x, y);
-          if (el && el.classList.contains('react-flow__pane')) return { x, y }; } return null; }""")
+          if (el && el.classList.contains('react-flow__pane')) return { x, y }; } return null; }""", fx0)
 
 
 def centre(loc):
@@ -581,7 +581,7 @@ def checks(browser):
 
     # add a block and a link: draft ops, draft bar
     check('no draft bar on a facet without a draft', page.locator('[data-testid="draft-bar"]').count() == 0)
-    pt = pane_point(page)
+    pt = pane_point(page, 0.45)  # away from the canvas tools on the left
     page.mouse.dblclick(pt['x'], pt['y'])
     settle(page, 300)
     check('double-click on empty canvas adds a block and opens its editor', page.locator('[data-testid="dialog-edit"]').count() == 1)
@@ -594,6 +594,7 @@ def checks(browser):
           and d1.locator('[data-mark="draft-added"]').count() == 1)
     sx, sy = centre(node(page, 'd-1').locator('.react-flow__handle.source'))
     tx, ty = centre(node(page, 'trig').locator('.react-flow__handle.target'))
+    sx += 2  # the outer half of the handle: its centre sits on the block's edge, where the block itself is hit
     page.mouse.move(sx, sy)
     page.mouse.down()
     page.mouse.move((sx + tx) / 2, (sy + ty) / 2, steps=6)
@@ -700,6 +701,8 @@ def checks(browser):
     attach(page, 'checks-hubnote')
     page.goto(URL + '#fw-drv-sht3x--runtime')
     wait_ready(page)
+    page.locator('[data-testid="fit"]').click()  # the whole flow on screen: the blocks picked below are visible
+    settle(page, 400)
     page.locator('[data-testid="hub-feedback"]').click()
     settle(page, 200)
     check('Note button enters pick mode', page.locator('[data-testid="hub-pick-bar"]').count() == 1)
@@ -779,12 +782,19 @@ def checks(browser):
     page.locator('[data-testid="progress"]').click()
     settle(page, 250)
     pp = page.locator('[data-testid="progress-panel"]')
-    topics = page.evaluate("[...document.querySelectorAll('[data-testid=progress-topic]')].map(e => e.dataset.topic)")
-    check('progress panel is grouped by topic', set(['sensor-reads', 'scheduler', 'hub', 'board-b']) <= set(topics), str(topics))
+    rels = page.evaluate("[...document.querySelectorAll('[data-testid=progress-release]')].map(e => e.dataset.release)")
+    check('progress: each release in progress is its own group, the rest folded (WI-0058)', rels == ['R-0.2.0']
+          and page.locator('[data-testid="progress-planned"]').count() == 1 and page.locator('[data-testid="progress-loose"]').count() == 1, str(rels))
+    lanes = page.evaluate("[...document.querySelectorAll('[data-release=\"R-0.2.0\"] [data-testid=progress-diagram] [data-lane]')].map(l => l.dataset.lane + ':' + [...l.querySelectorAll('[data-item]')].map(i => i.dataset.item).join(','))")
+    check('progress: a small diagram, items as blocks in their phase lane', lanes == ['planned:', 'doing:WI-0001,WI-0004,WI-0006', 'review:WI-0003', 'done:WI-0002'], str(lanes))
+    check('progress: each block says who is on it', 'agent:fw-worker' in pp.locator('[data-item="WI-0001"]').inner_text() and page.locator('[data-testid="progress-bar"]').count() == 1)
     check('progress shows the last report with its files', pp.locator('[data-item="WI-0001"] [data-testid="progress-files"] span').count() == 3)
     check('progress shows open questions with context and what blocks', pp.locator('[data-testid="progress-question"]').count() >= 2
           and 're: ' in pp.locator('[data-testid="progress-question"]').first.inner_text() and pp.locator('[data-item="WI-0004"] [data-testid="progress-blocked"]').count() == 1
-          and pp.locator('[data-item="WI-0010"] [data-testid="progress-asked"]').count() == 1)
+          and pp.locator('[data-item="WI-0010"]').count() == 0)
+    pp.locator('[data-testid="progress-loose-toggle"]').click()
+    settle(page, 150)
+    check('progress: work outside a release unfolds with what was asked where', pp.locator('[data-item="WI-0010"] [data-testid="progress-asked"]').count() == 1)
     page.screenshot(path=os.path.join(SHOTS, 'desktop-21-progress.png'))
     pp.locator('[data-item="WI-0004"]').click()
     settle(page, 900)
@@ -821,11 +831,23 @@ def checks(browser):
     page.goto(URL)
     wait_ready(page)
     tabs = page.evaluate("[...document.querySelectorAll('[data-testid=primary-bar] [role=tab]')].map(t => t.dataset.testid + (t.getAttribute('aria-selected') === 'true' ? '*' : ''))")
-    check('primary bar has the five tabs, one active', [t.rstrip('*') for t in tabs] == ['tab-docs', 'tab-system', 'tab-work', 'tab-releases', 'tab-devkit'] and sum(t.endswith('*') for t in tabs) == 1, str(tabs))
+    check('primary bar has the five tabs, one active', sorted(t.rstrip('*') for t in tabs) == ['tab-devkit', 'tab-docs', 'tab-releases', 'tab-system', 'tab-work'] and sum(t.endswith('*') for t in tabs) == 1, str(tabs))
+    groups = page.evaluate("[...document.querySelectorAll('[data-testid=primary-bar] [data-nav-group]')].map(g => g.dataset.navGroup + ':' + [...g.querySelectorAll('[role=tab]')].map(t => t.dataset.testid.slice(4)).join(','))")
+    check('the page rail is on the left, grouped content then dev kit (WI-0059)', groups == ['content:system,work,releases,docs', 'devkit:devkit']
+          and page.locator('[data-testid="primary-bar"]').bounding_box()['x'] == 0 and page.locator('[data-testid="primary-bar"]').bounding_box()['width'] <= 72, str(groups))
+    page.locator('[data-testid="nav-toggle"]').click()
+    settle(page, 300)
+    nb = page.locator('[data-testid="primary-bar"]').bounding_box()
+    check('the rail expands to show labels beside the icons, and collapses again', nb['width'] >= 170 and page.locator('[data-testid="primary-bar"]').get_attribute('data-wide') == '1', str(nb))
+    page.locator('[data-testid="nav-toggle"]').click()
+    settle(page, 300)
+    tb = page.locator('[data-testid="top-bar"]')
+    check('the top bar keeps brand, dev kit version, status, agents and chat only', tb.count() == 1 and tb.locator('[data-testid="badge-devkit"]').count() == 1
+          and tb.locator('[data-testid="badge-status"]').count() == 1 and tb.locator('[role=tab]').count() == 0 and tb.bounding_box()['height'] <= 49)
     bt = lambda k: page.locator(f'[data-testid="badge-{k}"]').inner_text().replace('\n', ' ')
     check('badges show dev kit version, status, tests and open items', '0.4.0' in bt('devkit') and re.search(r'\d+/\d+', bt('tests')) is not None
           and bt('open').endswith('8'), f"{bt('devkit')} | {bt('status')} | {bt('tests')} | {bt('open')}")
-    kb, mb = page.locator('[data-testid="badge-devkit"]').bounding_box(), page.locator('[data-testid="primary-bar"]').bounding_box()
+    kb, mb = page.locator('[data-testid="badge-devkit"]').bounding_box(), page.locator('[data-testid="top-bar"]').bounding_box()
     check('the dev kit version sits beside the brand at the top', kb and kb['x'] < 260 and kb['y'] < mb['y'] + mb['height'], str(kb))
     page.locator('[data-testid="badge-devkit"]').click()
     settle(page, 200)
@@ -982,6 +1004,14 @@ def checks(browser):
         ap.locator('[data-agent="viewer"] [data-testid="agent-item"]').click()
         settle(page, 900)
         check('an agent jumps to its work item', 'Viewer: approve changed blocks' in page.locator('[data-testid="inspector-title"]').inner_text())
+        page.locator('[data-testid="progress"]').click()
+        settle(page, 300)
+        lv = page.locator('[data-testid="progress-panel"] [data-item="WI-0006"] [data-testid="progress-live"]')
+        check('progress blocks show what the agent on them is doing now, live (WI-0058)', lv.count() == 1 and 'now:' in lv.inner_text(), lv.inner_text() if lv.count() else 'none')
+        page.screenshot(path=os.path.join(SHOTS, 'desktop-35-release-progress.png'))
+        wide = page.evaluate("[...document.querySelectorAll('[data-testid=progress-release]')].filter(e => e.scrollWidth > e.clientWidth + 1 || e.getBoundingClientRect().right > document.querySelector('[data-testid=progress-panel]').getBoundingClientRect().right).length")
+        check('progress groups fit the panel (long questions wrap)', wide == 0, str(wide))
+        page.locator('[data-testid="progress-panel"] [aria-label="Close"]').click()
         ctx.close()
 
         # WI-0018: chat with the agents (fresh page, fresh thread)
@@ -1014,6 +1044,15 @@ def checks(browser):
         check('the owner writes to an agent, about a work item', CHAT['posts'] == [{'text': 'How far is the CRC item?', 'item': 'WI-0001'}]
               and page.locator('[data-testid="chat-msg"][data-from="human"]').count() == 2)
         page.screenshot(path=os.path.join(SHOTS, 'desktop-29-chat.png'))
+        page.locator('[data-testid="chat-input"]').fill('Discard both words, I think — but')
+        page.locator('[data-testid="chat-work"][data-kind="question"]').first.click()
+        settle(page, 900)
+        away = page.locator('[data-testid="chat-panel"]').count() == 0 and page.evaluate('location.hash') == '#workspace--work'
+        page.locator('[data-testid="back"]').click()
+        settle(page, 700)
+        check('back from a question returns to the chat with the half-written answer (WI-0065)', away and page.locator('[data-testid="chat-panel"]').count() == 1
+              and page.locator('[data-testid="chat-input"]').input_value() == 'Discard both words, I think — but')
+        page.locator('[data-testid="chat-input"]').fill('')
         page.keyboard.press('Escape')
         settle(page, 200)
         check('Esc closes the chat', page.locator('[data-testid="chat-panel"]').count() == 0)
@@ -1035,7 +1074,7 @@ def checks(browser):
             page.goto(base + '#fw-drv-sht3x--runtime')
             wait_ready(page)
             settle(page, 400)
-            bad += [f'{w}: {x}' for x in page.evaluate('''() => { const out = []; for (const sel of ['[data-testid=primary-bar]', 'header']) {
+            bad += [f'{w}: {x}' for x in page.evaluate('''() => { const out = []; for (const sel of ['[data-testid=top-bar]', 'header']) {
                 const e = document.querySelector(sel); const r = e.getBoundingClientRect();
                 if (e.scrollWidth > e.clientWidth + 1) out.push(sel + ' scrolls ' + e.scrollWidth);
                 for (const k of e.querySelectorAll('button, [data-testid]')) { const q = k.getBoundingClientRect(); if (q.width && (q.right > r.right + 1 || q.left < r.left - 1)) { out.push(sel + ' > ' + (k.dataset.testid || k.textContent.slice(0, 20))); break; } } }
@@ -1171,6 +1210,95 @@ def checks(browser):
     page.goto(URL + '#fw-drv-sht3x--runtime')
     wait_ready(page)
     check('phone: no hint bar (no keyboard)', page.locator('[data-testid="hint-bar"]').count() == 0)
+    ctx.close()
+
+    # ---------------- WI-0065: navigation history (back and forward restore the context) ----------------
+    ctx = browser.new_context(**DESK)
+    page = ctx.new_page()
+    attach(page, 'checks-history')
+    page.goto(URL + '#fw-drv-sht3x--runtime')
+    wait_ready(page)
+    back = page.locator('[data-testid="back"]')
+    check('on-screen back is off on the first page', back.count() == 1 and back.is_disabled())
+    node(page, 'crc').click()
+    settle(page, 400)
+    page.locator('[data-testid="tree-fw.drv.rgbled"]').click()
+    settle(page, 800)
+    h_other = page.evaluate('location.hash')
+    page.keyboard.press('g')
+    page.keyboard.press('d')
+    settle(page, 300)
+    back.click()
+    settle(page, 600)
+    check('back closes the page and returns to the module', page.locator('[data-testid="docs-page"]').count() == 0 and page.evaluate('location.hash') == h_other)
+    back.click()
+    settle(page, 900)
+    check('back again returns to the driver with its block still selected', page.evaluate('location.hash') == '#fw-drv-sht3x--runtime'
+          and 'Both CRCs' in page.locator('[data-testid="inspector-title"]').inner_text())
+    page.go_forward()
+    settle(page, 900)
+    check('browser forward goes forward again', page.evaluate('location.hash') == h_other)
+    page.go_back()
+    settle(page, 900)
+    check('browser back works the same as the on-screen back', page.evaluate('location.hash') == '#fw-drv-sht3x--runtime')
+    page.locator('[data-testid="progress"]').click()
+    settle(page, 300)
+    page.locator('[data-testid="progress-question"]').first.click()
+    settle(page, 900)
+    jumped = page.locator('[data-testid="progress-panel"]').count() == 0 and page.evaluate('location.hash') == '#workspace--work'
+    back.click()
+    settle(page, 900)
+    check('back from an item returns to the Progress panel it was opened from', jumped and page.locator('[data-testid="progress-panel"]').count() == 1
+          and page.evaluate('location.hash') == '#fw-drv-sht3x--runtime')
+    ctx.close()
+
+    # ---------------- WI-0066: module context bar (where it belongs, what it is wired to) ----------------
+    ctx = browser.new_context(**DESK)
+    page = ctx.new_page()
+    attach(page, 'checks-context')
+    page.goto(URL + '#fw-drv-sht3x--runtime')
+    wait_ready(page)
+    cb = page.locator('[data-testid="context-bar"]')
+    check('context bar: up, repo, layer and siblings of the driver', cb.count() == 1 and 'Drivers' in cb.locator('[data-testid="ctx-up"]').inner_text()
+          and 'Firmware platform' in cb.locator('[data-testid="ctx-place"]').inner_text() and 'platform' in cb.locator('[data-testid="ctx-place"]').inner_text()
+          and '1 of 2' in cb.locator('[data-testid="ctx-siblings"]').inner_text(), cb.inner_text().replace('\n', ' | ') if cb.count() else 'none')
+    cb.locator('[data-testid="ctx-uses"]').click()
+    uses = page.evaluate("[...document.querySelectorAll('[data-testid=ctx-uses-list] [data-module]')].map(e => e.dataset.module)")
+    check('context bar: what it uses (interfaces it requires or implements)', uses == ['fw.iface.env_sensor', 'fw.hal.i2c', 'fw.hal.timer'], str(uses))
+    page.screenshot(path=os.path.join(SHOTS, 'desktop-34-context-bar.png'))
+    page.locator('[data-testid="ctx-uses-list"] [data-module="fw.hal.i2c"]').click()
+    settle(page, 800)
+    cb.locator('[data-testid="ctx-usedby"]').click()
+    used = page.evaluate("[...document.querySelectorAll('[data-testid=ctx-usedby-list] [data-module]')].map(e => e.dataset.module)")
+    check('context bar: who uses it', page.evaluate('location.hash').startswith('#fw-hal-i2c--') and set(used) == {'fw.drv.sht3x', 'thermo.board'}, str(used))
+    page.keyboard.press('Escape')
+    page.locator('[data-testid="ctx-usedby"]').click()
+    page.keyboard.press('h')
+    settle(page, 800)
+    check('h goes up to the parent', page.evaluate('location.hash').startswith('#fw-hal--'), page.evaluate('location.hash'))
+    page.keyboard.press('o')
+    settle(page, 800)
+    first = page.evaluate('location.hash')
+    page.keyboard.press('J')
+    settle(page, 800)
+    second = page.evaluate('location.hash')
+    page.keyboard.press('K')
+    settle(page, 800)
+    check('o goes down into the first module inside; J and K step through its siblings', first.startswith('#fw-hal-') and second != first and page.evaluate('location.hash') == first, f'{first} {second}')
+    go(page, 'workspace--overview')
+    check('the workspace root has no context bar', page.locator('[data-testid="context-bar"]').count() == 0)
+    ctx.close()
+    ctx = browser.new_context(**PHONE)
+    page = ctx.new_page()
+    page.goto(URL + '#fw-drv-sht3x--runtime')
+    wait_ready(page)
+    page.locator('[data-testid="context-open"]').tap()
+    settle(page, 300)
+    cbp = page.locator('[data-testid="context-bar"]')
+    check('phone: the context opens from one button in the module header, as full-width rows', cbp.count() == 1
+          and {'fw.drivers', 'fw.drv.rgbled', 'fw.hal.i2c', 'fw.hal.timer', 'fw.iface.env_sensor'} <= set(cbp.locator('[data-module]').evaluate_all('es => es.map(e => e.dataset.module)'))
+          and page.evaluate('document.scrollingElement.scrollWidth') <= 390)
+    page.screenshot(path=os.path.join(SHOTS, 'phone-19-context-bar.png'))
     ctx.close()
 
     # ---------------- WI-0051: dev kit or content on every element (DIA-18) ----------------
@@ -1349,12 +1477,12 @@ def checks(browser):
     page.goto(URL + '#thermo-alarm--runtime')
     wait_ready(page)
     h0 = page.evaluate('location.hash')
-    node(page, 'valid').tap(position={'x': 20, 'y': 6})  # the bottom tab bar may cover its lower half
+    node(page, 'sample').tap()
     settle(page, 700)
     sheet = page.locator('[data-testid="sheet"]')
     check('phone: tap opens bottom sheet without navigating', sheet.count() == 1 and page.evaluate('location.hash') == h0)
     check('phone: sheet is lean (Details closed)', sheet.locator('[data-testid="details-body"]').count() == 0 and sheet.locator('[data-testid="details-toggle"]').count() == 1)
-    nb = node(page, 'valid').bounding_box()
+    nb = node(page, 'sample').bounding_box()
     sb = sheet.bounding_box()
     check('phone: selected node stays visible above the sheet', nb and sb and nb['y'] + nb['height'] <= sb['y'] + 1 and nb['y'] >= 100, f'node bottom {nb and round(nb["y"] + nb["height"])} sheet top {sb and round(sb["y"])}')
     small = page.evaluate('''() => { const out=[]; document.querySelectorAll('header button, [role=tablist] button, [data-testid=module-header] button, [data-testid=sheet] [aria-label=Close], [data-testid=approve], [data-testid=open], [data-testid=sheet-handle], [data-testid=details-toggle]').forEach(b => {

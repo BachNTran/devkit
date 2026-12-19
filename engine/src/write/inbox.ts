@@ -10,6 +10,7 @@ import YAML from "yaml";
 import type { Built } from "../core/model.ts";
 import type { InboxEntry as InboxEntryFile, InboxTarget as InboxTargetFile } from "../../../contract/files.generated.ts";
 import { LIMITS } from "./limits.ts";
+import { decodePasted, PASTE_LIMITS } from "./attach.ts";
 import { safeWrite, WriteError, withWriteLock } from "./files.ts";
 
 // the inbox formats are the generated ones (contract, from inbox.schema.json; WI-0038)
@@ -18,26 +19,14 @@ export type InboxTarget = InboxTargetFile;
 export type InboxTargetKind = InboxTarget["kind"];
 export interface InboxImage { type?: string; data: string } // data: base64 or a data: URL
 
-const IMAGE_EXT: Record<string, string> = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp", "image/gif": "gif" };
 /** 4 images of 5 MB fit the server's 30 MB inbox body cap once base64 encoded; `open` caps unfiled entries. */
-export const INBOX_LIMITS = { images: LIMITS.images, imageBytes: 5_000_000, text: LIMITS.text, targets: LIMITS.targets, open: 200 };
+export const INBOX_LIMITS = { images: PASTE_LIMITS.count, imageBytes: PASTE_LIMITS.bytes, text: LIMITS.text, targets: LIMITS.targets, open: 200 };
 
 export function inboxDir(built: Built): string {
   return path.join(workspaceWorkDir(built) ?? path.join(built.root, "work"), "inbox");
 }
 
-function decode(img: InboxImage, i: number): { ext: string; bytes: Buffer } {
-  let type = img.type ?? "";
-  let b64 = typeof img.data === "string" ? img.data : "";
-  const m = /^data:([^;,]+);base64,(.*)$/s.exec(b64);
-  if (m) { type = m[1] ?? ""; b64 = m[2] ?? ""; }
-  const ext = IMAGE_EXT[type];
-  if (!ext) throw new WriteError(`image ${i + 1}: type '${type || "?"}' is not png, jpeg, webp or gif`);
-  const bytes = Buffer.from(b64, "base64");
-  if (!bytes.length) throw new WriteError(`image ${i + 1} is empty`);
-  if (bytes.length > INBOX_LIMITS.imageBytes) throw new WriteError(`image ${i + 1} is over ${INBOX_LIMITS.imageBytes / 1e6} MB`);
-  return { ext, bytes };
-}
+const decode = (img: InboxImage, i: number) => decodePasted(img, i, { imagesOnly: true });
 
 function cleanTarget(t: unknown): InboxTarget {
   const o = (t && typeof t === "object" ? t : {}) as Record<string, unknown>;

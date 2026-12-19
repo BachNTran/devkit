@@ -1,8 +1,8 @@
 {
   "devkit": 1,
   "module": "devkit",
-  "hash": "sha256:4cc12625b2875b6bd35a39c50be807720574c3ed51d9498adb684bf8752b8ab5",
-  "closure": "sha256:5eab9929eeda08f44d297e421bc2b0977317d5c033afc18132b5c0c995e0ed56",
+  "hash": "sha256:efb3ce9a5ca011d2b2e6adee1a84c82aea9f579fcc59e53b668196ec47a4c49a",
+  "closure": "sha256:152c8fa22d19f70d492340029562ce527295265b8b95e2b3e08abc6aafc1a746",
   "files": [
     {
       "path": "GLOSSARY.md",
@@ -17,7 +17,7 @@
     {
       "path": "SPEC.md",
       "role": "deliverable",
-      "sha256": "6890b059ca60ebf41c7fec2aabd564ee7cd77546a40f779a2ab7faa2b20ba92f"
+      "sha256": "dacf22cd79448f229bd1e61bc516f94fe9bc2cfa637a2574c1bbcabf771c18c0"
     },
     {
       "path": "docs/architecture/README.md",

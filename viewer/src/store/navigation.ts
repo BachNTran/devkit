@@ -9,7 +9,7 @@ let toastId = 0;
 
 export const navigationSlice: Slice<
   'model' | 'ix' | 'error' | 'module' | 'facet' | 'selected' | 'palette' | 'diag' | 'drawer' | 'rail' | 'info' | 'sheet' | 'fitNonce'
-  | 'focus' | 'reviewIdx' | 'details' | 'keys' | 'release' | 'legend' | 'toast' | 'menu' | 'hubNote' | 'tool' | 'panel' | 'agents' | 'chat' | 'live' | 'page' | 'dialog'
+  | 'focus' | 'reviewIdx' | 'details' | 'keys' | 'release' | 'chatAgent' | 'histIdx' | 'legend' | 'nav' | 'toast' | 'menu' | 'hubNote' | 'tool' | 'panel' | 'agents' | 'chat' | 'live' | 'page' | 'dialog'
   | 'setModel' | 'setError' | 'navigate' | 'select' | 'set' | 'fit' | 'focusNode' | 'say'
 > = (set, get) => ({
   model: null,
@@ -30,7 +30,10 @@ export const navigationSlice: Slice<
   details: false,
   keys: false,
   release: null,
+  chatAgent: 'director',
+  histIdx: 0,
   legend: false,
+  nav: false,
   toast: null,
   menu: null,
   hubNote: null,
@@ -72,14 +75,8 @@ export const navigationSlice: Slice<
       page: null,
       tool: 'select',
     });
-    if (!opts?.fromHash) {
-      const h = ix.viewSlug(r.module, r.facet);
-      try {
-        if (location.hash.slice(1) !== h) location.hash = h;
-      } catch {
-        /* sandbox without location access */
-      }
-    }
+    // the URL and the history entry are written by lib/history (WI-0065)
+    void opts?.fromHash;
   },
 
   select: (id) => set({ selected: id, sheet: id ? get().sheet : 'mid', info: false }),

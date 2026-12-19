@@ -22,6 +22,9 @@ provides:
       - { name: importRepo, signature: "importRepo(built, { url, id?, path?, branch? }): Promise<ImportResult>", summary: "git clone --recurse-submodules into the workspace, then add it to the workspace file (SPEC §1.3)" }
       - { name: postAgent, signature: "postAgent(built, { id, role?, item?, release?, doing?, state? })", summary: "Live agent status, work/agents/<id>.yaml (SPEC §4.5); listAgents, agentsFeed beside it" }
       - { name: postChat, signature: "postChat(built, agent, { from, text, item? })", summary: "Chat with an agent, work/chat/<agent>.yaml (SPEC §4.6); readChat, listChats beside it" }
+      - { name: attention, signature: "attention(built, { now? })", summary: "The owner's attention queue from every store, ranked and grouped by topic (SPEC §4.7); read-only" }
+      - { name: reviewBacklog, signature: "reviewBacklog(built, owner?)", summary: "Unseen items, modules and docs with links (SPEC §4.8); markSeen beside it writes .devkit/records/seen/<owner>.json" }
+      - { name: usage, signature: "usage(built, { item?, release?, from?, to?, logs? })", summary: "Session-log token usage by role, item, release, model, session, priced from usage.yaml (SPEC §4.9); read-only" }
       - { name: recordVersion, signature: "recordVersion(built, repo, { bump } | { set }, { by?, now? })", summary: "Write a repo's version: and its version manifest (SPEC §1.1)" }
 requires:
   - { interface: "engine.core#model_api", as: core }

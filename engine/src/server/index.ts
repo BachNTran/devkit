@@ -18,7 +18,10 @@ import { importRepo } from "../write/importrepo.ts";
 import { ArtifactError, readArtifact } from "../core/artifact.ts";
 import { agentsDir, agentsFeed, postAgent } from "../write/agents.ts";
 import { parseRequest, queryOf, REQUESTS } from "./requests.ts";
-import { chatDir, listChats, postChat, readChat } from "../write/chat.ts";
+import { attention } from "../write/attention.ts";
+import { markSeen, reviewBacklog } from "../write/backlog.ts";
+import { usage } from "../write/usage.ts";
+import { chatAttachment, chatDir, listChats, postChat, readChat } from "../write/chat.ts";
 
 export interface ServeOptions {
   root: string; port?: number; host?: string; viewerDir?: string; quiet?: boolean;
@@ -32,7 +35,7 @@ export interface ServeOptions {
   maxBody?: number; maxInboxBody?: number;
 }
 
-/** Default body caps: JSON writes, and a hub note with up to INBOX_LIMITS.images base64 images. */
+/** Default body caps: JSON writes, and a hub note or chat message with up to 4 base64 files (inbox and chat). */
 export const BODY_LIMITS = { body: 5_000_000, inbox: 30_000_000 };
 
 class BodyTooLarge extends Error {}
@@ -149,6 +152,10 @@ export function createApp(opts: ServeOptions) {
           }
         }
         case "GET /agents": return send(res, 200, agentsFeed(built()));
+        case "GET /attention": return send(res, 200, attention(built())); // SPEC §4.7
+        case "GET /backlog": return send(res, 200, reviewBacklog(built(), parseRequest(REQUESTS.backlogQuery, queryOf(url)).owner)); // SPEC §4.8
+        case "GET /usage": return send(res, 200, usage(built(), parseRequest(REQUESTS.usageQuery, queryOf(url)))); // SPEC §4.9; logs: DEVKIT_CLAUDE_LOGS
+        case "POST /seen": return send(res, 200, markSeen(built(), parseRequest(REQUESTS.seen, await body(req, opts.maxBody))));
         case "POST /agents": {
           const b = parseRequest(REQUESTS.agent, await body(req, opts.maxBody));
           const agent = postAgent(built(), b);
@@ -159,10 +166,22 @@ export function createApp(opts: ServeOptions) {
         case "GET /chat/:":
           return send(res, 200, readChat(built(), parts[2] ?? "", { as: "human", since: parseRequest(REQUESTS.chatQuery, queryOf(url)).since }));
         case "POST /chat/:": {
-          const b = parseRequest(REQUESTS.chat, await body(req, opts.maxBody));
-          const message = postChat(built(), parts[2] ?? "", { from: "human", text: b.text, item: b.item }); // the hub always speaks as the owner
+          const b = parseRequest(REQUESTS.chat, await body(req, opts.maxInboxBody ?? BODY_LIMITS.inbox));
+          const message = postChat(built(), parts[2] ?? "", { from: "human", text: b.text, item: b.item, attachments: b.attachments }); // the hub always speaks as the owner
           chatChanged(parts[2]);
           return send(res, 200, { message });
+        }
+        case "GET /chat/:/files/:": {
+          // an attachment (SPEC §4.6): only a file a message of that thread names, from chat/<agent>/ only
+          const a = chatAttachment(built(), parts[2] ?? "", parts[4] ?? "");
+          if (!a) return send(res, 404, { error: `no attachment '${parts[4]}' in chat '${parts[2]}'` });
+          res.writeHead(200, {
+            "Content-Type": a.image ? a.type : "application/octet-stream", "Content-Length": a.bytes,
+            "Content-Disposition": `${a.image ? "inline" : "attachment"}; filename*=UTF-8''${encodeURIComponent(a.name)}`,
+            "X-Content-Type-Options": "nosniff", "Content-Security-Policy": "default-src 'none'; sandbox",
+          });
+          fs.createReadStream(a.path).on("error", () => res.destroy()).pipe(res);
+          return;
         }
         case "POST /chat/:/read": {
           const t = readChat(built(), parts[2] ?? "", { as: "human", since: Number.MAX_SAFE_INTEGER, markRead: true });

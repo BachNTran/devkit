@@ -136,10 +136,11 @@ export function useFraming(a: {
       const b = boxes(id);
       if (!b) return;
       const { nb, rect } = b;
-      const m = 24;
-      if (nb.width > rect.width - 2 * m || nb.height > rect.height - 2 * m) return centreOn(id);
-      const dx = nb.right > rect.right - m ? rect.right - m - nb.right : nb.left < rect.left + m ? rect.left + m - nb.left : 0;
-      const dy = nb.bottom > rect.bottom - m ? rect.bottom - m - nb.bottom : nb.top < rect.top + m ? rect.top + m - nb.top : 0;
+      // clear of the sketch and zoom tools on the left and the hint bar at the bottom
+      const m = 24, ml = 64, mb = 60;
+      if (nb.width > rect.width - m - ml || nb.height > rect.height - m - mb) return centreOn(id);
+      const dx = nb.right > rect.right - m ? rect.right - m - nb.right : nb.left < rect.left + ml ? rect.left + ml - nb.left : 0;
+      const dy = nb.bottom > rect.bottom - mb ? rect.bottom - mb - nb.bottom : nb.top < rect.top + m ? rect.top + m - nb.top : 0;
       if (!dx && !dy) return;
       const vp = rf.getViewport();
       rf.setViewport({ x: vp.x + dx, y: vp.y + dy, zoom: vp.zoom }, { duration: dur });

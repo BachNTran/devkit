@@ -8,7 +8,7 @@ import type { TravelerFile } from "../../core/types.ts";
 import { approve } from "../approve.ts";
 import { diffSinceApproval } from "../diff.ts";
 import { upsertFacet } from "../facetfile.ts";
-import { listChats, postChat, readChat } from "../chat.ts";
+import { CHAT_KEEP, chatAttachment, listChats, postChat, readChat } from "../chat.ts";
 import { lockFile, safeRemove, safeWrite, withWriteLock, WriteError } from "../files.ts";
 import { OUTPUT_KEEP } from "../verify.ts";
 import { spawn } from "node:child_process";
@@ -24,6 +24,9 @@ import { makeGitRepo } from "../../../test/helpers.ts";
 import { addFeedback, resolveFeedback } from "../feedback.ts";
 import { discardDraft, fileDraftWork, putDraft } from "../drafts.ts";
 import { addInbox, fileInbox, inboxDir, listInbox } from "../inbox.ts";
+import { attention, ATTENTION_FORMULA } from "../attention.ts";
+import { markSeen, reviewBacklog } from "../backlog.ts";
+import { rateFor, usage } from "../usage.ts";
 
 const traveler = (root: string, dir: string): TravelerFile => JSON.parse(read(root, `${dir}/traveler.json`));
 
@@ -586,6 +589,41 @@ describe("chat with agents (WI-0018)", () => {
   });
 });
 
+describe("chat attachments (WI-0048)", () => {
+  it("ENG-TC-129 files beside the thread, named by message, served only when named, never hashed", () => {
+    const root = tempCopy();
+    const hash0 = buildModel(root).modules.workspace.hash;
+    const png = Buffer.from("89504e470d0a1a0a", "hex");
+    const m = postChat(buildWorkspace(root), "director", { from: "human", text: "", attachments: [
+      { data: `data:image/png;base64,${png.toString("base64")}`, name: "../../shot.png" },
+      { type: "text/html", data: Buffer.from("<script>x</script>").toString("base64"), name: 'notes "a".html' },
+    ] });
+    expect(m.attachments).toEqual([
+      { name: "shot.png", file: "1-1.png", type: "image/png", bytes: 8, image: true },
+      { name: "notes _a_.html", file: "1-2.html", type: "text/html", bytes: 18, image: false },
+    ]);
+    expect(fs.readFileSync(path.join(root, "work/chat/director/1-1.png"))).toEqual(png);
+    expect(chatAttachment(buildWorkspace(root), "director", "1-2.html")).toMatchObject({ image: false, path: fs.realpathSync(path.join(root, "work/chat/director/1-2.html")) });
+    expect(chatAttachment(buildWorkspace(root), "director", "9-1.png")).toBeUndefined(); // no message names it
+    expect(chatAttachment(buildWorkspace(root), "director", "../director.yaml")).toBeUndefined();
+    expect(() => chatAttachment(buildWorkspace(root), "../x", "1-1.png")).toThrow(/bad agent id/);
+    const many = Array.from({ length: 5 }, () => ({ data: png.toString("base64") }));
+    expect(() => postChat(buildWorkspace(root), "director", { from: "human", text: "x", attachments: many })).toThrow(/more than 4/);
+    expect(() => postChat(buildWorkspace(root), "director", { from: "human", text: "x", attachments: [{ data: "" }] })).toThrow(/attachment 1 is empty/);
+    expect(() => postChat(buildWorkspace(root), "director", { from: "human", text: "x", attachments: [{ data: Buffer.alloc(5_000_001).toString("base64") }] })).toThrow(/over 5 MB/);
+    expect(() => postChat(buildWorkspace(root), "director", { from: "human", text: "", attachments: [] })).toThrow(/needs `text` or an attachment/);
+    // the inbox keeps its images-only rule through the same decoder
+    expect(() => addInbox(buildWorkspace(root), { text: "x", images: [{ type: "text/html", data: "eA==" }] })).toThrow(/image 1: type 'text\/html' is not png/);
+    // a message dropping out of the last CHAT_KEEP takes its files with it
+    const t = YAML.parse(read(root, "work/chat/director.yaml"));
+    t.messages.push(...Array.from({ length: CHAT_KEEP - 1 }, (_, i) => ({ id: i + 2, at: "2026-12-19T10:00:00.000Z", from: "agent", text: "x" })));
+    write(root, "work/chat/director.yaml", YAML.stringify(t));
+    postChat(buildWorkspace(root), "director", { from: "agent", text: "one more" });
+    expect(fs.existsSync(path.join(root, "work/chat/director/1-1.png"))).toBe(false);
+    expect(buildModel(root).modules.workspace.hash).toBe(hash0);
+  });
+});
+
 describe("agent activity", () => {
   it("ENG-TC-128 activity log capped at 200, online within 90 s, beat touches updated only, never hashed", () => {
     const root = tempCopy();
@@ -611,5 +649,135 @@ describe("agent activity", () => {
     expect(() => logAgent(buildWorkspace(root), { id: "dir", text: "  " })).toThrow(/activity text/);
     expect(() => logAgent(buildWorkspace(root), { id: "dir", text: "a", kind: "nope" as never })).toThrow(/kind must be/);
     expect(buildModel(root).modules.workspace.hash).toBe(before.modules.workspace.hash);
+  });
+});
+
+describe("attention queue (WI-0045)", () => {
+  it("ENG-TC-130 ranks what waits on the owner from every store, grouped by topic", () => {
+    const root = tempCopy();
+    const now = new Date("2026-12-17T11:00:00Z"); // WI-0001's open question is 7 days old
+    edit(root, "work/items/WI-0002.yaml", "status: planned", "status: blocked\ntopic: bench");
+    write(root, "work/items/WI-0003.yaml", [
+      "id: WI-0003", "title: Pick a bus speed", "type: chore", "status: review", "topic: bench", "thread:",
+      '  - { at: "2026-12-17T10:00:00Z", from: "agent:w", kind: decision, open: true, text: "Use 400 kHz?" }',
+      '  - { at: "2026-12-17T10:30:00Z", from: "human:dev", kind: question, open: true, text: "Why not 100?" }',
+      '  - { at: "2026-12-17T10:40:00Z", from: "agent:w", kind: decision, text: "Closed one" }', ""].join("\n"));
+    addFeedback(buildWorkspace(root), { module: "plat.drv", text: "Retry once", by: "agent" });
+    addInbox(buildWorkspace(root), { text: "Look at WI-0003", targets: [{ kind: "item", item: "WI-0003" }], now });
+    postChat(buildWorkspace(root), "director", { from: "agent", text: "Need you", item: "WI-0001", now });
+    postChat(buildWorkspace(root), "quiet", { from: "human", text: "only mine" });
+    const built = buildWorkspace(root);
+    const q = attention(built, { now });
+    expect(q.formula).toBe(ATTENTION_FORMULA);
+    const all = q.groups.flatMap((g) => g.entries);
+    expect(q.total).toBe(all.length);
+    const kinds = all.map((e) => `${e.kind}:${e.source.id}`).sort();
+    const approvals = Object.values(built.model.modules).filter((m) => m.status === "verified" && !m.approved).map((m) => `approval:${m.id}`);
+    expect(kinds).toEqual([...approvals, "blocked:WI-0002", "chat:director", "decision:WI-0003", "feedback:" + built.model.feedback[0]!.id,
+      `inbox:${listInbox(built, "new")[0]!.id}`, "question:WI-0001", "review:WI-0003"].sort()); // the owner's own question and chat are not listed
+    const question = all.find((e) => e.kind === "question")!;
+    expect(question).toMatchObject({ topic: "general", impact: 5, urgency: 2, rank: 10, age: 7 * 86400, link: "/api/work/WI-0001",
+      source: { type: "item", id: "WI-0001", entry: 1 } }); // question 4 + 1 for the locked release; 7 days old
+    expect(all.find((e) => e.kind === "blocked")).toMatchObject({ topic: "bench", impact: 6, urgency: 1, rank: 6, at: null, age: null });
+    expect(all.find((e) => e.kind === "inbox")).toMatchObject({ topic: "bench", impact: 2, source: { item: "WI-0003" } });
+    expect(all.find((e) => e.kind === "chat")).toMatchObject({ topic: "general", impact: 3, link: "/api/chat/director" });
+    for (const g of q.groups) {
+      expect(g.entries.every((e) => e.topic === g.topic)).toBe(true);
+      expect(g.rank).toBe(Math.max(...g.entries.map((e) => e.rank)));
+    }
+    expect(q.groups.map((g) => g.rank)).toEqual([...q.groups.map((g) => g.rank)].sort((a, b) => b - a));
+  });
+});
+
+describe("review backlog (WI-0046)", () => {
+  it("ENG-TC-131 lists unseen items, modules and docs with links; seen marks live in the records dir", () => {
+    const root = tempCopy();
+    const ids = (owner?: string) => reviewBacklog(buildWorkspace(root), owner).entries.map((e) => `${e.kind}:${e.id}`);
+    const first = reviewBacklog(buildWorkspace(root));
+    const model = buildModel(root);
+    expect(first.entries.filter((e) => e.kind === "module").map((e) => e.id).sort()).toEqual(Object.keys(model.modules).sort());
+    expect(ids()).toContain("doc:plat/README.md");
+    expect(first.entries.some((e) => e.kind === "item")).toBe(false); // nothing done or in review yet
+    expect(first.entries.find((e) => e.id === "plat.drv")).toMatchObject({ change: "new", seen: null, link: "/api/modules/plat.drv",
+      links: { modules: ["plat.drv"], facets: expect.arrayContaining(["plat.drv#runtime"]), files: expect.arrayContaining(["plat/drv/src/drv.c"]) } });
+    const hash0 = JSON.stringify(Object.values(model.modules).map((m) => m.hash));
+    const at = new Date("2026-12-19T09:00:00Z");
+    expect(markSeen(buildWorkspace(root), { all: true, now: at }).marked).toBe(first.total);
+    expect(ids()).toEqual([]);
+    expect(ids("eve").length).toBe(first.total); // marks are per owner
+    expect(JSON.parse(read(root, ".devkit/records/seen/human.json")).modules["plat.drv"].at).toBe(at.toISOString());
+    expect(JSON.stringify(Object.values(buildModel(root).modules).map((m) => m.hash))).toBe(hash0);
+
+    edit(root, "plat/drv/src/drv.c", /$/, "\n// changed\n");
+    edit(root, "plat/README.md", /$/, "\nMore.\n");
+    edit(root, "work/items/WI-0001.yaml", "status: in_progress", "status: done");
+    postThread(buildWorkspace(root), "WI-0001", { from: "agent:worker", kind: "report", text: "done", files: ["plat/drv/src/drv.c"] });
+    const b = reviewBacklog(buildWorkspace(root));
+    expect(b.entries.map((e) => `${e.kind}:${e.id}`)).toEqual(["item:WI-0001", "module:plat.drv", "doc:plat/README.md"]); // a doc-only change is not a module entry
+    expect(b.entries[0]).toMatchObject({ change: "new", links: { modules: ["plat.drv"], files: ["plat/drv/src/drv.c"], facets: expect.arrayContaining(["plat.drv#runtime"]) } });
+    expect(b.entries[1]).toMatchObject({ change: "changed", seen: at.toISOString(), changed: ["plat/drv/src/drv.c"] });
+    expect(b.entries[2]).toMatchObject({ change: "changed", links: { modules: ["plat"], docs: ["plat/README.md"] } });
+    markSeen(buildWorkspace(root), { items: ["WI-0001"], docs: ["plat/README.md"] });
+    expect(ids()).toEqual(["module:plat.drv"]);
+    expect(() => markSeen(buildWorkspace(root), { items: ["WI-9"] })).toThrow(/unknown work item/);
+    expect(() => markSeen(buildWorkspace(root), { modules: ["nope"] })).toThrow(/unknown module/);
+    expect(() => markSeen(buildWorkspace(root), { docs: ["../x.md"] })).toThrow(/unknown doc/);
+    expect(() => reviewBacklog(buildWorkspace(root), "../x")).toThrow(/bad owner id/);
+  });
+});
+
+describe("usage and cost (WI-0047, WI-0055)", () => {
+  it("ENG-TC-132 reads usage from session logs, attributes it through agent windows, prices it by the rate in force", () => {
+    const root = tempCopy();
+    const logs = path.join(root, "..", path.basename(root) + "-logs");
+    const line = (o: Record<string, unknown>) => JSON.stringify(o);
+    const msg = (id: string, at: string, model: string, u: Record<string, number>, side = false) =>
+      line({ type: "assistant", sessionId: "s1", isSidechain: side, timestamp: at, message: { id, model, content: [{ type: "text", text: "SECRET CONTENT" }], usage: u } });
+    write(logs, "proj/s1.jsonl", [
+      msg("a", "2026-12-10T09:00:00Z", "m-a", { input_tokens: 1_000_000 }),                    // before any agent window: unattributed
+      msg("b", "2026-12-16T10:30:00Z", "m-a", { input_tokens: 10, output_tokens: 999 }),       // same message logged twice: the last line counts
+      msg("b", "2026-12-16T10:30:00Z", "m-a", { input_tokens: 1_000_000, output_tokens: 1_000_000 }),
+      "{broken", line({ type: "user", message: { content: "usage of nothing" } }),
+      msg("z", "2026-12-16T10:31:00Z", "m-a", { input_tokens: 0 }),
+      msg("u", "2026-12-16T10:32:00Z", "m-b", { input_tokens: 1_000_000 }),                    // no rate: unpriced
+    ].join("\n"));
+    write(logs, "proj/s1/subagents/agent-x.jsonl", msg("c", "2026-12-16T10:45:00Z", "m-glob", { cache_creation_input_tokens: 2_000_000, cache_read_input_tokens: 1_000_000 }, true));
+    write(logs, "other/s2.jsonl", msg("d", "2026-12-16T10:30:00Z", "m-a", { input_tokens: 5 }));
+    write(root, "work/usage.yaml", [
+      "devkit: 1", "projects: [proj]", "rates:",
+      '  - { model: m-a, from: "2026-01-01", input: 1, output: 2, cache_write: null, cache_read: null }',
+      '  - { model: m-a, from: "2026-12-15", input: 3, output: 4 }',
+      '  - { model: "m-*", from: "2026-01-01", input: 1, output: 1, cache_write: 2, cache_read: 0.5 }',
+      '  - { model: m-b, from: "2026-01-01", input: null, output: 1 }', ""].join("\n"));
+    const t0 = new Date("2026-12-16T10:00:00Z"), t1 = new Date("2026-12-16T11:00:00Z");
+    for (const [id, item] of [["w1", "WI-0001"], ["w2", "WI-0002"]] as const) {
+      postAgent(buildWorkspace(root), { id, item, now: t0 });
+      postAgent(buildWorkspace(root), { id, doing: "x", now: t1 });
+    }
+    const u = usage(buildWorkspace(root), { logs });
+    expect(JSON.stringify(u)).not.toMatch(/SECRET|usage of nothing/); // numbers and ids only
+    expect(u.logs).toEqual({ found: true, files: 2 }); // `other` is not in projects
+    expect(u.total).toMatchObject({ messages: 4, unpriced: 1, tokens: { input: 3_000_000, output: 1_000_000, cache_write: 2_000_000, cache_read: 1_000_000 } });
+    // a: 1 M input at the old m-a rate = 1; b: 1 M in + 1 M out at the new rate = 7; c: m-* 2 M cache write + 1 M read = 4.5; u: unpriced
+    expect(u.total.cost).toBe(12.5);
+    expect(u.unpricedModels).toEqual(["m-b"]);
+    expect(u.byRole.agent).toMatchObject({ messages: 1, cost: 4.5 });
+    expect(u.byRole.director).toMatchObject({ messages: 3, cost: 8 });
+    expect(u.unattributed).toMatchObject({ messages: 1, cost: 1 });
+    // b, u and c fall in both agents' windows: half to each item
+    const w1 = u.byItem.find((i) => i.item === "WI-0001")!;
+    expect(w1).toMatchObject({ release: "R-0.1.0", agents: ["w1"], total: { messages: 1.5, cost: 5.75 }, director: { cost: 3.5 }, agent: { cost: 2.25 } });
+    expect(u.byRelease).toEqual([expect.objectContaining({ release: "R-0.1.0", total: expect.objectContaining({ messages: 3, cost: 11.5 }) })]);
+    const only = usage(buildWorkspace(root), { logs, item: "WI-0001" });
+    expect(only.total).toMatchObject({ messages: 1.5, cost: 5.75 });
+    expect(usage(buildWorkspace(root), { logs, from: "2026-12-16T10:40:00Z", to: "2026-12-16" }).total.messages).toBe(1);
+    expect(usage(buildWorkspace(root), { logs, to: "2026-12-10" }).total.messages).toBe(1);
+    expect(rateFor([{ model: "m-*", from: "2026-01-01" }, { model: "m-a", from: "2026-01-01" }], "m-a", "2026-06-01T00:00:00Z")!.model).toBe("m-a");
+    expect(() => usage(buildWorkspace(root), { logs, item: "WI-9" })).toThrow(/unknown work item/);
+    expect(() => usage(buildWorkspace(root), { logs, from: "soon" })).toThrow(/bad date/);
+    write(root, "work/usage.yaml", "rates:\n  - { model: m, from: yesterday }\n");
+    expect(() => usage(buildWorkspace(root), { logs })).toThrow(/from must be YYYY-MM-DD/);
+    fs.rmSync(path.join(root, "work/usage.yaml"));
+    expect(usage(buildWorkspace(root), { logs: path.join(logs, "none") })).toMatchObject({ logs: { found: false, files: 0 }, rates: { count: 0 } });
   });
 });

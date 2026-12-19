@@ -702,6 +702,95 @@ marks them read; with `text` it answers as the agent; `list: true` gives every
 thread. **CLI:** `devkit chat [list]`, `devkit chat <agent> [--json]`,
 `devkit chat <agent> post <text> [--item WI-n] [--as agent|human]`.
 
+### 4.7 Attention queue — `GET /api/attention` (WRK-15, WI-0045; read-only)
+
+One ranked list of everything waiting on the owner, read from the stores above; no store of its
+own and no project-specific kinds. Each source gives one kind:
+
+| kind | from | `at` |
+|---|---|---|
+| `blocked` | a work item with status `blocked` | its last thread entry |
+| `review` | a work item with status `review` | its last thread entry |
+| `question` | an open `question` thread entry not written by the owner | the entry |
+| `decision` | a `decision` thread entry with `open: true`, not written by the owner | the entry |
+| `approval` | a module that is `verified` and not approved | its latest verify record |
+| `feedback` | an open feedback entry (§2.5) | the entry |
+| `inbox` | an unfiled inbox note (§4.2) | the note |
+| `chat` | a chat thread with agent messages the owner has not read (§4.6) | the last message |
+
+The owner is a `from` of `human`, `human:<name>` or `owner`. **Rank** = impact × urgency:
+impact is the kind's weight (blocked 5, question 4, decision 4, review 3, approval 3, chat 2,
+inbox 2, feedback 1) plus 1 when the linked item is in a `locked` or `in_progress` release;
+urgency = 1 + min(age in days, 14) / 7, so 1 to 3 (1 when the age is unknown). The linked item
+is the item itself, the chat's last message `item`, or the first item an inbox note targets.
+**Topic** is the linked item's `topic`, else `general`.
+
+`GET /api/attention` -> `{at, formula, total, groups: [{topic, rank, count, entries}]}`; groups
+highest rank first (a group's rank is its top entry's), entries highest rank first. An entry is
+`{kind, title, topic, rank, impact, urgency, at, age, source, link}`: `age` in seconds (`null` with
+no `at`), `source` `{type: item|module|feedback|inbox|chat, id, module?, item?, agent?, entry?}`
+(`entry` = the thread index), `link` the API path that returns the source.
+
+### 4.8 Review backlog — `GET /api/backlog`, `POST /api/seen` (WRK-16, WI-0046)
+
+Work the owner has not looked at since he last marked it seen, for any repo:
+- `item`: a work item with status `done` or `review` whose status or thread changed since it was seen;
+- `module`: a module whose non-doc artifacts changed (`changed` lists the workspace-relative files
+  added, changed or removed since it was seen);
+- `doc`: a markdown artifact (`.md`, `.markdown`) of any module whose content changed.
+
+Before an owner's first mark everything is unseen. Each entry is `{kind, id, title, change:
+new|changed, seen, changed?, links: {modules, docs, facets, files}, link}`: `facets` as
+`<module>#<facet>`, `docs` and `files` relative to the workspace root (an item's `files` are its
+reports' files, WRK-11; a doc's `facets` are those with a block whose text comes from it), `link`
+the API path of the source. **Seen marks** are records (LAY-12), never source and never hashed:
+`<workspace>/.devkit/records/seen/<owner>.json` holds, per item, module and doc, the state it had
+when marked and the time (`{devkit, owner, items, modules, docs}`; a module also keeps its file
+hashes, so a later change lists its files). Owner ids are `[a-z0-9._-]`, default `human`.
+
+`GET /api/backlog?owner=<id>` -> `{at, owner, total, entries}`, items first, then modules, then
+docs, each by id. `POST /api/seen {owner?, items?, modules?, docs?, all?}` records the current state
+of those entries (`all`: every entry of the backlog) -> `{owner, marked}`; an unknown id is a 400.
+
+### 4.9 Usage and cost — `GET /api/usage` (WRK-17, WRK-19, WI-0047, WI-0055; read-only)
+
+Token usage is read from the Claude Code session logs: every `*.jsonl` under `<logs>/<project>/`
+(subagent logs, three levels down, included). `<logs>` is `DEVKIT_CLAUDE_LOGS`, else `logs:` in
+the rates file, else `~/.claude/projects`; `projects:` there limits it to the named folders. The
+logs are never written. From each assistant message the engine takes only its `timestamp`,
+`sessionId`, `isSidechain`, `message.id`, `message.model` and `message.usage` numbers
+(`input_tokens`, `output_tokens`, `cache_creation_input_tokens` as `cache_write`,
+`cache_read_input_tokens` as `cache_read`) — never content. A message logged on several lines
+counts once (its last line). Parsed files are cached in memory until their size or time changes.
+
+**Attribution.** A message at time t belongs to the items of the agents (§4.5) whose status window
+`started`..`updated` holds t, split evenly between those items; the item's release is the agent's
+`release`, else the item's. No window: `unattributed`. Its role is `agent` for a sidechain
+(subagent) message, else `director`. Shortcut: an agent status keeps only its current item, so an
+agent reused for another item moves its whole window to it.
+
+**Rates** — `<workspace work dir>/usage.yaml` (source, committed; the owner fills it):
+```yaml
+devkit: 1
+logs: ~/.claude/projects            # optional
+projects: [-home-me-workspace]      # optional; absent = all
+rates:                              # USD per million tokens; null = not known
+  - { model: model-a, from: "2026-01-01", input: 1.0, output: 2.0, cache_write: 1.5, cache_read: 0.1 }   # example numbers
+  - { model: "model-b-*", from: "2026-01-01", input: null, output: null, cache_write: null, cache_read: null }
+```
+The rate in force is the one with the latest `from` on or before the message's day (an exact
+model before a `*` one). A message that uses a token type with no rate, or has no rate at all, is
+**unpriced**: counted in `messages` and `tokens`, not in `cost`, and its model is listed in
+`unpricedModels`. A broken rates file is an error, never "no rates".
+
+`GET /api/usage?item=&release=&from=&to=` -> `{at, filter, logs: {found, files}, rates: {file,
+count}, total, byRole: {director, agent}, byItem: [{item, release, agents, director, agent, total}],
+byRelease: [{release, director, agent, total}], byModel, bySession: [{session, role, …}],
+unattributed, unpricedModels}`. Each tally is `{messages, tokens: {input, output, cache_write,
+cache_read}, cost, unpriced}` (`messages` may be a fraction after a split). `from`/`to` are ISO
+times or days (`to` inclusive; a bare day is the whole day); `item` and `release` keep only their
+share of each message. An unknown item or release, or a bad date, is a 400.
+
 ## 5. Engine output — `model.json` (the ONLY thing the viewer reads)
 
 Typed once in `contract/model.ts`; the file formats of §1–§4 and their fixed sets are generated

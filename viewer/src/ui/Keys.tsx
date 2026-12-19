@@ -81,7 +81,7 @@ export function HintBar() {
     next: selected ? 'Next' : 'Select a block', menu: 'More', note: 'Note', search: 'Search',
   };
   return (
-    <div className="pointer-events-none absolute bottom-3 left-[60px] right-[196px] z-10 flex justify-center" data-testid="hint-bar">
+    <div className="pointer-events-none absolute bottom-3 left-[60px] right-4 z-10 flex justify-center" data-testid="hint-bar">
       <div className="fx-tools pointer-events-auto max-w-full overflow-x-auto no-scrollbar" role="toolbar" aria-label={selected ? 'Actions on the selected block' : 'Keys'}>
         {list.map((c) => (
           <button key={c.id} onClick={c.run} data-hint={c.id} title={c.title}

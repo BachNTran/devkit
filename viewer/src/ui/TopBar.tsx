@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { AlertTriangle, ChevronRight, CircleAlert, Info, Menu, Search, X, MessageSquare } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, ChevronRight, PanelLeft, CircleAlert, Info, Menu, Search, X, MessageSquare } from 'lucide-react';
+import { goBack } from '../lib/history';
 import { useStore, useFeedback, useLive } from '../store';
 import type { Feedback } from '../types';
 import { useIsPhone, relTime } from '../lib/hooks';
@@ -9,8 +10,6 @@ import { IconButton } from './bits';
 import { HubNoteButton } from './HubNote';
 import { ProgressButton } from './Progress';
 import { Away } from './Away';
-import { AgentsBadge } from './Agents';
-import { ChatBadge } from './Chat';
 
 function Breadcrumb() {
   const ix = useStore((s) => s.ix)!;
@@ -276,9 +275,17 @@ export function TopBar() {
   const live = useLive();
   const set = useStore((s) => s.set);
   const phone = useIsPhone();
+  const histIdx = useStore((s) => s.histIdx);
+  const rail = useStore((s) => s.rail);
   return (
     <header className="relative z-30 flex h-12 shrink-0 items-center gap-1 border-b border-line bg-bg/95 px-2 backdrop-blur md:h-11 md:gap-2 md:px-3">
-      {phone && <IconButton label="Modules" data-testid="menu" onClick={() => set({ drawer: true })}><Menu size={17} /></IconButton>}
+      {phone ? <IconButton label="Modules" data-testid="menu" onClick={() => set({ drawer: true })}><Menu size={17} /></IconButton>
+        : <IconButton label={rail ? 'Hide module tree' : 'Show module tree'} onClick={() => set({ rail: !rail })}><PanelLeft size={16} /></IconButton>}
+      {(!phone || histIdx > 0) && (
+        <IconButton label="Back (Alt+←)" data-testid="back" disabled={histIdx === 0} onClick={goBack} className="disabled:pointer-events-none disabled:opacity-30">
+          <ArrowLeft size={phone ? 17 : 16} />
+        </IconButton>
+      )}
       <Breadcrumb />
       {live && !phone && <span className="mr-1 inline-flex items-center gap-1.5 text-2xs text-mute"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#a3e635]" />live</span>}
       {phone ? (
@@ -294,8 +301,6 @@ export function TopBar() {
           <FeedbackPanel />
           <Changes />
           <Diagnostics />
-          <AgentsBadge />
-          <ChatBadge />
         </div>
       )}
     </header>

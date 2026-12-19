@@ -104,3 +104,31 @@ tests:
   file: test/server.test.ts
   verifies:
   - ENG-REQ-318
+- id: ENG-TC-319
+  title: Chat attachments over the API
+  env: host
+  kind: integration
+  file: test/server.test.ts
+  verifies:
+  - ENG-REQ-319
+- id: ENG-TC-320
+  title: Attention queue over the API
+  env: host
+  kind: integration
+  file: test/server.test.ts
+  verifies:
+  - ENG-REQ-320
+- id: ENG-TC-321
+  title: Review backlog over the API
+  env: host
+  kind: integration
+  file: test/server.test.ts
+  verifies:
+  - ENG-REQ-321
+- id: ENG-TC-322
+  title: Usage over the API
+  env: host
+  kind: integration
+  file: test/server.test.ts
+  verifies:
+  - ENG-REQ-322

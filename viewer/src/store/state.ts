@@ -46,8 +46,14 @@ export interface State {
   keys: boolean;
   /** the release the Releases page shows (palette: jump to release) */
   release: string | null;
+  /** the chat thread open in the chat panel (kept so back returns to it, WI-0065) */
+  chatAgent: string;
+  /** position in the hub's own history (0 = the first entry; the on-screen back is off there) */
+  histIdx: number;
   /** the module tree's legend is unfolded (DIA-17: folded by default) */
   legend: boolean;
+  /** desktop page rail shows labels beside the icons (WI-0059) */
+  nav: boolean;
   toast: Toast | null;
   /** feedback not yet in the model: static mode keeps it here (and in local storage); live mode until the engine echoes it */
   localFeedback: Feedback[];

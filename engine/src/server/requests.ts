@@ -29,8 +29,17 @@ export const REQUESTS = {
     doing: opt(z.string().max(LIMITS.doing)), state: opt(z.enum(["running", "waiting", "done"])),
   }),
   facet: z.record(z.string(), z.unknown()),
-  chat: z.object({ text, item: optId }),
+  chat: z.object({
+    text: text.default(""), item: optId,
+    attachments: z.array(z.object({ name: opt(z.string().max(LIMITS.path)), type: opt(z.string().max(100)), data: z.string() })).max(LIMITS.images).optional(),
+  }),
   chatQuery: z.object({ since: z.coerce.number().int().min(0).default(0) }),
+  backlogQuery: z.object({ owner: z.string().min(1).max(64).default("human") }),
+  seen: z.object({
+    owner: opt(z.string().min(1).max(64)), all: opt(z.boolean()),
+    items: z.array(id).max(1000).optional(), modules: z.array(id).max(1000).optional(), docs: z.array(z.string().min(1).max(LIMITS.path)).max(1000).optional(),
+  }),
+  usageQuery: z.object({ item: optId, release: optId, from: opt(z.string().max(40)), to: opt(z.string().max(40)) }),
   inboxQuery: z.object({ status: z.enum(["new", "filed", "all"]).default("all") }),
   moduleFacetQuery: z.object({ module: id, facet: id }),
   modulePathQuery: z.object({ module: id, path: z.string().min(1).max(LIMITS.path) }),

@@ -44,3 +44,15 @@ requirements:
 - id: ENG-REQ-318
   title: Chat over the API
   text: "GET /api/chat shall list the threads; GET /api/chat/<agent>?since=n shall return one; POST /api/chat/<agent> {text, item?} shall post as the owner whatever the body says; POST /api/chat/<agent>/read shall mark it read for the owner; a change shall send the SSE `chat` event {at, agent, threads} without a model reload (SPEC §4.6)."
+- id: ENG-REQ-319
+  title: Chat attachments over the API
+  text: "POST /api/chat/<agent> shall take {text?, item?, attachments?: [{name?, type?, data}]} within the 30 MB body cap; GET /api/chat/<agent>/files/<file> shall serve only an attachment a message of that thread names (404 otherwise, never a path outside chat/<agent>/), images inline with their type, any other file as an application/octet-stream download, always with nosniff and a sandbox CSP (SPEC §4.6, WI-0048)."
+- id: ENG-REQ-320
+  title: Attention queue over the API
+  text: "GET /api/attention shall return the attention queue {at, formula, total, groups: [{topic, rank, count, entries}]} (SPEC §4.7, WI-0045)."
+- id: ENG-REQ-321
+  title: Review backlog over the API
+  text: "GET /api/backlog?owner=<id> (default human) shall return {at, owner, total, entries}; POST /api/seen {owner?, items?, modules?, docs?, all?} shall mark them seen and return {owner, marked}; an unknown id or a bad owner is a 400 (SPEC \u00a74.8, WI-0046)."
+- id: ENG-REQ-322
+  title: Usage over the API
+  text: "GET /api/usage?item=&release=&from=&to= shall return the usage report; an unknown item or release, or a bad date, is a 400 (SPEC §4.9, WI-0047, WI-0055)."

@@ -5,6 +5,7 @@ import { viewpointIcon, REVIEW, statusColor, statusLabel } from '../lib/theme';
 import { useIsPhone } from '../lib/hooks';
 import { Dot, IconButton, OriginBadge } from './bits';
 import { moduleOrigin } from '../lib/origin';
+import { ContextButton } from './ContextBar';
 
 export function FacetSwitcher() {
   const { mod, facet } = useCurrent();
@@ -110,11 +111,12 @@ export function ModuleHeader() {
               {queue.length} to review
             </button>
           )}
+          <ContextButton />
           <IconButton label="Module info" data-testid="info" onClick={() => { select(null); set({ info: true }); }}><Info size={17} /></IconButton>
         </div>
       </div>
       <div className="mt-0.5 flex items-center gap-2">
-        <OriginBadge o={origin} />
+        {!mod.parent && <OriginBadge o={origin} />}
         {mod.status !== 'none' && (
           <span className="inline-flex shrink-0 items-center gap-1.5 text-xs text-fg/80" data-testid="module-status">
             <Dot c={statusColor(mod.status)} size={6} />{statusLabel(mod.status)}

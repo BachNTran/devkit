@@ -2,7 +2,7 @@
   "devkit": 1,
   "module": "engine.mcp",
   "hash": "sha256:3ea34247bda0c84b27a57d6ba13190a40c70fd78b5d069c4fd05c451a3e749b3",
-  "closure": "sha256:416fe7232fe7ec92a036d103c3b3b39f981778d2150c029512466eb1e3049a55",
+  "closure": "sha256:4637e7d367121305b624da5cab95c786c70aac0d2baabd5a2913be1407754dfc",
   "files": [
     {
       "path": "facets/agent-session.facet.yaml",

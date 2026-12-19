@@ -318,3 +318,68 @@ describe("http api: chat (WI-0018)", () => {
     expect((await raw(port, "POST", "/api/chat/director", { Origin: "http://evil.example" }, JSON.stringify({ text: "x" }))).status).toBe(403);
   });
 });
+
+describe("http api: chat attachments (WI-0048)", () => {
+  it("ENG-TC-319 posts files with a message; serves only named ones, images inline, others as downloads", async () => {
+    const { port } = await startWith({});
+    const png = Buffer.from("89504e470d0a1a0a", "hex").toString("base64");
+    const p = await raw(port, "POST", "/api/chat/director", {}, JSON.stringify({ attachments: [
+      { type: "image/png", data: png, name: "a.png" }, { type: "text/html", data: Buffer.from("<b>x</b>").toString("base64"), name: "page.html" }] }));
+    expect(p.status).toBe(200);
+    expect(JSON.parse(p.text).message.attachments.map((a: { file: string }) => a.file)).toEqual(["1-1.png", "1-2.html"]);
+    const get = (f: string) => fetch(`http://127.0.0.1:${port}/api/chat/director/files/${f}`);
+    const img = await get("1-1.png");
+    expect([img.status, img.headers.get("content-type"), img.headers.get("x-content-type-options")]).toEqual([200, "image/png", "nosniff"]);
+    expect(Buffer.from(await img.arrayBuffer()).toString("base64")).toBe(png);
+    const doc = await get("1-2.html");
+    expect(doc.headers.get("content-type")).toBe("application/octet-stream");
+    expect(doc.headers.get("content-disposition")).toMatch(/^attachment; filename\*=UTF-8''page\.html$/);
+    expect(doc.headers.get("content-security-policy")).toMatch(/sandbox/);
+    expect((await get("2-1.png")).status).toBe(404);
+    expect((await get("..%2Fdirector.yaml")).status).toBe(404);
+    expect((await raw(port, "POST", "/api/chat/director", {}, JSON.stringify({ attachments: [{ data: 5 }] }))).status).toBe(400);
+  });
+});
+
+describe("http api: attention (WI-0045)", () => {
+  it("ENG-TC-320 GET /api/attention returns the ranked queue grouped by topic", async () => {
+    const { port } = await startWith({});
+    const r = await raw(port, "GET", "/api/attention");
+    expect(r.status).toBe(200);
+    const q = JSON.parse(r.text);
+    expect(q).toMatchObject({ formula: expect.stringMatching(/^rank = impact × urgency/), total: expect.any(Number) });
+    expect(q.groups.flatMap((g: { entries: { kind: string; source: { id: string } }[] }) => g.entries)
+      .find((e: { kind: string }) => e.kind === "question")).toMatchObject({ source: { id: "WI-0001" }, link: "/api/work/WI-0001" });
+  });
+});
+
+describe("http api: review backlog (WI-0046)", () => {
+  it("ENG-TC-321 GET /api/backlog lists unseen work; POST /api/seen marks it", async () => {
+    const { port } = await startWith({});
+    const b = JSON.parse((await raw(port, "GET", "/api/backlog")).text);
+    expect(b).toMatchObject({ owner: "human", total: expect.any(Number) });
+    expect(b.entries.length).toBe(b.total);
+    const s = await raw(port, "POST", "/api/seen", {}, JSON.stringify({ all: true }));
+    expect(JSON.parse(s.text)).toEqual({ owner: "human", marked: b.total });
+    expect(JSON.parse((await raw(port, "GET", "/api/backlog?owner=human")).text).total).toBe(0);
+    expect((await raw(port, "POST", "/api/seen", {}, JSON.stringify({ items: ["WI-9"] }))).status).toBe(400);
+    expect((await raw(port, "GET", "/api/backlog?owner=..%2Fx")).status).toBe(400);
+  });
+});
+
+describe("http api: usage (WI-0047, WI-0055)", () => {
+  it("ENG-TC-322 GET /api/usage reports the logs' usage; bad filters are a 400", async () => {
+    const { root, port } = await startWith({});
+    const logs = path.join(root, "work", "test-logs"); // DEVKIT_CLAUDE_LOGS is read on each request
+    write(logs, "p/s.jsonl", JSON.stringify({ sessionId: "s", timestamp: "2026-12-16T10:00:00Z", message: { id: "m1", model: "x", usage: { input_tokens: 7 } } }));
+    const old = process.env.DEVKIT_CLAUDE_LOGS;
+    process.env.DEVKIT_CLAUDE_LOGS = logs;
+    try {
+      const u = JSON.parse((await raw(port, "GET", "/api/usage?from=2026-12-16")).text);
+      expect(u).toMatchObject({ logs: { found: true, files: 1 }, total: { messages: 1, tokens: { input: 7 }, unpriced: 1 }, unpricedModels: ["x"] });
+      expect((await raw(port, "GET", "/api/usage?item=WI-9")).status).toBe(400);
+      expect((await raw(port, "GET", "/api/usage?release=R-9")).status).toBe(400);
+      expect((await raw(port, "GET", "/api/usage?to=later")).status).toBe(400);
+    } finally { if (old === undefined) delete process.env.DEVKIT_CLAUDE_LOGS; else process.env.DEVKIT_CLAUDE_LOGS = old; }
+  });
+});

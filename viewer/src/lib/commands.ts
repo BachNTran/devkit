@@ -4,6 +4,7 @@
 import { useStore, effectiveReview, approvalKey, draftKey } from '../store';
 import { drillTarget } from './model';
 import { goItem } from './actions';
+import { sibling } from './related';
 import { LIVE, postChatMessage } from './source';
 import { mergeDraft, normDraft } from './draft';
 
@@ -113,6 +114,12 @@ export function buildCommands(all = false): Command[] {
   out.push({ id: 'next', title: 'Next block', group: 'Navigate', keys: ['j'], run: () => step(1) });
   out.push({ id: 'prev', title: 'Previous block', group: 'Navigate', keys: ['k'], run: () => step(-1) });
   if (mod?.parent) out.push({ id: 'up', title: 'Up to the parent module', group: 'Navigate', keys: ['h', 'Backspace'], run: () => S().navigate({ module: mod.parent!, facet: '' }) });
+  if (mod?.children.length) out.push({ id: 'down', title: 'Down into the first module inside', group: 'Navigate', keys: ['o'], run: () => S().navigate({ module: mod.children[0], facet: '' }) });
+  const nextSib = mod ? sibling(ix, mod.id, 1) : undefined;
+  if (nextSib && mod) {
+    out.push({ id: 'sib-next', title: 'Next module beside this one', group: 'Navigate', keys: ['J'], run: () => S().navigate({ module: sibling(ix, mod.id, 1)!, facet: '' }) });
+    out.push({ id: 'sib-prev', title: 'Previous module beside this one', group: 'Navigate', keys: ['K'], run: () => S().navigate({ module: sibling(ix, mod.id, -1)!, facet: '' }) });
+  }
   if (mod && mod.facets.length > 1) {
     out.push({ id: 'facet-next', title: 'Next facet', group: 'Navigate', keys: [']'], run: () => facetStep(1) });
     out.push({ id: 'facet-prev', title: 'Previous facet', group: 'Navigate', keys: ['['], run: () => facetStep(-1) });

@@ -12,7 +12,7 @@ import { SidePanel, BottomSheet, Toast } from './ui/Panels';
 import { Palette } from './ui/Palette';
 import { ContextMenu, Dialogs } from './ui/Menu';
 import { HubNote } from './ui/HubNote';
-import { PrimaryBar, DocsPage, ReleasesPage } from './ui/PrimaryBar';
+import { PrimaryBar, GlobalBar, DocsPage, ReleasesPage } from './ui/PrimaryBar';
 import { SystemAside } from './ui/SystemAside';
 import { AgentsPanel, useAgentFeed } from './ui/Agents';
 import { ChatPanel, useChatFeed } from './ui/Chat';
@@ -21,7 +21,9 @@ import { DevkitPage } from './ui/DevkitPage';
 import { CodeHost } from './ui/CodeView';
 import { removeNode } from './lib/draft';
 import { runKey } from './lib/commands';
+import { noteExternal, startHistory } from './lib/history';
 import { KeyHelp, HintBar } from './ui/Keys';
+import { ContextBar } from './ui/ContextBar';
 
 const readHash = () => {
   try {
@@ -65,6 +67,7 @@ export function App({ hot }: { hot: HotState }) {
           /* ignore */
         }
         useStore.getState().navigate(v, { fromHash: true, select: sel });
+        startHistory();
       })
       .catch((e) => alive && s.setError(String(e?.message ?? e)));
     const unsub = subscribe(() => {
@@ -83,7 +86,10 @@ export function App({ hot }: { hot: HotState }) {
     const on = () => {
       const v = ix.fromSlug(readHash());
       const s = useStore.getState();
-      if (v && (v.module !== s.module || v.facet !== s.facet)) s.navigate(v, { fromHash: true });
+      if (v && (v.module !== s.module || v.facet !== s.facet)) {
+        noteExternal();
+        s.navigate(v, { fromHash: true });
+      }
     };
     window.addEventListener('hashchange', on);
     return () => window.removeEventListener('hashchange', on);
@@ -143,7 +149,7 @@ export function App({ hot }: { hot: HotState }) {
         return;
       }
       const onButton = !!t && (t.tagName === 'BUTTON' || t.tagName === 'A' || t.tagName === 'SELECT');
-      if (!s.menu && (/^[ajkhlmnpucr.]$/.test(e.key) || (e.key === 'Enter' && !onButton))) {
+      if (!s.menu && (/^[ajkhlmnpucr.oJK]$/.test(e.key) || (e.key === 'Enter' && !onButton))) {
         if (runKey(e.key)) { e.preventDefault(); return; }
       }
       // keyboard right-click: the menu of the selected block, else of the canvas
@@ -205,7 +211,10 @@ export function App({ hot }: { hot: HotState }) {
   return (
     <ReactFlowProvider>
       <div className="flex h-full flex-col" data-ready="1">
+        {!phone && <GlobalBar />}
+        <div className="flex min-h-0 flex-1">
         {!phone && <PrimaryBar />}
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         <TopBar />
         <div className="flex min-h-0 flex-1">
           {/* WI-0061: one left panel — the Docs list and the system subject list replace the module tree there */}
@@ -215,6 +224,7 @@ export function App({ hot }: { hot: HotState }) {
               <>
                 <FacetSwitcher />
                 <ModuleHeader />
+                <ContextBar />
                 <DraftBar />
                 <div className="flex min-h-0 flex-1">
                   {!phone && <SystemAside docked />}
@@ -228,6 +238,8 @@ export function App({ hot }: { hot: HotState }) {
             )}
           </main>
           {!phone && page !== 'docs' && page !== 'releases' && <SidePanel />}
+        </div>
+        </div>
         </div>
         {phone && <PrimaryBar />}
         {phone && <BottomSheet />}

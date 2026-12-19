@@ -59,6 +59,8 @@ function workLines(items: WorkItem[], agent: string): Line[] {
   return out;
 }
 
+const drafts = new Map<string, string>();
+
 export function ChatPanel() {
   const panel = useStore((s) => s.panel);
   const feed = useStore((s) => s.chat);
@@ -67,9 +69,13 @@ export function ChatPanel() {
   const set = useStore((s) => s.set);
   const say = useStore((s) => s.say);
   const phone = useIsPhone();
-  const [agent, setAgent] = useState<string>(DIRECTOR);
+  const agent = useStore((s) => s.chatAgent) || DIRECTOR;
+  const setAgent = (a: string) => useStore.getState().set({ chatAgent: a });
   const [msgs, setMsgs] = useState<ChatMessage[]>([]);
-  const [text, setText] = useState('');
+  // the unsent text per thread outlives the panel, so going to an item and back keeps the answer being written
+  const [text, setTextState] = useState(() => drafts.get(agent) ?? '');
+  const setText = (t: string) => { drafts.set(agent, t); setTextState(t); };
+  useEffect(() => setTextState(drafts.get(agent) ?? ''), [agent]);
   const [item, setItem] = useState('');
   const [busy, setBusy] = useState(false);
   const end = useRef<HTMLDivElement>(null);

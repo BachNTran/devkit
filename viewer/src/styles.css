@@ -675,6 +675,82 @@ button {
   outline: 1.5px dashed rgba(240, 245, 241, 0.45);
   outline-offset: 2px;
 }
+/* desktop page rail: icon over a short label (collapsed) or icon beside label (wide); grouped, grows downwards */
+.fx-nav {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: 100%;
+  min-height: 52px;
+  padding: 4px 2px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  font-size: 10.5px;
+  line-height: 12px;
+  color: #8da295;
+  transition: color 150ms ease-out, background 150ms ease-out, border-color 150ms ease-out;
+}
+.fx-nav.is-wide {
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: 10px;
+  min-height: 38px;
+  padding: 0 10px;
+  font-size: 12.5px;
+  line-height: 18px;
+}
+.fx-nav:hover,
+.fx-nav.is-open {
+  color: var(--fg);
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+.fx-nav[aria-selected='true'] {
+  color: var(--fg);
+  font-weight: 600;
+  background: var(--node2);
+  border-color: rgba(255, 255, 255, 0.13);
+  box-shadow: inset 3px 0 0 var(--accent), 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+.fx-nav[aria-selected='true'] svg {
+  color: var(--accent);
+}
+.fx-nav:focus-visible {
+  outline: 1.5px solid var(--accent);
+  outline-offset: 1px;
+}
+.fx-nav.is-soon {
+  color: #56655c;
+  cursor: default;
+  border-style: dashed;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+.fx-nav.is-soon:hover {
+  background: transparent;
+}
+.fx-nav-label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fx-nav-group {
+  margin: 8px 2px 2px;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #6f8276;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fx-nav-group.is-kit {
+  color: #5eead4;
+}
 /* phone: bottom tab bar, the active tab's icon sits in a mint indicator */
 .fx-btab {
   display: flex;
