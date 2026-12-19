@@ -1,0 +1,46 @@
+requirements:
+- id: ENG-REQ-301
+  title: JSON API
+  text: The HTTP API shall serve the model, modules, diagnostics and work items and accept approve, thread and facet writes.
+- id: ENG-REQ-302
+  title: Change events
+  text: The API shall emit an SSE `changed` event after workspace files change, ignoring build/, node_modules/ and .git/.
+- id: ENG-REQ-303
+  title: Viewer hosting
+  text: The API shall serve a static viewer directory with SPA fallback.
+- id: ENG-REQ-304
+  title: Hub feedback to the inbox
+  text: "POST /api/inbox shall store the hub's note with its targets and images as an inbox entry (bodies up to 30 MB); GET /api/inbox shall list entries; bad input shall be a 400 (SPEC \xA74.2)."
+- id: ENG-REQ-305
+  title: Contextual work request route
+  text: "POST /api/ask shall make a work item bound to the place, or an ask entry on the given open item; a bad place is a 400 (SPEC \xA74.4)."
+- id: ENG-REQ-310
+  title: Import from the hub
+  text: "POST /api/import {url, id?, path?, branch?} shall import a repo on the server (SPEC §1.3), one at a time (409 while one runs); bad input shall be a 400."
+- id: ENG-REQ-311
+  title: Body and inbox caps
+  text: "A body over the cap (5 MB; 30 MB for the inbox) shall stop being read and be answered 413; the inbox shall refuse a note when 200 unfiled ones are waiting (SPEC §4.2, §4.3)."
+- id: ENG-REQ-312
+  title: Own origin only
+  text: "A browser request from another origin than the hub's own (or one allowed with --allow-origin) shall get no CORS header, and a write from it shall be a 403; requests without an Origin are not affected (SPEC §4.3)."
+- id: ENG-REQ-313
+  title: Bad requests never crash the server
+  text: "A malformed URL encoding shall be a 400, any error in a handler shall be answered (500) without stopping the server, and static files shall be served only from inside the viewer dir (SPEC §4.3)."
+- id: ENG-REQ-314
+  title: Code over the API
+  text: "GET /api/file?module=&path= shall serve one artifact of a module as JSON (SPEC §5.2), 404 for an unknown module or a path that is not one of its artifacts."
+- id: ENG-REQ-315
+  title: Where the editor is
+  text: "GET /api/editor shall return {configured: false} without an editor, else {configured: true, url, root, token?} from --editor-url and --editor-token-file (SPEC §5.3)."
+- id: ENG-REQ-316
+  title: Agents over the API
+  text: "GET /api/agents shall return {at, agents, releases}; POST /api/agents shall post a status (400 on bad input, own origin only); a change to an agent file shall send an SSE `agents` event with the whole feed and shall not make the model reload (SPEC §4.5)."
+- id: ENG-REQ-306
+  title: A saved sketch files work
+  text: "PUT /api/drafts shall answer with the work item that tidies the draft, filing it the first time (DIA-12)."
+- id: ENG-REQ-317
+  title: Known hosts, checked bodies
+  text: "The API shall answer only requests whose Host is loopback, the bind address or a name given with --allow-host (403 otherwise, so DNS rebinding fails); every body and query shall be checked against its route's schema and the shared limits before any write, a mismatch being a 400 naming the field (SPEC §4.3, WI-0034)."
+- id: ENG-REQ-318
+  title: Chat over the API
+  text: "GET /api/chat shall list the threads; GET /api/chat/<agent>?since=n shall return one; POST /api/chat/<agent> {text, item?} shall post as the owner whatever the body says; POST /api/chat/<agent>/read shall mark it read for the owner; a change shall send the SSE `chat` event {at, agent, threads} without a model reload (SPEC §4.6)."

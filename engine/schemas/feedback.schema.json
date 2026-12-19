@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://devkit.invalid/schemas/v1/feedback.schema.json",
+  "title": "Dev Kit feedback (<module>/feedback.yaml)",
+  "description": "SPEC \u00a72.5. Feedback on a module or block, in that module's repo. Never hashed.",
+  "type": "object",
+  "required": [
+    "devkit",
+    "module"
+  ],
+  "additionalProperties": false,
+  "patternProperties": {
+    "^x-": {}
+  },
+  "properties": {
+    "devkit": {
+      "const": 1
+    },
+    "module": {
+      "type": "string",
+      "pattern": "^[a-z0-9._-]+$"
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "at",
+          "by",
+          "text",
+          "status"
+        ],
+        "additionalProperties": false,
+        "patternProperties": {
+          "^x-": {}
+        },
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^FB-[0-9]{8}-[0-9a-f]{4}$"
+          },
+          "at": {
+            "type": "string"
+          },
+          "by": {
+            "enum": [
+              "human",
+              "agent"
+            ]
+          },
+          "facet": {
+            "type": "string"
+          },
+          "block": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "enum": [
+              "open",
+              "resolved"
+            ]
+          },
+          "resolution": {
+            "type": "string"
+          },
+          "resolved_at": {
+            "type": "string"
+          },
+          "resolved_by": {
+            "enum": [
+              "human",
+              "agent"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,96 @@
+devkit: 1
+id: workflow
+viewpoint: workflow
+title: Module development workflow
+summary: Need to reusable module. Each step leaves an artifact in the module directory; failures loop back to the implementation, never around the tests.
+direction: RIGHT
+nodes:
+  - id: need
+    kind: start
+    label: A need
+    doc: facets/workflow.md#need
+  - id: req
+    kind: requirement
+    label: Write requirements
+    doc: facets/workflow.md#req
+  - id: iface
+    kind: interface
+    label: Define the interface
+    doc: facets/workflow.md#iface
+  - id: requires
+    kind: interface
+    label: Declare what it requires
+    module: foundation.layers
+    facet: "foundation.layers#injection"
+    doc: facets/workflow.md#requires
+  - id: fakes
+    kind: artifact
+    label: Write or reuse fakes
+    module: fw.testkit
+    doc: facets/workflow.md#fakes
+  - id: plan
+    kind: artifact
+    label: Write the test plan
+    doc: facets/workflow.md#plan
+  - id: tests
+    kind: test
+    label: Write host tests
+    module: foundation.testing
+    doc: facets/workflow.md#tests
+  - id: impl
+    kind: step
+    label: Implement
+    doc: facets/workflow.md#impl
+  - id: vhost
+    kind: step
+    label: Verify on host
+    doc: facets/workflow.md#vhost
+  - id: hw
+    kind: decision
+    label: Hardware involvement
+    doc: facets/workflow.md#hw
+  - id: vtarget
+    kind: test
+    label: Verify on target
+    doc: facets/workflow.md#vtarget
+  - id: lock
+    kind: artifact
+    label: Lock hashes
+    doc: facets/workflow.md#lock
+  - id: traveler
+    kind: artifact
+    label: Traveler records result
+    module: foundation.module
+    facet: "foundation.module#trust"
+    doc: facets/workflow.md#traveler
+  - id: approve
+    kind: step
+    label: Human approves blocks
+    module: foundation.diagrams
+    facet: "foundation.diagrams#review"
+    doc: facets/workflow.md#approve
+  - id: reusable
+    kind: end
+    label: Module is reusable
+    module: foundation.module
+    facet: "foundation.module#portability"
+    doc: facets/workflow.md#reusable
+edges:
+  - { from: need, to: req, kind: flow }
+  - { from: req, to: iface, kind: flow }
+  - { from: iface, to: requires, kind: flow }
+  - { from: requires, to: fakes, kind: flow }
+  - { from: fakes, to: plan, kind: flow }
+  - { from: plan, to: tests, kind: flow }
+  - { from: tests, to: impl, kind: flow }
+  - { from: impl, to: vhost, kind: flow }
+  - { from: vhost, to: impl, kind: flow, label: fail }
+  - { from: vhost, to: hw, kind: flow, label: pass }
+  - { from: hw, to: vtarget, kind: flow, label: "yes" }
+  - { from: hw, to: lock, kind: flow, label: "no" }
+  - { from: vtarget, to: impl, kind: flow, label: fail }
+  - { from: vtarget, to: lock, kind: flow, label: pass }
+  - { from: lock, to: traveler, kind: flow }
+  - { from: traveler, to: approve, kind: flow }
+  - { from: approve, to: reusable, kind: flow }
+  - { from: tests, to: req, kind: verifies }

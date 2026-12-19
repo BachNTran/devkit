@@ -1,0 +1,81 @@
+devkit: 1
+id: levels
+viewpoint: tests
+title: Three levels, inside the module
+summary: Each level proves something the one before cannot. Each is a verify env with its own record in the traveler.
+direction: RIGHT
+nodes:
+  - id: g1
+    kind: group
+    label: 1 Host, against fakes
+  - id: g2
+    kind: group
+    label: 2 Host, against simulation
+  - id: g3
+    kind: group
+    label: 3 On target
+
+  - id: unit
+    kind: test
+    label: Unit tests
+    group: g1
+    doc: facets/levels.md#unit
+  - id: fake
+    kind: artifact
+    label: Fake i2c_bus
+    group: g1
+    module: fw.hal.i2c
+    doc: facets/levels.md#fake
+  - id: kit
+    kind: module
+    label: Test kit
+    group: g1
+    module: fw.testkit
+    doc: facets/levels.md#kit
+
+  - id: behave
+    kind: test
+    label: Behavioural tests
+    group: g2
+    doc: facets/levels.md#behave
+  - id: sim
+    kind: module
+    label: Behavioural simulation
+    group: g2
+    module: thermo.sim
+    doc: facets/levels.md#sim
+  - id: hostport
+    kind: module
+    label: Host port
+    group: g2
+    module: fw.port.host
+    doc: facets/levels.md#hostport
+
+  - id: target
+    kind: test
+    label: On-target sanity
+    group: g3
+    doc: facets/levels.md#target
+  - id: attest
+    kind: step
+    label: Run or attest
+    group: g3
+    doc: facets/levels.md#attest
+
+  - id: traveler
+    kind: artifact
+    label: Traveler record per env
+    module: foundation.module
+    facet: "foundation.module#trust"
+    doc: facets/levels.md#traveler
+edges:
+  - { from: fake, to: unit, kind: uses, label: stands in }
+  - { from: kit, to: unit, kind: uses }
+  - { from: unit, to: behave, kind: flow, label: then }
+  - { from: sim, to: behave, kind: uses, label: stands in }
+  - { from: hostport, to: behave, kind: uses, label: stands in }
+  - { from: behave, to: target, kind: flow, label: then }
+  - { from: target, to: attest, kind: flow }
+  - { from: unit, to: traveler, kind: verifies, label: host }
+  - { from: behave, to: traveler, kind: verifies, label: host-sim }
+  - { from: attest, to: traveler, kind: verifies, label: "hw:<board>" }

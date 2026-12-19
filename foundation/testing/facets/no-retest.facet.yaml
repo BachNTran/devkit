@@ -1,0 +1,54 @@
+devkit: 1
+id: no-retest
+viewpoint: workflow
+title: Re-test decision rules
+summary: The default is to trust an unchanged verification key (closure + env identity). These are the cases that break the default.
+direction: DOWN
+nodes:
+  - id: start
+    kind: start
+    label: Env run decision
+  - id: rec
+    kind: decision
+    label: Passing record check
+    doc: facets/no-retest.md#rec
+  - id: closure
+    kind: decision
+    label: Closure change check
+    doc: facets/no-retest.md#closure
+  - id: env
+    kind: decision
+    label: New hardware env check
+    doc: facets/no-retest.md#env
+  - id: tool
+    kind: decision
+    label: Toolchain change check
+    doc: facets/no-retest.md#tool
+  - id: trust
+    kind: end
+    label: Trust the record
+    doc: facets/no-retest.md#trust
+  - id: run
+    kind: step
+    label: Run the env
+    doc: facets/no-retest.md#run
+  - id: record
+    kind: end
+    label: New record
+    doc: facets/no-retest.md#record
+  - id: note
+    kind: note
+    label: Also not covered
+    doc: facets/no-retest.md#note
+edges:
+  - { from: start, to: rec, kind: flow }
+  - { from: rec, to: run, kind: flow, label: "no" }
+  - { from: rec, to: closure, kind: flow, label: "yes" }
+  - { from: closure, to: run, kind: flow, label: "yes" }
+  - { from: closure, to: env, kind: flow, label: "no" }
+  - { from: env, to: run, kind: flow, label: "yes" }
+  - { from: env, to: tool, kind: flow, label: "no" }
+  - { from: tool, to: run, kind: flow, label: "yes (manual)" }
+  - { from: tool, to: trust, kind: flow, label: "no" }
+  - { from: run, to: record, kind: flow }
+  - { from: note, to: trust, kind: uses, label: limits }

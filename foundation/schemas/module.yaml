@@ -1,0 +1,11 @@
+devkit: 1
+id: foundation.schemas
+title: File formats
+kind: standard
+layer: foundation
+summary: Every Dev Kit file type — who writes it, who reads it — with a JSON Schema for each. SPEC.md is the normative text.
+default_facet: formats
+artifacts:
+  schemas: ["*.schema.json"]
+  docs: [README.md]
+  facets: [facets/*]

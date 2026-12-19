@@ -1,0 +1,111 @@
+devkit: 1
+id: principles
+viewpoint: overview
+title: The principles
+summary: The whole philosophy on one screen. Open any block for the standard that elaborates it.
+direction: DOWN
+nodes:
+  - id: g-shape
+    kind: group
+    label: What we build with
+  - id: g-trust
+    kind: group
+    label: How we trust it
+  - id: g-see
+    kind: group
+    label: How we see and plan
+
+  - id: p1
+    kind: module
+    label: 1 Everything is a module
+    module: foundation.module
+    facet: "foundation.module#shape"
+    group: g-shape
+    doc: facets/principles.md#p1
+  - id: p2
+    kind: module
+    label: 2 Layers and tiers
+    module: foundation.layers
+    facet: "foundation.layers#layers"
+    group: g-shape
+    doc: facets/principles.md#p2
+  - id: p3
+    kind: module
+    label: 3 Inject interfaces
+    module: foundation.layers
+    facet: "foundation.layers#injection"
+    group: g-shape
+    doc: facets/principles.md#p3
+  - id: p4
+    kind: module
+    label: 4 Tests live inside
+    module: foundation.testing
+    facet: "foundation.testing#levels"
+    group: g-trust
+    doc: facets/principles.md#p4
+  - id: p5
+    kind: module
+    label: 5 Content-addressed trust
+    module: foundation.module
+    facet: "foundation.module#trust"
+    group: g-trust
+    doc: facets/principles.md#p5
+  - id: p9
+    kind: module
+    label: 9 Plain files first
+    module: foundation.schemas
+    facet: "foundation.schemas#formats"
+    group: g-trust
+    doc: facets/principles.md#p9
+  - id: p6
+    kind: module
+    label: 6 Diagrams are a model
+    module: foundation.diagrams
+    facet: "foundation.diagrams#review"
+    group: g-see
+    doc: facets/principles.md#p6
+  - id: p7
+    kind: module
+    label: 7 Many facets, one module
+    module: foundation.diagrams
+    facet: "foundation.diagrams#viewpoints"
+    group: g-see
+    doc: facets/principles.md#p7
+  - id: p8
+    kind: module
+    label: 8 Planned work only
+    module: foundation.work
+    facet: "foundation.work#flow"
+    group: g-see
+    doc: facets/principles.md#p8
+  - id: p10
+    kind: module
+    label: 10 Docs at the right scope
+    group: g-see
+    module: foundation.docs
+    doc: facets/principles.md#p10
+  - id: p11
+    kind: module
+    label: 11 Instructions written down
+    group: g-see
+    module: foundation.working
+    doc: facets/principles.md#p11
+  - id: c-lang
+    kind: module
+    label: Rules for C modules
+    module: foundation.lang.c
+    group: g-shape
+    doc: facets/principles.md#c-lang
+
+edges:
+  - { from: p1, to: p2, kind: flow, label: arranged in }
+  - { from: p2, to: p3, kind: flow, label: wired by }
+  - { from: p1, to: c-lang, kind: uses, label: in C }
+  - { from: p3, to: p4, kind: flow, label: makes testable }
+  - { from: p4, to: p5, kind: flow, label: recorded by }
+  - { from: p5, to: p9, kind: uses, label: stored as }
+  - { from: p5, to: p6, kind: flow, label: extends to blocks }
+  - { from: p6, to: p7, kind: flow, label: seen through }
+  - { from: p7, to: p8, kind: flow, label: changed by }
+  - { from: p7, to: p10, kind: flow, label: explained in }
+  - { from: p10, to: p11, kind: uses, label: kept current by }

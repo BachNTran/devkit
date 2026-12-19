@@ -1,0 +1,34 @@
+devkit: 1
+id: release-routine
+viewpoint: workflow
+title: The release routine
+summary: From a locked scope to one report — what is discovered, which envs run or are skipped and why, who attests the manual ones (TST-12).
+direction: DOWN
+nodes:
+  - { id: start, kind: start, label: Release scope is locked, doc: "facets/release-routine.md#start" }
+  - { id: discover, kind: step, label: Discover the modules, doc: "facets/release-routine.md#discover" }
+  - { id: key, kind: decision, label: Key and record check, doc: "facets/release-routine.md#key" }
+  - { id: skip, kind: step, label: Skip — trust the record, doc: "facets/release-routine.md#skip" }
+  - { id: manual, kind: decision, label: Manual env check, doc: "facets/release-routine.md#manual" }
+  - { id: run, kind: step, label: Run the env, doc: "facets/release-routine.md#run" }
+  - { id: attest, kind: actor, label: A human attests, doc: "facets/release-routine.md#attest" }
+  - { id: types, kind: note, label: Test types in the report, doc: "facets/release-routine.md#types" }
+  - { id: approve, kind: actor, label: A human approves the modules, doc: "facets/release-routine.md#approve" }
+  - { id: report, kind: data, label: "devkit report <release>", doc: "facets/release-routine.md#report" }
+  - { id: ready, kind: decision, label: Release blocker check, doc: "facets/release-routine.md#ready" }
+  - { id: release, kind: end, label: Mark it released and bump MINOR, doc: "facets/release-routine.md#release" }
+edges:
+  - { from: start, to: discover, kind: flow }
+  - { from: discover, to: key, kind: flow, label: each env }
+  - { from: key, to: skip, kind: flow, label: "yes" }
+  - { from: key, to: manual, kind: flow, label: "no" }
+  - { from: manual, to: attest, kind: flow, label: "yes" }
+  - { from: manual, to: run, kind: flow, label: "no" }
+  - { from: skip, to: approve, kind: flow }
+  - { from: run, to: approve, kind: flow }
+  - { from: attest, to: approve, kind: flow }
+  - { from: approve, to: report, kind: flow }
+  - { from: types, to: report, kind: uses, label: counted }
+  - { from: report, to: ready, kind: flow }
+  - { from: ready, to: release, kind: flow, label: "yes" }
+  - { from: ready, to: discover, kind: flow, label: "no: fix, then again" }

@@ -1,0 +1,35 @@
+devkit: 1
+id: agent-session
+viewpoint: runtime
+title: An agent working through MCP
+summary: How an LLM agent picks up a work item, learns the design, changes code, proves it and reports - without being able to approve.
+direction: RIGHT
+nodes:
+  - { id: agent, kind: actor, label: Agent, doc: facets/agent-session.md#agent }
+  - { id: q, kind: tool, label: Open questions, doc: facets/agent-session.md#q }
+  - { id: item, kind: tool, label: Read work item, doc: facets/agent-session.md#item }
+  - { id: mod, kind: tool, label: Learn the module, doc: facets/agent-session.md#mod }
+  - { id: view, kind: tool, label: Read design facet, doc: facets/agent-session.md#view }
+  - { id: code, kind: step, label: Change files, doc: facets/agent-session.md#code }
+  - { id: check, kind: tool, label: Validate, doc: facets/agent-session.md#check }
+  - { id: verify, kind: tool, label: Verify, doc: facets/agent-session.md#verify }
+  - { id: post, kind: tool, label: Report in thread, doc: facets/agent-session.md#post }
+  - { id: approve, kind: tool, label: Approve (refused), tags: [ guard ], doc: facets/agent-session.md#approve }
+  - { id: human, kind: actor, label: Human reviewer, doc: facets/agent-session.md#human }
+  - { id: core, kind: module, label: Engine core, module: engine.core, doc: facets/agent-session.md#core }
+  - { id: write, kind: module, label: Write side, module: engine.write }
+edges:
+  - { from: agent, to: q, kind: flow }
+  - { from: q, to: item, kind: flow }
+  - { from: item, to: mod, kind: flow }
+  - { from: mod, to: view, kind: flow }
+  - { from: view, to: code, kind: flow }
+  - { from: code, to: check, kind: flow }
+  - { from: check, to: verify, kind: flow }
+  - { from: verify, to: post, kind: flow }
+  - { from: post, to: human, kind: event, label: question }
+  - { from: agent, to: approve, kind: uses, label: not allowed }
+  - { from: human, to: approve, kind: uses, label: "by: human:..." }
+  - { from: view, to: core, kind: uses }
+  - { from: verify, to: write, kind: uses }
+  - { from: post, to: write, kind: uses }

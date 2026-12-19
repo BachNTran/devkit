@@ -1,0 +1,38 @@
+devkit: 1
+id: capture
+viewpoint: workflow
+title: Rule capture from owner instructions
+summary: What the owner says once is written into the foundation at the right scope, so every later session follows it.
+direction: RIGHT
+nodes:
+  - id: said
+    kind: start
+    label: Owner gives instruction
+    doc: facets/capture.md#said
+  - id: scope
+    kind: decision
+    label: Scope selection
+    doc: facets/capture.md#scope
+  - id: std
+    kind: decision
+    label: Standard applicability
+    doc: facets/capture.md#std
+  - id: add
+    kind: step
+    label: Add numbered rule
+    doc: facets/capture.md#add
+  - id: new
+    kind: step
+    label: Create new standard
+    doc: facets/capture.md#new
+  - id: tell
+    kind: end
+    label: Report rule id to owner
+    doc: facets/capture.md#tell
+edges:
+  - { id: e1, from: said, to: scope, kind: flow }
+  - { id: e2, from: scope, to: std, kind: flow }
+  - { id: e3, from: std, to: add, kind: flow, label: "yes" }
+  - { id: e4, from: std, to: new, kind: flow, label: "no" }
+  - { id: e5, from: new, to: add, kind: flow }
+  - { id: e6, from: add, to: tell, kind: flow }

@@ -1,0 +1,169 @@
+tests:
+- id: ENG-TC-101
+  title: Verify writes a traveler record
+  env: host
+  kind: unit
+  file: test/write.test.ts
+  verifies:
+  - ENG-REQ-101
+- id: ENG-TC-107
+  title: Manual env attestation
+  env: host
+  kind: unit
+  file: test/write.test.ts
+  verifies:
+  - ENG-REQ-101
+- id: ENG-TC-102
+  title: Second run is skipped
+  env: host
+  kind: unit
+  file: test/write.test.ts
+  verifies:
+  - ENG-REQ-102
+- id: ENG-TC-103
+  title: Approvals
+  env: host
+  kind: unit
+  file: test/write.test.ts
+  verifies:
+  - ENG-REQ-103
+- id: ENG-TC-104
+  title: Facet upsert
+  env: host
+  kind: unit
+  file: test/write.test.ts
+  verifies:
+  - ENG-REQ-104
+- id: ENG-TC-105
+  title: Thread post and answer
+  env: host
+  kind: unit
+  file: test/write.test.ts
+  verifies:
+  - ENG-REQ-105
+- id: ENG-TC-106
+  title: Lock and write safety
+  env: host
+  kind: unit
+  file: test/write.test.ts
+  verifies:
+  - ENG-REQ-106
+- id: ENG-TC-109
+  title: Feedback write and resolve
+  env: host
+  kind: unit
+  file: test/write.test.ts
+  verifies:
+  - ENG-REQ-107
+- id: ENG-TC-110
+  title: Draft write and discard
+  env: host
+  kind: unit
+  file: test/write.test.ts
+  verifies:
+  - ENG-REQ-108
+- id: ENG-TC-111
+  title: Record a repo version
+  env: host
+  kind: unit
+  file: test/write.test.ts
+  verifies:
+  - ENG-REQ-111
+- id: ENG-TC-112
+  title: Thread posts where the item lives
+  env: host
+  kind: unit
+  file: test/write.test.ts
+  verifies:
+  - ENG-REQ-112
+- id: ENG-TC-113
+  title: Director inbox
+  env: host
+  kind: unit
+  file: test/write.test.ts
+  verifies:
+  - ENG-REQ-113
+- id: ENG-TC-114
+  title: Contextual work requests
+  env: host
+  kind: unit
+  file: test/write.test.ts
+  verifies:
+  - ENG-REQ-114
+- id: ENG-TC-115
+  title: Reports list their files
+  env: host
+  kind: unit
+  file: test/write.test.ts
+  verifies:
+  - ENG-REQ-115
+- id: ENG-TC-120
+  title: Static hub package
+  env: host
+  kind: unit
+  file: test/write.test.ts
+  verifies:
+  - ENG-REQ-120
+- id: ENG-TC-121
+  title: Import a repo
+  env: host
+  kind: unit
+  file: test/write.test.ts
+  verifies:
+  - ENG-REQ-121
+- id: ENG-TC-122
+  title: Records carry the key
+  env: host
+  kind: unit
+  file: test/write.test.ts
+  verifies:
+  - ENG-REQ-122
+- id: ENG-TC-123
+  title: Agent status store
+  env: host
+  kind: unit
+  file: test/write.test.ts
+  verifies:
+  - ENG-REQ-123
+- id: ENG-TC-116
+  title: Sketch marks on any view
+  env: host
+  kind: unit
+  file: test/write.test.ts
+  verifies:
+  - ENG-REQ-116
+- id: ENG-TC-124
+  title: One safe write store
+  env: host
+  kind: unit
+  file: test/write.test.ts
+  verifies:
+  - ENG-REQ-124
+- id: ENG-TC-125
+  title: Verify runs safely
+  env: host
+  kind: unit
+  file: test/write.test.ts
+  verifies:
+  - ENG-REQ-125
+- id: ENG-TC-126
+  title: Chat thread store
+  env: host
+  kind: unit
+  file: test/write.test.ts
+  verifies:
+  - ENG-REQ-126
+- id: ENG-TC-127
+  title: Verify with no cases is never a pass
+  env: host
+  kind: unit
+  file: test/write.test.ts
+  verifies:
+  - ENG-REQ-127
+- id: ENG-TC-128
+  title: Agent activity log and presence
+  env: host
+  kind: unit
+  file: test/write.test.ts
+  verifies:
+  - ENG-REQ-128

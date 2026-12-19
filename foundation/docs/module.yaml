@@ -1,0 +1,10 @@
+devkit: 1
+id: foundation.docs
+title: Writing docs
+kind: standard
+layer: foundation
+summary: Docs are markdown files at the scope they describe, led by a diagram, short on text.
+default_facet: scope
+artifacts:
+  docs: [README.md]
+  facets: [facets/*]

@@ -1,0 +1,70 @@
+requirements:
+- id: ENG-REQ-101
+  title: Record verification
+  text: verify shall run a non-manual env in the module dir, parse DEVKIT-TC lines and append a traveler record bound to the current closure; pass only if exit 0 and no FAIL.
+- id: ENG-REQ-102
+  title: No re-test
+  text: verify shall skip an env that is already verified for the current closure unless forced.
+- id: ENG-REQ-103
+  title: Approvals
+  text: approve shall bind a human approval to the current module or node hash, replacing older approvals of the same scope.
+- id: ENG-REQ-104
+  title: Validated facet writes
+  text: upsertFacet shall validate a facet before writing it and strip engine-added fields.
+- id: ENG-REQ-105
+  title: Work threads
+  text: postThread shall append entries without losing YAML comments; an answer closes its question.
+- id: ENG-REQ-106
+  title: Write confinement
+  text: The write side shall never write outside the module dir or work dir; lock writes are idempotent.
+- id: ENG-REQ-107
+  title: Feedback in the module's repo
+  text: addFeedback shall append an open item to <module>/feedback.yaml after checking the module, facet and block exist; resolveFeedback shall require a resolution note.
+- id: ENG-REQ-108
+  title: Drafts beside the facet
+  text: putDraft shall validate and write <facet>.draft.yaml for authored facets only; an empty draft and discardDraft shall delete it.
+- id: ENG-REQ-111
+  title: Record a repo version
+  text: "recordVersion shall bump (patch|minor|major, VER-2..4) or set a repo's version: in its module.yaml, keeping comments, then write <repo work>/versions/<version>.json with the hash of every module of the repo after that change; it shall refuse an invalid version, passing 65535 and overwriting an existing manifest on bump (SPEC §1.1, REV-3)."
+- id: ENG-REQ-112
+  title: Thread posts where the item lives
+  text: "postThread shall write a repo's work item in that repo's work dir and a workspace item in the workspace work dir (SPEC §4.1)."
+- id: ENG-REQ-113
+  title: Director inbox
+  text: "addInbox shall write one schema-checked <workspace work dir>/inbox/IN-<yyyymmdd>-<4 hex>.yaml with the note, its picked targets and its pasted images (png, jpeg, webp, gif; at most 6, 8 MB each) beside it; fileInbox shall need the work items made or a note; inbox files shall never be part of a module hash (SPEC \xA74.2)."
+- id: ENG-REQ-114
+  title: Contextual work requests
+  text: "askWork shall check the place (module, and facet and block when given) and either append an `ask` entry with the place to an open item, or write a new planned item (next WI number, no release, touches and place set, ask as its first thread entry) in the work dir of the module's repo, else the workspace's (SPEC \xA74.4, WRK-12, WRK-13)."
+- id: ENG-REQ-115
+  title: Reports list their files
+  text: "postThread shall keep a report's `files` (relative paths only) on the entry (WRK-11)."
+- id: ENG-REQ-120
+  title: Static hub package
+  text: "writeSite shall write index.html (the viewer's static template with the model inlined, '<' escaped) and model.json for the workspace or one repo; a repo package shall hold only that repo's modules under the root, its work, feedback and diagnostics, with drills to modules outside it removed (SPEC §5.1, WAY-11)."
+- id: ENG-REQ-121
+  title: Import a repo
+  text: "importRepo shall clone a repo (default branch main, with submodules) into the workspace and add {id, path, url} to devkit.workspace.yaml; it shall refuse URLs that carry credentials in any form (also user:pass@host:path) or are not git URLs, file: URLs unless allowFile (CLI --allow-file, never HTTP), ids or paths already in use or outside the workspace, and a repo without module.yaml (removing the clone) (SPEC §1.3, WAY-15)."
+- id: ENG-REQ-122
+  title: Records carry the key
+  text: "verifyModule and attest shall store the env's key and identity in each record (when it has an identity); an env is re-run only when its key changed (or --force), and the outcome says why it ran (SPEC §2.4, MOD-8, TST-9)."
+- id: ENG-REQ-123
+  title: Agent status store
+  text: "postAgent shall keep one file per agent in <workspace work dir>/agents/<id>.yaml (role, item, release from the item, doing, state running|waiting|done, started, updated, last 20 reports), refuse bad ids, states and unknown items or releases; listAgents shall mark an agent stale when it is not done and has not reported for 15 minutes; the files are never hashed (SPEC §4.5, WRK-14)."
+- id: ENG-REQ-116
+  title: Sketch marks on any view
+  text: "putDraft shall keep schema-checked sketch marks (note, rect, ellipse, arrow, pen) in a facet's draft; a derived facet shall take marks only, in <module>/facets/<facet>.draft.yaml; the model shall show them on the derived facet; no draft shall change a module hash; fileDraftWork shall file one planned work item bound to the facet, once (SPEC \xA73.2, DIA-12)."
+- id: ENG-REQ-124
+  title: One safe write store
+  text: "Every write shall be atomic (unique temp file, rename) and confined to its allowed dir after resolving symlinks, refusing to write through a symlink; a record file that cannot be read or is invalid (traveler.json, reviews.json, feedback.yaml, a work item) shall be a WriteError and stay untouched; every read-modify-write shall hold the one workspace write lock (<root>/.devkit/write.lock, D-109), taking over a stale lock and giving up with an error after waiting, so writers in separate processes lose no update (SPEC §2.6, WI-0036)."
+- id: ENG-REQ-125
+  title: Verify runs safely
+  text: "verifyModule shall re-hash after a run and record nothing when the env's key moved during it (outcome changed); a timeout shall kill the run's whole process group; kept output shall be capped while every case line is still parsed (SPEC §2.4, WI-0036)."
+- id: ENG-REQ-126
+  title: Chat thread store
+  text: "postChat shall append a message (id, at, from human|agent, text, item?) to <workspace work dir>/chat/<agent>.yaml under the write lock, moving the writer's read mark; readChat shall return messages after `since` and the unread count per side, and may move one side's mark; bad ids, empty or over-long text, unknown items and a broken thread file are errors (the file is left as it is); threads are never hashed (SPEC §4.6, WI-0018)."
+- id: ENG-REQ-127
+  title: Verify with no cases is never a pass
+  text: "verifyModule shall record a run that reports no DEVKIT-TC case line as fail, with the summary saying no cases were reported, even when the command exits 0 (SPEC §2.4)."
+- id: ENG-REQ-128
+  title: Agent activity log and presence
+  text: "logAgent shall append {at, text, kind step|read|run|spawn|done} to <workspace work dir>/agents/<id>.log.json under the write lock, keep the last 200 entries, refuse bad ids, empty or over-long text and unknown kinds, and count as a sign of life (updated); beatAgent shall set `updated` only; listAgents shall mark an agent online when updated within 90 seconds and carry its last 20 activity entries; the feed and the SSE agents event shall show each append; the log is never hashed (SPEC \u00a74.5, WI-0053)."

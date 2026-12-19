@@ -1,0 +1,6 @@
+{
+  "name": "@devkit/contract",
+  "private": true,
+  "type": "module",
+  "description": "The dev kit contract: file formats generated from foundation/schemas, the SPEC §5 model (WI-0038)."
+}

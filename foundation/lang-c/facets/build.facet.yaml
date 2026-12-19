@@ -1,0 +1,71 @@
+devkit: 1
+id: build
+viewpoint: toolchain
+title: How a host test build finds its dependencies
+summary: The SHT3x host tests, from `devkit verify` to result lines. Modules are located by id, so the same build works wherever the directories are copied.
+direction: RIGHT
+nodes:
+  - id: verify
+    kind: start
+    label: devkit verify --env host
+    doc: facets/build.md#verify
+  - id: cfg
+    kind: tool
+    label: cmake configure test/host
+    doc: facets/build.md#cfg
+  - id: path
+    kind: data
+    label: FW_MODULE_PATH
+    doc: facets/build.md#path
+  - id: self
+    kind: step
+    label: fw_require(fw.drv.sht3x)
+    doc: facets/build.md#self
+  - id: req
+    kind: step
+    label: fw_require(fw.hal.i2c)
+    module: fw.hal.i2c
+    doc: facets/build.md#req
+  - id: kit
+    kind: module
+    label: fw.testkit
+    module: fw.testkit
+    doc: facets/build.md#kit
+  - id: exe
+    kind: tool
+    label: Build test executable
+    doc: facets/build.md#exe
+  - id: run
+    kind: tool
+    label: ctest runs it
+    doc: facets/build.md#run
+  - id: lines
+    kind: data
+    label: DEVKIT-TC lines
+    doc: facets/build.md#lines
+  - id: trav
+    kind: artifact
+    label: Traveler record
+    module: foundation.module
+    facet: "foundation.module#trust"
+    doc: facets/build.md#trav
+  - id: gap
+    kind: note
+    label: Not in the hash yet
+    module: foundation.testing
+    facet: "foundation.testing#no-retest"
+    doc: facets/build.md#gap
+edges:
+  - { from: verify, to: cfg, kind: flow }
+  - { from: cfg, to: path, kind: uses }
+  - { from: cfg, to: kit, kind: uses, label: include resolver }
+  - { from: cfg, to: self, kind: flow }
+  - { from: self, to: req, kind: flow, label: requires }
+  - { from: path, to: self, kind: data, label: locates }
+  - { from: path, to: req, kind: data, label: locates }
+  - { from: req, to: exe, kind: flow }
+  - { from: kit, to: exe, kind: uses }
+  - { from: exe, to: run, kind: flow }
+  - { from: run, to: lines, kind: data, label: stdout }
+  - { from: lines, to: trav, kind: flow, label: engine records }
+  - { from: exe, to: gap, kind: uses }

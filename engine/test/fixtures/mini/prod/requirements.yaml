@@ -1,0 +1,4 @@
+requirements:
+  - id: APP-REQ-001
+    title: Show temperature
+    text: The product shall show the current temperature.

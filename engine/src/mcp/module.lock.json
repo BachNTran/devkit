@@ -1,0 +1,43 @@
+{
+  "devkit": 1,
+  "module": "engine.mcp",
+  "hash": "sha256:74a87f26e01a5587fe68ee527de4e9a8e7d908930194960ed27d219b9b238200",
+  "closure": "sha256:78e4ee65416c8fcf6d6cf7a0e99308c7ab8a7a092d20e52915038d48a1dc377b",
+  "files": [
+    {
+      "path": "facets/agent-session.facet.yaml",
+      "role": "facets",
+      "sha256": "c0dc4294ce12d1ea35d8c3b379797d604ded03a26b3e6b8a488ef8a6893dd38d"
+    },
+    {
+      "path": "facets/agent-session.md",
+      "role": "facets",
+      "sha256": "b6509be60bab1ef31103a34674b1aab9a6f07985d1ba60eb84757dfb5369ae33"
+    },
+    {
+      "path": "index.ts",
+      "role": "source",
+      "sha256": "82a97400cec727073a951ebc460faab2c2a8eb0ec8d555e92b2f9f74739dd28d"
+    },
+    {
+      "path": "module.yaml",
+      "role": "manifest",
+      "sha256": "6cc99750f5abd07f6c903433038fb9ce78ab9c04dddaa4a0efd1d7bc2fcd2b89"
+    },
+    {
+      "path": "requirements.yaml",
+      "role": "requirements",
+      "sha256": "2747a2461a621c13edf87c20040ca7ac9fee90e10b2496f8e30934f013b6fd44"
+    },
+    {
+      "path": "test/mcp.test.ts",
+      "role": "tests",
+      "sha256": "634a69903b8ab2d84e8c93e887c2d1ec2580f17d02bdf6247bfc3e6944ca0a91"
+    },
+    {
+      "path": "testplan.yaml",
+      "role": "testplan",
+      "sha256": "85a0064fe9b45721abe725a45ace54f48439d5ee089a2f2394260ed83f1eef8a"
+    }
+  ]
+}

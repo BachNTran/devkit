@@ -1,0 +1,352 @@
+// HTTP API (node:http, JSON) + optional static viewer + SSE change events.
+// Only the hub's own origin (and origins passed in `allowOrigins`) may call it from a browser: any web
+// page can reach 127.0.0.1, so a cross-origin write is refused (403) and a cross-origin read gets no CORS header.
+import fs from "node:fs";
+import http from "node:http";
+import path from "node:path";
+import { WORKSPACE_FILE } from "../core/loader.ts";
+import { buildWorkspace, type Built } from "../core/model.ts";
+import { approve } from "../write/approve.ts";
+import { diffSinceApproval } from "../write/diff.ts";
+import { upsertFacet } from "../write/facetfile.ts";
+import { WriteError } from "../write/files.ts";
+import { addFeedback, resolveFeedback } from "../write/feedback.ts";
+import { discardDraft, putDraft, fileDraftWork } from "../write/drafts.ts";
+import { askWork, postThread } from "../write/workfile.ts";
+import { addInbox, listInbox } from "../write/inbox.ts";
+import { importRepo } from "../write/importrepo.ts";
+import { ArtifactError, readArtifact } from "../core/artifact.ts";
+import { agentsDir, agentsFeed, postAgent } from "../write/agents.ts";
+import { parseRequest, queryOf, REQUESTS } from "./requests.ts";
+import { chatDir, listChats, postChat, readChat } from "../write/chat.ts";
+
+export interface ServeOptions {
+  root: string; port?: number; host?: string; viewerDir?: string; quiet?: boolean;
+  /** Extra browser origins allowed to call the API (e.g. a vite dev server), besides the hub's own. */
+  allowOrigins?: string[];
+  /** Host names the hub answers to besides loopback and the bind address (DNS rebinding guard): its private network name and IP. */
+  allowHosts?: string[];
+  /** The hub's editor (SPEC §5.3, WI-0015): base URL of openvscode-server, and its connection token file. */
+  editorUrl?: string; editorTokenFile?: string;
+  /** Body caps in bytes (tests lower them). */
+  maxBody?: number; maxInboxBody?: number;
+}
+
+/** Default body caps: JSON writes, and a hub note with up to INBOX_LIMITS.images base64 images. */
+export const BODY_LIMITS = { body: 5_000_000, inbox: 30_000_000 };
+
+class BodyTooLarge extends Error {}
+
+const IGNORED = /(^|[\\/])(build|node_modules|\.git|\.devkit|dist|dist-check|dist-live)([\\/]|$)/;
+const MIME: Record<string, string> = {
+  ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css",
+  ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon", ".woff2": "font/woff2", ".map": "application/json",
+};
+
+export function createApp(opts: ServeOptions) {
+  let cache: Built | null = null;
+  const built = (): Built => (cache ??= buildWorkspace(opts.root));
+  const invalidate = () => { cache = null; };
+  const clients = new Set<http.ServerResponse>();
+  let timer: NodeJS.Timeout | null = null;
+  // agent status files (SPEC §4.5) change often and are not part of the model: they get their own `agents`
+  // event carrying the whole feed, and never make open viewers reload the model
+  let agentTimer: NodeJS.Timeout | null = null;
+  const isAgentFile = (file: string) => {
+    const dir = path.relative(opts.root, agentsDir(built()));
+    return file === dir || file.startsWith(dir + path.sep);
+  };
+  const agentsChanged = () => {
+    if (agentTimer) clearTimeout(agentTimer);
+    agentTimer = setTimeout(() => {
+      agentTimer = null;
+      let feed: unknown;
+      try { feed = agentsFeed(built()); } catch { return; }
+      const msg = `event: agents\ndata: ${JSON.stringify(feed)}\n\n`;
+      for (const c of clients) c.write(msg);
+    }, 200);
+  };
+  // chat threads (SPEC §4.6): their own `chat` event with the thread summaries; no model reload either
+  let chatTimer: NodeJS.Timeout | null = null;
+  const isChatFile = (file: string) => {
+    const dir = path.relative(opts.root, chatDir(built()));
+    return file === dir || file.startsWith(dir + path.sep);
+  };
+  let chatAgent: string | undefined; // the thread that changed (kept across a burst of watcher events)
+  const chatChanged = (agent?: string) => {
+    if (agent) chatAgent = agent;
+    if (chatTimer) clearTimeout(chatTimer);
+    chatTimer = setTimeout(() => {
+      chatTimer = null;
+      const agent = chatAgent;
+      chatAgent = undefined;
+      let threads: unknown;
+      try { threads = listChats(built()); } catch { return; }
+      const msg = `event: chat\ndata: ${JSON.stringify({ at: new Date().toISOString(), ...(agent ? { agent } : {}), threads })}\n\n`;
+      for (const c of clients) c.write(msg);
+    }, 150);
+  };
+  const changed = (file: string) => {
+    if (isAgentFile(file)) return agentsChanged();
+    if (isChatFile(file)) return chatChanged(/\.yaml$/.test(file) ? path.basename(file, ".yaml") : undefined);
+    invalidate();
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(() => {
+      timer = null;
+      const msg = `event: changed\ndata: ${JSON.stringify({ at: new Date().toISOString(), file })}\n\n`;
+      for (const c of clients) c.write(msg);
+    }, 300);
+  };
+  const watcher = watchTree(opts.root, changed);
+  let importing = false;
+
+  const hosts = new Set(["localhost", "127.0.0.1", "::1",
+    ...(opts.host && opts.host !== "0.0.0.0" && opts.host !== "::" ? [opts.host] : []),
+    ...(opts.allowHosts ?? []), ...(process.env.DEVKIT_ALLOW_HOSTS ?? "").split(",")].map((h) => h.trim().toLowerCase()).filter(Boolean));
+  const hostAllowed = (h: string | undefined): boolean => {
+    if (!h) return false;
+    const name = h.trim().toLowerCase().replace(/^\[([^\]]+)\](:\d+)?$/, "$1").replace(/:\d+$/, "");
+    return hosts.has(name);
+  };
+  const handle = async (req: http.IncomingMessage, res: http.ServerResponse): Promise<void> => {
+    // DNS rebinding: a page on evil.example can point its own name at this address; the browser then sends
+    // Host: evil.example and an Origin to match. Only answer to names we know (SPEC §4.3).
+    if (!hostAllowed(req.headers.host)) return send(res, 403, { error: `host '${req.headers.host ?? ""}' is not one this hub answers to (allow it with --allow-host)` });
+    const origin = req.headers.origin;
+    const allowed = !origin || origin === `http://${req.headers.host}` || (opts.allowOrigins ?? []).includes(origin);
+    if (origin && allowed) {
+      res.setHeader("Access-Control-Allow-Origin", origin);
+      res.setHeader("Vary", "Origin");
+      res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
+      res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+    }
+    if (req.method === "OPTIONS") { res.writeHead(allowed ? 204 : 403).end(); return; }
+    if (!allowed && req.method !== "GET" && req.method !== "HEAD") return send(res, 403, { error: `origin ${origin} may not write here` });
+    let url = new URL("http://x/");
+    try {
+      url = new URL(req.url ?? "/", "http://x");
+      const parts = url.pathname.split("/").filter(Boolean).map(decodeURIComponent); // URIError -> 400 below
+      if (parts[0] !== "api") return serveStatic(opts.viewerDir, url.pathname, res);
+      const route = `${req.method} /${parts.slice(1).map((p, i) => (i % 2 === 1 ? ":" : p)).join("/")}`;
+      switch (route) {
+        case "GET /model": return send(res, 200, built().model);
+        case "GET /diagnostics": return send(res, 200, built().model.diagnostics);
+        case "GET /modules/:": {
+          const m = built().model.modules[parts[2] ?? ""];
+          return m ? send(res, 200, m) : send(res, 404, { error: `unknown module '${parts[2]}'` });
+        }
+        case "GET /work/:": {
+          const it = built().model.work.items.find((i) => i.id === parts[2]);
+          return it ? send(res, 200, it) : send(res, 404, { error: `unknown work item '${parts[2]}'` });
+        }
+        case "GET /file": {
+          // one artifact of a module, read-only (SPEC §5.2): never a path outside the module's artifacts
+          try {
+            return send(res, 200, readArtifact(built(), url.searchParams.get("module") ?? "", url.searchParams.get("path") ?? ""));
+          } catch (e) {
+            if (e instanceof ArtifactError) return send(res, e.status, { error: e.message });
+            throw e;
+          }
+        }
+        case "GET /agents": return send(res, 200, agentsFeed(built()));
+        case "POST /agents": {
+          const b = parseRequest(REQUESTS.agent, await body(req, opts.maxBody));
+          const agent = postAgent(built(), b);
+          agentsChanged(); // the watcher would too; this does not wait for it
+          return send(res, 200, { agent });
+        }
+        case "GET /chat": return send(res, 200, { at: new Date().toISOString(), threads: listChats(built()) });
+        case "GET /chat/:":
+          return send(res, 200, readChat(built(), parts[2] ?? "", { as: "human", since: parseRequest(REQUESTS.chatQuery, queryOf(url)).since }));
+        case "POST /chat/:": {
+          const b = parseRequest(REQUESTS.chat, await body(req, opts.maxBody));
+          const message = postChat(built(), parts[2] ?? "", { from: "human", text: b.text, item: b.item }); // the hub always speaks as the owner
+          chatChanged(parts[2]);
+          return send(res, 200, { message });
+        }
+        case "POST /chat/:/read": {
+          const t = readChat(built(), parts[2] ?? "", { as: "human", since: Number.MAX_SAFE_INTEGER, markRead: true });
+          chatChanged(parts[2]);
+          return send(res, 200, { read: t.read, unread: t.unread });
+        }
+        case "GET /editor": {
+          // where the hub's "Open in editor" goes (SPEC §5.3); configured: false when no editor runs
+          const base = opts.editorUrl ?? process.env.DEVKIT_EDITOR_URL;
+          if (!base) return send(res, 200, { configured: false });
+          const tokenFile = opts.editorTokenFile ?? process.env.DEVKIT_EDITOR_TOKEN_FILE;
+          let token: string | undefined;
+          try { token = tokenFile ? fs.readFileSync(tokenFile, "utf8").trim() || undefined : undefined; } catch { /* no token file */ }
+          return send(res, 200, { configured: true, url: base.replace(/\/+$/, ""), root: opts.root, ...(token ? { token } : {}) });
+        }
+        case "GET /diff":
+          return send(res, 200, diffSinceApproval(built(), url.searchParams.get("module") ?? "", url.searchParams.get("path") ?? ""));
+        case "GET /events": {
+          res.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-cache", Connection: "keep-alive" });
+          res.write(`event: hello\ndata: {}\n\n`);
+          clients.add(res);
+          req.on("close", () => clients.delete(res));
+          return;
+        }
+        case "POST /approve": {
+          const b = parseRequest(REQUESTS.approve, await body(req, opts.maxBody));
+          const out = approve(built(), b.module, { scope: b.scope, by: b.by });
+          changed("reviews"); // marks live outside the watched tree: tell open viewers ourselves
+          return send(res, 200, { approvals: out });
+        }
+        case "POST /feedback": {
+          const b = parseRequest(REQUESTS.feedback, await body(req, opts.maxBody));
+          const item = addFeedback(built(), { module: b.module, facet: b.facet, block: b.block, text: b.text, by: "human" });
+          invalidate();
+          return send(res, 200, { item });
+        }
+        case "POST /feedback/:": {
+          if (parts[2] !== "resolve") return send(res, 404, { error: `no route ${req.method} ${url.pathname}` });
+          const b = parseRequest(REQUESTS.resolve, await body(req, opts.maxBody));
+          const item = resolveFeedback(built(), { module: b.module, id: b.id, resolution: b.resolution, by: "human" });
+          invalidate();
+          return send(res, 200, { item });
+        }
+        case "PUT /drafts": {
+          const b = parseRequest(REQUESTS.draft, await body(req, opts.maxBody));
+          const draft = putDraft(built(), b.module, b.facet, b.draft);
+          invalidate();
+          // DIA-12: a saved sketch waits for an agent in a work item, filed once per facet
+          const item = draft ? fileDraftWork(built(), b.module, b.facet) : null;
+          if (item) invalidate();
+          return send(res, 200, { draft, item });
+        }
+        case "DELETE /drafts": {
+          const q = parseRequest(REQUESTS.moduleFacetQuery, queryOf(url));
+          const removed = discardDraft(built(), q.module, q.facet);
+          invalidate();
+          return send(res, 200, { removed });
+        }
+        case "POST /ask": {
+          // point and tell (SPEC §4.4): a sentence on a place becomes a work item, or an entry on an open one
+          const b = parseRequest(REQUESTS.ask, await body(req, opts.maxBody));
+          const out = askWork(built(), { module: b.module, facet: b.facet, block: b.block, text: b.text, item: b.item });
+          invalidate();
+          return send(res, 200, out);
+        }
+        case "POST /inbox": {
+          // the hub's feedback button (SPEC §4.2): a note on picked elements, with pasted images, for the director
+          const b = parseRequest(REQUESTS.inbox, await body(req, opts.maxInboxBody ?? BODY_LIMITS.inbox));
+          const entry = addInbox(built(), b);
+          return send(res, 200, { entry });
+        }
+        case "POST /import": {
+          // the hub's "import a repo" (SPEC §1.3): a server-side clone into this workspace, started by the owner
+          if (importing) return send(res, 409, { error: "an import is already running" });
+          const b = parseRequest(REQUESTS.import, await body(req, opts.maxBody));
+          importing = true;
+          try {
+            const result = await importRepo(built(), { url: b.url, id: b.id, path: b.path, branch: b.branch }); // never allowFile over HTTP
+            changed(WORKSPACE_FILE);
+            return send(res, 200, result);
+          } finally { importing = false; }
+        }
+        case "GET /inbox":
+          return send(res, 200, listInbox(built(), parseRequest(REQUESTS.inboxQuery, queryOf(url)).status));
+        case "POST /work/:/thread": {
+          const b = parseRequest(REQUESTS.thread, await body(req, opts.maxBody));
+          const entry = postThread(built(), parts[2] ?? "", b);
+          invalidate();
+          return send(res, 200, { entry });
+        }
+        case "PUT /modules/:/facets/:": {
+          const out = upsertFacet(built(), parts[2] ?? "", parts[4] ?? "", parseRequest(REQUESTS.facet, await body(req, opts.maxBody)));
+          invalidate();
+          return send(res, 200, { written: [out.file, out.layoutFile].filter(Boolean).map((f) => path.relative(opts.root, f!)) });
+        }
+        default: return send(res, 404, { error: `no route ${req.method} ${url.pathname}` });
+      }
+    } catch (e) {
+      if (e instanceof BodyTooLarge) {
+        res.setHeader("Connection", "close");
+        res.on("finish", () => req.destroy());
+        return send(res, 413, { error: e.message });
+      }
+      if (e instanceof WriteError || e instanceof SyntaxError || e instanceof URIError || e instanceof TypeError && /Invalid URL/.test(e.message))
+        return send(res, 400, { error: e.message });
+      return send(res, 500, { error: (e as Error).message });
+    }
+  };
+  // last line of defence: no handler may take the server down
+  const server = http.createServer((req, res) => {
+    handle(req, res).catch((e) => {
+      try {
+        if (!res.headersSent) send(res, 500, { error: (e as Error)?.message ?? "internal error" });
+        else res.destroy();
+      } catch { res.destroy(); }
+    });
+  });
+  server.on("close", () => { watcher.close(); if (agentTimer) clearTimeout(agentTimer); if (chatTimer) clearTimeout(chatTimer); for (const c of clients) c.end(); });
+  return { server, invalidate };
+}
+
+export function serve(opts: ServeOptions): Promise<http.Server> {
+  const { server } = createApp(opts);
+  return new Promise((resolve) => server.listen(opts.port ?? 4477, opts.host ?? "127.0.0.1", () => {
+    const a = server.address();
+    if (!opts.quiet) console.log(`devkit: serving ${opts.root} on http://${opts.host ?? "127.0.0.1"}:${typeof a === "object" && a ? a.port : opts.port}${opts.viewerDir ? ` (viewer: ${opts.viewerDir})` : ""}`);
+    resolve(server);
+  }));
+}
+
+function send(res: http.ServerResponse, status: number, data: unknown): void {
+  res.writeHead(status, { "Content-Type": "application/json; charset=utf-8" });
+  res.end(JSON.stringify(data));
+}
+
+/** Read a JSON body; past `max` bytes stop reading and reject with BodyTooLarge (answered 413, then the socket is closed). */
+function body(req: http.IncomingMessage, max = BODY_LIMITS.body): Promise<unknown> {
+  return new Promise((resolve, reject) => {
+    const chunks: Buffer[] = [];
+    let size = 0;
+    const declared = Number(req.headers["content-length"] ?? 0);
+    const tooLarge = () => { req.removeAllListeners("data"); req.removeAllListeners("end"); req.pause(); reject(new BodyTooLarge(`body is over ${max} bytes`)); };
+    if (declared > max) return tooLarge();
+    req.on("data", (d: Buffer) => { size += d.length; if (size > max) return tooLarge(); chunks.push(d); });
+    req.on("end", () => {
+      const s = Buffer.concat(chunks).toString("utf8");
+      try { resolve(s ? JSON.parse(s) : {}); } catch { reject(new WriteError("body is not valid JSON")); }
+    });
+  });
+}
+
+function serveStatic(dir: string | undefined, urlPath: string, res: http.ServerResponse): void {
+  if (!dir) return send(res, 404, { error: "no viewer configured (use --viewer <dist>)" });
+  const base = path.resolve(dir);
+  let file = path.resolve(base, "." + decodeURIComponent(urlPath));
+  const rel = path.relative(base, file);
+  if (rel === ".." || rel.startsWith(".." + path.sep) || path.isAbsolute(rel)) return send(res, 403, { error: "forbidden" });
+  if (!fs.existsSync(file) || fs.statSync(file).isDirectory()) {
+    const idx = path.join(file, "index.html");
+    file = fs.existsSync(idx) ? idx : path.join(dir, "index.html"); // SPA fallback
+  }
+  if (!fs.existsSync(file)) return send(res, 404, { error: "not found" });
+  res.writeHead(200, { "Content-Type": MIME[path.extname(file)] ?? "application/octet-stream" });
+  fs.createReadStream(file).on("error", () => res.destroy()).pipe(res);
+}
+
+/** Watch a directory tree (one non-recursive watcher per dir), skipping build/, node_modules/, .git/, dist/. */
+export function watchTree(root: string, onChange: (file: string) => void): { close(): void } {
+  const watchers = new Map<string, fs.FSWatcher>();
+  const add = (dir: string) => {
+    if (watchers.has(dir) || IGNORED.test(path.relative(root, dir))) return;
+    try {
+      const w = fs.watch(dir, (_ev, name) => {
+        const full = name ? path.join(dir, name.toString()) : dir;
+        const rel = path.relative(root, full);
+        if (IGNORED.test(rel) || /\.tmp-\d+$/.test(rel)) return;
+        try { if (fs.statSync(full).isDirectory()) add(full); } catch { /* deleted */ }
+        onChange(rel);
+      });
+      w.on("error", () => { watchers.delete(dir); });
+      watchers.set(dir, w);
+      for (const e of fs.readdirSync(dir, { withFileTypes: true })) if (e.isDirectory()) add(path.join(dir, e.name));
+    } catch { /* unreadable dir */ }
+  };
+  add(root);
+  return { close: () => { for (const w of watchers.values()) w.close(); watchers.clear(); } };
+}

@@ -1,0 +1,128 @@
+{
+  "devkit": 1,
+  "module": "devkit",
+  "hash": "sha256:10ac053e97903171eadd22ae044c49cc9db20a7ef041a574d51ce8c3cc28fe44",
+  "closure": "sha256:182a4ab7b05433072cc5f57c900e1d9ce72e38228fb9d6043b81ca68f3e9c4c3",
+  "files": [
+    {
+      "path": "GLOSSARY.md",
+      "role": "docs",
+      "sha256": "9c3270b7c3a8e303c518b43cb838aa4ff7cbeca7a5f0cc981320aeeb128bd10b"
+    },
+    {
+      "path": "README.md",
+      "role": "docs",
+      "sha256": "7aa224918ae49dc3e233d4267e41d37a916fc973919a5a54d553ecee1edda490"
+    },
+    {
+      "path": "SPEC.md",
+      "role": "deliverable",
+      "sha256": "b586646ad108dd5a0b8047b831df61b258b38d73ca9839e3c3bb4dd381ce50c5"
+    },
+    {
+      "path": "docs/architecture/README.md",
+      "role": "docs",
+      "sha256": "0c4d8dc1ee70f3b789306ff3b513730b7ce822d78f7020941548f0e84775abb5"
+    },
+    {
+      "path": "docs/architecture/change-impact.drawio",
+      "role": "docs",
+      "sha256": "032862331970175a0b92def78324453b8cbb075ff9fa35d912e8e90f4e04dfcc"
+    },
+    {
+      "path": "docs/architecture/change-impact.svg",
+      "role": "docs",
+      "sha256": "212d8c6424d0e54ad4835a63e33ec79f172e1866f5518743158e5cc1419144c8"
+    },
+    {
+      "path": "docs/architecture/devkit-flow.drawio",
+      "role": "docs",
+      "sha256": "1ba157e9b8afc0f33f7c71167991ce187bb28036c585a2d6100baaed77095217"
+    },
+    {
+      "path": "docs/architecture/devkit-flow.svg",
+      "role": "docs",
+      "sha256": "8c6de69f1b5f708be44beba30674b82cd5988babae83b5453e8b3e6ab5b94efd"
+    },
+    {
+      "path": "docs/architecture/gen.py",
+      "role": "docs",
+      "sha256": "e27690180ddc2f471ce7d72e65a20ae522e31af314034804967837e1800295cc"
+    },
+    {
+      "path": "docs/architecture/module-trust-loop.drawio",
+      "role": "docs",
+      "sha256": "f88bfc483d4cd8d9d67de442c5b002100ab8b7ea0b28beb7e508e59057a3c756"
+    },
+    {
+      "path": "docs/architecture/module-trust-loop.svg",
+      "role": "docs",
+      "sha256": "f5ca5fc98ccf7a2fa87dc38dd69ed4fcd919badcc031de0001700692918bcfc4"
+    },
+    {
+      "path": "docs/architecture/devkit-architecture.drawio",
+      "role": "docs",
+      "sha256": "2f294e2c7006413233c21340b401505a273b937c2eab22309904e371e7be8c3a"
+    },
+    {
+      "path": "docs/architecture/devkit-architecture.svg",
+      "role": "docs",
+      "sha256": "4f27859bc998b6584d0c977f73690d9b77a4ba95cdd71332b18288bbdef82c94"
+    },
+    {
+      "path": "docs/architecture/verify.py",
+      "role": "docs",
+      "sha256": "0a154c06de124270e81a3451407286c3e9fd988bc008554e1d72b7d01a209fcf"
+    },
+    {
+      "path": "module.yaml",
+      "role": "manifest",
+      "sha256": "5211bd48f2330c4c22112791f01d842232bd6217a8a452ed117261e6feca074d"
+    },
+    {
+      "path": "research/design-review-2026-12.md",
+      "role": "docs",
+      "sha256": "822221b073c1af99080258d1c5eae7e7e90c189bc0f352d9e5fbcaefd53130af"
+    },
+    {
+      "path": "research/prior-art.md",
+      "role": "docs",
+      "sha256": "ce20b9f3c413d4b3adf85a6177d70ddb87dfe994458f397a41d4e669c1de60d4"
+    },
+    {
+      "path": "research/teams-and-testing.md",
+      "role": "docs",
+      "sha256": "4e073184126dee1348119548c3648d93a65bb362127ab1b355bac5b4eecf452e"
+    },
+    {
+      "path": "tools/Dockerfile",
+      "role": "deliverable",
+      "sha256": "75bc8dae08d22482ec2a744e8ae400bfd13f6afedc054ece3d40addda5f617bd"
+    },
+    {
+      "path": "tools/check.sh",
+      "role": "tools",
+      "sha256": "a4dbd7c48a2575b4b006b21ebe52dfe4e18c0a67907d9e508591550c5d9fd5db"
+    },
+    {
+      "path": "tools/deploy.sh",
+      "role": "tools",
+      "sha256": "48bd162cd272fee09a33ece0423452fea38fe397cc76630fb50893bee15e077c"
+    },
+    {
+      "path": "tools/dev.sh",
+      "role": "tools",
+      "sha256": "428f153851aa4e0aa0946afdff8f77b553278265d10775cd33f26a93f087942a"
+    },
+    {
+      "path": "tools/editor.sh",
+      "role": "tools",
+      "sha256": "b3f185d26122d34de0e968971c12c5c9342cd9786f9da5ae3465a2176d68312f"
+    },
+    {
+      "path": "tools/web.sh",
+      "role": "tools",
+      "sha256": "8e0281e87b7f205b1cf6f3d1a54abbaab009ad5f0124f4edc2dc6c9b32b199fd"
+    }
+  ]
+}

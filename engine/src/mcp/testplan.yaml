@@ -1,0 +1,57 @@
+tests:
+- id: ENG-TC-401
+  title: Tool list
+  env: host
+  kind: integration
+  file: test/mcp.test.ts
+  verifies:
+  - ENG-REQ-401
+- id: ENG-TC-402
+  title: Read tools
+  env: host
+  kind: integration
+  file: test/mcp.test.ts
+  verifies:
+  - ENG-REQ-402
+- id: ENG-TC-403
+  title: Write tools and approval guard
+  env: host
+  kind: integration
+  file: test/mcp.test.ts
+  verifies:
+  - ENG-REQ-403
+- id: ENG-TC-404
+  title: Feedback and draft tools
+  env: host
+  kind: integration
+  file: test/mcp.test.ts
+  verifies:
+  - ENG-REQ-404
+- id: ENG-TC-405
+  title: Inbox tools
+  env: host
+  kind: integration
+  file: test/mcp.test.ts
+  verifies:
+  - ENG-REQ-405
+- id: ENG-TC-406
+  title: Progress reports
+  env: host
+  kind: integration
+  file: test/mcp.test.ts
+  verifies:
+  - ENG-REQ-406
+- id: ENG-TC-407
+  title: Agent status tool
+  env: host
+  kind: integration
+  file: test/mcp.test.ts
+  verifies:
+  - ENG-REQ-407
+- id: ENG-TC-408
+  title: Chat tool
+  env: host
+  kind: integration
+  file: test/mcp.test.ts
+  verifies:
+  - ENG-REQ-408

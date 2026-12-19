@@ -1,0 +1,18 @@
+{
+  "devkit": 1,
+  "module": "plat.port",
+  "hash": "sha256:95a20d498f9d16b90dc562648dae7bb634eb46a11091a7c240b5a198aaa114c1",
+  "closure": "sha256:19c9bc25e891a419c07bb059328e22088775ee7569fc0b23bb35644c15c049c2",
+  "files": [
+    {
+      "path": "module.yaml",
+      "role": "manifest",
+      "sha256": "b0b1e9689469932d4caace7b6d789af233aaa2628c5b8b79dca7d76f5f693550"
+    },
+    {
+      "path": "src/fake_i2c.c",
+      "role": "source",
+      "sha256": "bf2aaac72dea9b390d9892de9e2e9d80a4e155e42b6740da446a7e8872665fe6"
+    }
+  ]
+}

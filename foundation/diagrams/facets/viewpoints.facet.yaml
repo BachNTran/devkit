@@ -1,0 +1,77 @@
+devkit: 1
+id: viewpoints
+viewpoint: overview
+title: Ten viewpoints, one module
+summary: Each viewpoint answers one stakeholder's question. Authored ones carry intent; derived ones are generated from the files and cannot drift.
+direction: RIGHT
+nodes:
+  - id: g-auth
+    kind: group
+    label: Authored — design intent
+  - id: g-der
+    kind: group
+    label: Derived — machine truth
+
+  - id: runtime
+    kind: doc
+    label: runtime
+    group: g-auth
+    doc: facets/viewpoints.md#runtime
+  - id: workflow
+    kind: doc
+    label: workflow
+    group: g-auth
+    doc: facets/viewpoints.md#workflow
+  - id: toolchain
+    kind: doc
+    label: toolchain
+    group: g-auth
+    doc: facets/viewpoints.md#toolchain
+  - id: docs
+    kind: doc
+    label: docs
+    group: g-auth
+    doc: facets/viewpoints.md#docs
+  - id: overview
+    kind: doc
+    label: overview
+    group: g-der
+    doc: facets/viewpoints.md#overview
+  - id: interfaces
+    kind: doc
+    label: interfaces (ICD)
+    group: g-der
+    doc: facets/viewpoints.md#interfaces
+  - id: requirements
+    kind: doc
+    label: requirements
+    group: g-der
+    doc: facets/viewpoints.md#requirements
+  - id: tests
+    kind: doc
+    label: tests
+    group: g-der
+    doc: facets/viewpoints.md#tests
+  - id: anatomy
+    kind: doc
+    label: anatomy
+    group: g-der
+    doc: facets/viewpoints.md#anatomy
+  - id: work
+    kind: doc
+    label: work
+    group: g-der
+    doc: facets/viewpoints.md#work
+  - id: same
+    kind: store
+    label: Same files underneath
+    module: foundation.schemas
+    doc: facets/viewpoints.md#same
+edges:
+  - { from: same, to: runtime, kind: data }
+  - { from: same, to: overview, kind: data }
+  - { from: same, to: requirements, kind: data }
+  - { from: same, to: tests, kind: data }
+  - { from: requirements, to: tests, kind: traces, label: verified by }
+  - { from: overview, to: interfaces, kind: flow, label: zoom into }
+  - { from: anatomy, to: tests, kind: traces, label: files of }

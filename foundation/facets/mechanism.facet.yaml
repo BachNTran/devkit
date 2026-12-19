@@ -1,0 +1,110 @@
+devkit: 1
+id: mechanism
+viewpoint: workflow
+title: Foundation overview
+summary: The development mechanism on one screen — how a piece of software is shaped, proven, remembered and seen. Open any block for its standard.
+direction: RIGHT
+nodes:
+  - id: g-shape
+    kind: group
+    label: Shape it
+  - id: g-prove
+    kind: group
+    label: Prove it
+  - id: g-remember
+    kind: group
+    label: Remember it
+  - id: g-see
+    kind: group
+    label: See and plan it
+
+  - id: work
+    kind: module
+    label: Planned work first
+    module: foundation.work
+    facet: "foundation.work#flow"
+    group: g-see
+    doc: facets/mechanism.md#work
+  - id: shape
+    kind: module
+    label: Everything is a module
+    module: foundation.module
+    facet: "foundation.module#shape"
+    group: g-shape
+    doc: facets/mechanism.md#shape
+  - id: layers
+    kind: module
+    label: Layers point one way
+    module: foundation.layers
+    facet: "foundation.layers#layers"
+    group: g-shape
+    doc: facets/mechanism.md#layers
+  - id: inject
+    kind: module
+    label: Parts are handed in
+    module: foundation.layers
+    facet: "foundation.layers#injection"
+    group: g-shape
+    doc: facets/mechanism.md#inject
+  - id: formats
+    kind: module
+    label: All plain files
+    module: foundation.schemas
+    facet: "foundation.schemas#formats"
+    group: g-shape
+    doc: facets/mechanism.md#formats
+
+  - id: tests
+    kind: module
+    label: Tests live in the module
+    module: foundation.testing
+    facet: "foundation.testing#levels"
+    group: g-prove
+    doc: facets/mechanism.md#tests
+
+  - id: hash
+    kind: module
+    label: Hash the files
+    module: foundation.module
+    facet: "foundation.module#trust"
+    group: g-remember
+    doc: facets/mechanism.md#hash
+  - id: traveler
+    kind: artifact
+    label: Record what was proven
+    group: g-remember
+    doc: facets/mechanism.md#traveler
+  - id: noretest
+    kind: module
+    label: Unchanged, so not re-tested
+    module: foundation.testing
+    facet: "foundation.testing#no-retest"
+    group: g-remember
+    doc: facets/mechanism.md#noretest
+
+  - id: views
+    kind: module
+    label: Many views, one module
+    module: foundation.diagrams
+    facet: "foundation.diagrams#viewpoints"
+    group: g-see
+    doc: facets/mechanism.md#views
+  - id: approve
+    kind: module
+    label: A human approves blocks
+    module: foundation.diagrams
+    facet: "foundation.diagrams#review"
+    group: g-see
+    doc: facets/mechanism.md#approve
+edges:
+  - { from: work, to: shape, kind: flow, label: asks for a change }
+  - { from: formats, to: shape, kind: flow, label: written as }
+  - { from: shape, to: layers, kind: flow, label: placed in }
+  - { from: layers, to: inject, kind: flow }
+  - { from: shape, to: tests, kind: flow, label: carries }
+  - { from: tests, to: hash, kind: flow, label: run against }
+  - { from: hash, to: traveler, kind: flow, label: result bound to }
+  - { from: traveler, to: noretest, kind: flow }
+  - { from: shape, to: views, kind: flow, label: shown as }
+  - { from: views, to: approve, kind: flow }
+  - { from: approve, to: traveler, kind: flow, label: recorded in }

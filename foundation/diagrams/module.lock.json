@@ -1,0 +1,38 @@
+{
+  "devkit": 1,
+  "module": "foundation.diagrams",
+  "hash": "sha256:7de5bd3a39f68fca2afd1dc786d32373f5008a5c7025cc4450958a36e144cfa4",
+  "closure": "sha256:9cb2b6f169c96f735c5d64468e227388a29388b71e45389f3200914a990f223f",
+  "files": [
+    {
+      "path": "README.md",
+      "role": "docs",
+      "sha256": "5cec858652b4e5ff6422d4255a219eabdba8d437f80a3ebb58c3935192c63b2b"
+    },
+    {
+      "path": "facets/review.facet.yaml",
+      "role": "facets",
+      "sha256": "a25c2072e7531528f94f78be0c0325d0d7617c30cdedddfe5e8fa3c7790a7785"
+    },
+    {
+      "path": "facets/review.md",
+      "role": "facets",
+      "sha256": "5844c4cd0adac20a89f72f136e1f4c12f820e3d0cc9ac593e33674e542c1183a"
+    },
+    {
+      "path": "facets/viewpoints.facet.yaml",
+      "role": "facets",
+      "sha256": "638e7d0ba6e6a9c661dc51d51b8daf913535aa3f3361a6c6a9badae47498ea4b"
+    },
+    {
+      "path": "facets/viewpoints.md",
+      "role": "facets",
+      "sha256": "8e6eded9eaaf608a06a328690d1c61f6158a8e6c6c8fc0493344fd72c742a8ba"
+    },
+    {
+      "path": "module.yaml",
+      "role": "manifest",
+      "sha256": "d5c7c8cb1e2de11e4796e49d0338dea36e336834f5afdaca494f739b190ec7d6"
+    }
+  ]
+}

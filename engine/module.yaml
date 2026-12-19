@@ -1,0 +1,19 @@
+devkit: 1
+id: engine
+title: Dev Kit engine
+kind: subsystem
+layer: platform
+summary: Turns module files into one navigable model for the viewer (HTTP) and agents (MCP).
+description: |
+  A small TypeScript package. `src/core` reads files and builds the model (pure),
+  `src/write` is the only code that writes into module directories, and three
+  front doors expose it: the CLI (humans, CI), the HTTP API (viewer) and the MCP
+  server (LLM agents). Each of these folders is itself a Dev Kit module, so the
+  engine is described in its own format.
+language: typescript
+default_facet: pipeline
+artifacts:
+  build: [package.json, package-lock.json, tsconfig.json, tsconfig.test.json, tsconfig.build.json, vitest.config.ts]
+  source: [bin/*, scripts/*]
+  docs: [README.md, NOTES.md]
+  facets: [facets/*]

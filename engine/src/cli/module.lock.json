@@ -1,0 +1,33 @@
+{
+  "devkit": 1,
+  "module": "engine.cli",
+  "hash": "sha256:a04d618c4633bf62acc6776f9c99e44eb4e4dd8081fc62c4c354a8b4eab7b416",
+  "closure": "sha256:76771f1646dd1ac380c11e85336397c6a98a6b18a9403fc7d4413375a262df03",
+  "files": [
+    {
+      "path": "index.ts",
+      "role": "source",
+      "sha256": "bc797e26cfb4a2df0b71132d9bc463a46f79369b679e133f1755623225719f20"
+    },
+    {
+      "path": "module.yaml",
+      "role": "manifest",
+      "sha256": "22cbc8b9906be3714958b0e3cafa73baab591b1f44cf06e0fd33839307407839"
+    },
+    {
+      "path": "requirements.yaml",
+      "role": "requirements",
+      "sha256": "537e80c9bda980b14689cc263ed8a9bc18e1edcbe92bc1b8a84c607926cf1f44"
+    },
+    {
+      "path": "test/cli.test.ts",
+      "role": "tests",
+      "sha256": "f2aa3811d9555d615f5700d921697992eb554a54090aa02624d72938364be54d"
+    },
+    {
+      "path": "testplan.yaml",
+      "role": "testplan",
+      "sha256": "da7beaf3d0f10ec222dfb196b4b4bdbe3448bd67b19f02486481e6f9c622202c"
+    }
+  ]
+}

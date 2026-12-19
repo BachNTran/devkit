@@ -1,0 +1,72 @@
+devkit: 1
+id: navigation
+viewpoint: runtime
+title: Navigation
+summary: From a tap on a block to the next diagram, and how the URL hash keeps up.
+direction: RIGHT
+nodes:
+  - id: tap
+    kind: start
+    label: Tap a block
+  - id: dbl
+    kind: decision
+    label: Second tap within 350 ms?
+    source: [ src/canvas/Canvas.tsx ]
+    doc: facets/navigation.md#dbl
+  - id: select
+    kind: step
+    label: Select node
+    source: [ src/store.ts ]
+  - id: insp
+    kind: step
+    label: Inspector opens
+    source: [ src/ui/Panels.tsx, src/canvas/Canvas.tsx ]
+    doc: facets/navigation.md#insp
+  - id: open
+    kind: actor
+    label: User presses Open
+  - id: nav
+    kind: step
+    label: navigate(module, facet)
+    source: [ src/store.ts, src/lib/model.ts ]
+    doc: facets/navigation.md#nav
+  - id: hash
+    kind: event
+    label: "#<module>--<facet>"
+    doc: facets/navigation.md#hash
+  - id: hashchange
+    kind: event
+    label: hashchange / back
+    source: [ src/App.tsx ]
+  - id: cached
+    kind: decision
+    label: Layout cached?
+    source: [ src/lib/layout.ts ]
+    doc: facets/navigation.md#cached
+  - id: elk
+    kind: step
+    label: ELK layered layout
+    source: [ src/lib/layout.ts ]
+    doc: facets/navigation.md#elk
+  - id: fit
+    kind: step
+    label: Fit view (animated)
+    source: [ src/canvas/Canvas.tsx ]
+    doc: facets/navigation.md#fit
+  - id: done
+    kind: end
+    label: Diagram shown
+edges:
+  - { from: tap, to: dbl, kind: flow }
+  - { from: dbl, to: select, kind: flow, label: no }
+  - { from: dbl, to: nav, kind: flow, label: yes }
+  - { from: select, to: insp, kind: flow }
+  - { from: insp, to: open, kind: flow }
+  - { from: open, to: nav, kind: flow }
+  - { from: nav, to: hash, kind: event }
+  - { from: hashchange, to: nav, kind: event }
+  - { from: nav, to: cached, kind: flow }
+  - { from: cached, to: fit, kind: flow, label: yes }
+  - { from: cached, to: elk, kind: flow, label: no }
+  - { from: elk, to: fit, kind: flow }
+  - { from: fit, to: done, kind: flow }

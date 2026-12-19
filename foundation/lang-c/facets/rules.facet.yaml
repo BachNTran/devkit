@@ -1,0 +1,78 @@
+devkit: 1
+id: rules
+viewpoint: overview
+title: C rules at a glance
+summary: Eleven rules that make a C module injectable, testable on the host, and portable as a directory.
+direction: RIGHT
+nodes:
+  - id: g-api
+    kind: group
+    label: Shape of the code
+  - id: g-build
+    kind: group
+    label: Build and test
+
+  - id: prefix
+    kind: step
+    label: C-1 Prefix by module
+    group: g-api
+    doc: facets/rules.md#prefix
+  - id: iface
+    kind: interface
+    label: C-2 Function-pointer interfaces
+    group: g-api
+    module: fw.hal.i2c
+    doc: facets/rules.md#iface
+  - id: noheap
+    kind: step
+    label: C-3 No dynamic allocation
+    group: g-api
+    doc: facets/rules.md#noheap
+  - id: status
+    kind: step
+    label: C-4 Status enums
+    group: g-api
+    doc: facets/rules.md#status
+  - id: time
+    kind: step
+    label: C-5 Time is injected
+    group: g-api
+    doc: facets/rules.md#time
+  - id: vendor
+    kind: step
+    label: C-11 Vendor headers in ports
+    group: g-api
+    module: fw.port.host
+    doc: facets/rules.md#vendor
+
+  - id: target
+    kind: tool
+    label: C-6 One target per module
+    group: g-build
+    facet: "foundation.lang.c#build"
+    doc: facets/rules.md#target
+  - id: lookup
+    kind: tool
+    label: C-7 Find modules by id
+    group: g-build
+    module: fw.testkit
+    doc: facets/rules.md#lookup
+  - id: tests
+    kind: test
+    label: C-8 Host tests own project
+    group: g-build
+    doc: facets/rules.md#tests
+  - id: ids
+    kind: test
+    label: "C-9/10 Ids and output"
+    group: g-build
+    doc: facets/rules.md#ids
+edges:
+  - { from: iface, to: noheap, kind: flow, label: objects passed in }
+  - { from: noheap, to: status, kind: flow }
+  - { from: iface, to: time, kind: flow, label: same pattern }
+  - { from: iface, to: vendor, kind: flow, label: keeps SDK out }
+  - { from: target, to: lookup, kind: uses }
+  - { from: tests, to: target, kind: uses, label: links }
+  - { from: tests, to: ids, kind: flow }
+  - { from: prefix, to: ids, kind: traces, label: same prefix }

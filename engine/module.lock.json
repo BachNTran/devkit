@@ -1,0 +1,103 @@
+{
+  "devkit": 1,
+  "module": "engine",
+  "hash": "sha256:efb41c3f9815d9a7832f355ec0f9d8c6ef0102c3cfa033bb36060cf789075785",
+  "closure": "sha256:0ff8d179a11197fea0d031e0078c663fe19579ae0f1739184124145f8ffd9db1",
+  "files": [
+    {
+      "path": "NOTES.md",
+      "role": "docs",
+      "sha256": "182d29819f43d650aa33b4e585f1cbeb1dfe717d084b66d3796693ca581d5dba"
+    },
+    {
+      "path": "README.md",
+      "role": "docs",
+      "sha256": "9da54c2646d5c4c22a5c953ccd70e49757e34f1e801b05097e5fdb4ba14d1137"
+    },
+    {
+      "path": "bin/devkit.mjs",
+      "role": "source",
+      "sha256": "b4a28ce25516ff56086c2a7db8c215bbaec4c34375270ef506eeb0b78e31d0ec"
+    },
+    {
+      "path": "facets/pipeline.facet.yaml",
+      "role": "facets",
+      "sha256": "21997ddad08aeb70b1a6cb7708e486d6c50e798254ddda1cddda54975d2c6b53"
+    },
+    {
+      "path": "facets/pipeline.md",
+      "role": "facets",
+      "sha256": "b1d0db2c20a7c7e67e3f02845c82f2ae84eb2e61bdc5e9ebc5b3f35d4346d76f"
+    },
+    {
+      "path": "facets/toolchain.facet.yaml",
+      "role": "facets",
+      "sha256": "cdb9bf8cbd48b7da38b95655385a67dc29d68982c4387f57fc8645ad1ca68772"
+    },
+    {
+      "path": "facets/toolchain.md",
+      "role": "facets",
+      "sha256": "23667d3daf26e1ae4271f94ab7ef6aaf5286624995ffbda954f4d0293591bc51"
+    },
+    {
+      "path": "module.yaml",
+      "role": "manifest",
+      "sha256": "69c3cb9f174c4dcff2e3ab66040be62b01f00282c7893e133cc5592c80dd6b24"
+    },
+    {
+      "path": "package-lock.json",
+      "role": "build",
+      "sha256": "f932c1ec96e960ba99b124738712adace42df9cca7f29df48f3fc15a915cf364"
+    },
+    {
+      "path": "package.json",
+      "role": "build",
+      "sha256": "25a2fd980ad78ee4f7c43c2a9e9f8937adc8a0bac2d4a833d5219a5ea8abd17f"
+    },
+    {
+      "path": "scripts/check-boundaries.mjs",
+      "role": "source",
+      "sha256": "b323ddb38640bac4b41f37bcd16b602fb44dff5788762d842a42fa0477994bb1"
+    },
+    {
+      "path": "scripts/move-detail-to-md.mjs",
+      "role": "source",
+      "sha256": "796a92a19865f40d3429cf3b836a07c588b1e61954e08501201bf67d844e21b8"
+    },
+    {
+      "path": "scripts/sync-schemas.mjs",
+      "role": "source",
+      "sha256": "a677822cc52e13ea8f45ddbf85000105632bdc932fdaf9e372778aa6cbc3014a"
+    },
+    {
+      "path": "scripts/devkit-tc.mjs",
+      "role": "source",
+      "sha256": "dd9f6da9dc3dbd36d10c374e354c62c4fcfc5730956b11393e3cebc0c89f73ab"
+    },
+    {
+      "path": "scripts/viewer-fixture.mjs",
+      "role": "source",
+      "sha256": "e9a8fdef3029e3403612f8b9386e8c79d6790f5ed1e1b4837be2ded05e6ff552"
+    },
+    {
+      "path": "tsconfig.build.json",
+      "role": "build",
+      "sha256": "a83837d1081eaa386ca53d4f92506758c17aef89108b6c7c65376d00553347a0"
+    },
+    {
+      "path": "tsconfig.json",
+      "role": "build",
+      "sha256": "7e0a7fd5c0b0b85f4c4dcce8e32a12db67306ac4d45c7237b5913ed4e7a7964a"
+    },
+    {
+      "path": "tsconfig.test.json",
+      "role": "build",
+      "sha256": "1410fef10d4915481a04d4ea44f6cee8a994f07df210bfe661d08fc8e26a42c5"
+    },
+    {
+      "path": "vitest.config.ts",
+      "role": "build",
+      "sha256": "73ba71d2738b55ccbfb081ba334714c781c929234f9e24291d121f84d4a1a96c"
+    }
+  ]
+}

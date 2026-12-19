@@ -1,0 +1,10 @@
+devkit: 1
+id: foundation.versions
+title: Version numbers
+kind: standard
+layer: foundation
+summary: MAJOR.MINOR.PATCH, each a 16-bit number; patch on every change, minor at a good checkpoint, major for a major change.
+default_facet: bump
+artifacts:
+  docs: [README.md]
+  facets: [facets/*]

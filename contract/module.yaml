@@ -1,0 +1,17 @@
+devkit: 1
+id: contract
+title: Contract (types)
+kind: interface
+layer: platform
+summary: The dev kit's one contract in TypeScript — file formats generated from the schemas, the model (SPEC §5) written once.
+description: |
+  The engine and the viewer import their shared types and fixed sets from here instead
+  of keeping copies (WI-0038). `files.generated.ts` is generated from
+  `foundation/schemas/*.schema.json` by `gen.mjs` (never edit it by hand, WAY-8);
+  `model.ts` is SPEC §5. ENG-TC-030 fails when they drift from the schemas, SPEC,
+  the engine or the viewer.
+language: typescript
+artifacts:
+  source: [gen.mjs, files.generated.ts, model.ts, index.ts]
+  build: [package.json]
+  docs: [README.md]

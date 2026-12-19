@@ -1,0 +1,67 @@
+devkit: 1
+id: injection
+viewpoint: runtime
+title: Who passes what to whom
+summary: Boot of the thermo alarm, seen as object wiring. Concrete types appear only in the composition root; everything below it receives interfaces.
+direction: RIGHT
+nodes:
+  - id: boot
+    kind: start
+    label: main() at boot
+    doc: facets/injection.md#boot
+  - id: root
+    kind: module
+    label: Composition root
+    module: thermo.app.main
+    doc: facets/injection.md#root
+  - id: port
+    kind: step
+    label: Create I2C port object
+    module: fw.port.host
+    doc: facets/injection.md#port
+  - id: bus
+    kind: interface
+    label: i2c_bus
+    module: fw.hal.i2c
+    doc: facets/injection.md#bus
+  - id: drv
+    kind: module
+    label: SHT3x driver
+    module: fw.drv.sht3x
+    doc: facets/injection.md#drv
+  - id: led
+    kind: step
+    label: Create RGB LED
+    module: fw.drv.rgb_led
+    doc: facets/injection.md#led
+  - id: sensor
+    kind: interface
+    label: env_sensor
+    module: fw.iface.env_sensor
+    doc: facets/injection.md#sensor
+  - id: indicator
+    kind: interface
+    label: indicator
+    module: fw.iface.indicator
+    doc: facets/injection.md#indicator
+  - id: monitor
+    kind: module
+    label: Monitor logic
+    module: thermo.app.monitor
+    doc: facets/injection.md#monitor
+  - id: sched
+    kind: module
+    label: Scheduler starts
+    module: fw.os.sched
+    doc: facets/injection.md#sched
+edges:
+  - { from: boot, to: root, kind: flow }
+  - { from: root, to: port, kind: flow, label: "1 create" }
+  - { from: port, to: bus, kind: provides }
+  - { from: bus, to: drv, kind: data, label: "2 inject" }
+  - { from: root, to: led, kind: flow, label: "3 create" }
+  - { from: drv, to: sensor, kind: provides }
+  - { from: led, to: indicator, kind: provides }
+  - { from: sensor, to: monitor, kind: data, label: "4 inject" }
+  - { from: indicator, to: monitor, kind: data, label: "4 inject" }
+  - { from: monitor, to: sched, kind: flow, label: "5 register task" }

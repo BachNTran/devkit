@@ -1,0 +1,20 @@
+devkit: 1
+id: loop
+viewpoint: workflow
+title: From change to merge
+summary: Agents carry the pull request; the human approves changed modules by hash, once.
+direction: RIGHT
+nodes:
+  - { id: change, kind: start, label: Agent changes code, doc: facets/loop.md#change }
+  - { id: hashes, kind: step, label: Changed modules found, doc: facets/loop.md#hashes }
+  - { id: verify, kind: step, label: Closure re-tested, doc: facets/loop.md#verify }
+  - { id: approve, kind: decision, label: Human approves module?, doc: facets/loop.md#approve }
+  - { id: pr, kind: step, label: Agent opens PR, doc: facets/loop.md#pr }
+  - { id: merge, kind: end, label: Agent merges, doc: facets/loop.md#merge }
+edges:
+  - { from: change, to: hashes, kind: flow }
+  - { from: hashes, to: verify, kind: flow }
+  - { from: verify, to: approve, kind: flow }
+  - { from: approve, to: pr, kind: flow, label: "yes" }
+  - { from: approve, to: change, kind: flow, label: "no: feedback" }
+  - { from: pr, to: merge, kind: flow }

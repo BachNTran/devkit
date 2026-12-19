@@ -1,0 +1,42 @@
+devkit: 1
+id: engine.core
+title: Engine core
+kind: subsystem
+layer: platform
+summary: Pure library - files in, Model out. Reads files, never writes.
+description: |
+  `buildModel(root)` runs the pipeline loader -> schema -> hash -> traveler ->
+  derive -> model and returns the SPEC §5 model with diagnostics. Bad content
+  never throws; it becomes a diagnostic.
+language: typescript
+default_facet: build-model
+provides:
+  - id: model_api
+    title: Model API
+    header: model.ts
+    summary: Build the model and the pieces it is made of.
+    operations:
+      - { name: buildModel, signature: "buildModel(root: string, opts?: { now?: Date }): Model", summary: The whole SPEC §5 model }
+      - { name: buildWorkspace, signature: "buildWorkspace(root: string): Built", summary: "Model plus module dirs and raw files, for the write side" }
+      - { name: findWorkspaceRoot, signature: "findWorkspaceRoot(start: string): string | null", summary: Nearest ancestor with devkit.workspace.yaml }
+      - { name: expandArtifacts, signature: "expandArtifacts(m: LoadedModule): ArtifactFile[]", summary: "Artifact globs to files, with exclusions" }
+      - { name: moduleHash, signature: "moduleHash(files): string", summary: "sha256 of <path>\\t<sha256> lines" }
+      - { name: nodeHash, signature: "nodeHash(node, edges): string", summary: Block hash used by approvals }
+      - { name: openQuestions, signature: "openQuestions(items): Question[]", summary: Open questions across work threads }
+      - { name: readArtifact, signature: "readArtifact(built, moduleId, path): ArtifactText", summary: "One artifact's text, confined to the module's artifacts (SPEC §5.2)" }
+      - { name: buildReport, signature: "buildReport(model, releaseId): ReleaseReport", summary: "Release report data; renderReport(report) gives the markdown (SPEC §4.4)" }
+      - { name: verifyKey, signature: "verifyKey(closure, identity): string", summary: "Verification key: closure + env identity (SPEC §2.4, MOD-8)" }
+      - { name: bumpVersion, signature: "bumpVersion(version, patch|minor|major): string", summary: "VER-1..4 version arithmetic (parseVersion, compareVersions beside it)" }
+requires:
+  - { interface: "engine.schemas#bundled_schemas", as: schemas, summary: Fallback when the workspace has no foundation/schemas }
+  - { interface: "engine.fixtures#mini_workspace", as: fixtures, summary: "Test-time only: the workspace the tests run against" }
+artifacts:
+  source: ["*.ts"]
+  requirements: [requirements.yaml]
+  testplan: [testplan.yaml]
+  tests: ["test/**/*"]
+  facets: [facets/*]
+verify:
+  - env: host
+    title: Vitest on the host
+    run: node ../../scripts/devkit-tc.mjs .

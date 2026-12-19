@@ -1,0 +1,84 @@
+devkit: 1
+id: pipeline
+viewpoint: runtime
+title: How the engine turns files into a model
+summary: Files are read, checked, hashed and joined with verification records into one model; the write path goes back to files.
+direction: RIGHT
+nodes:
+  - id: files
+    kind: store
+    label: Workspace files
+    doc: facets/pipeline.md#files
+  - { id: core, kind: group, label: engine.core (pure) }
+  - id: loader
+    kind: step
+    label: Load and discover
+    module: engine.core
+    source: [ src/core/loader.ts ]
+    group: core
+    doc: facets/pipeline.md#loader
+  - id: schemas
+    kind: module
+    label: Bundled schemas
+    module: engine.schemas
+    doc: facets/pipeline.md#schemas
+  - id: schema
+    kind: step
+    label: Validate formats
+    module: engine.core
+    source: [ src/core/schema.ts ]
+    group: core
+    doc: facets/pipeline.md#schema
+  - id: hash
+    kind: step
+    label: Hash and close
+    module: engine.core
+    source: [ src/core/hash.ts ]
+    group: core
+    doc: facets/pipeline.md#hash
+  - id: trust
+    kind: step
+    label: Apply traveler
+    module: engine.core
+    source: [ src/core/traveler.ts ]
+    group: core
+    doc: facets/pipeline.md#trust
+  - id: derive
+    kind: step
+    label: Derive facets
+    module: engine.core
+    facet: "engine.core#build-model"
+    source: [ src/core/derive.ts ]
+    group: core
+    doc: facets/pipeline.md#derive
+  - id: model
+    kind: data
+    label: Model
+    source: [ src/core/model.ts, src/core/types.ts ]
+    group: core
+    doc: facets/pipeline.md#model
+  - { id: cli, kind: module, label: CLI, module: engine.cli, doc: facets/pipeline.md#cli }
+  - { id: api, kind: module, label: HTTP API, module: engine.api, doc: facets/pipeline.md#api }
+  - { id: mcp, kind: module, label: MCP server, module: engine.mcp, facet: "engine.mcp#agent-session", doc: facets/pipeline.md#mcp }
+  - { id: export, kind: artifact, label: model.json, doc: facets/pipeline.md#export }
+  - id: write
+    kind: module
+    label: Write side
+    module: engine.write
+    doc: facets/pipeline.md#write
+edges:
+  - { from: files, to: loader, kind: flow }
+  - { from: loader, to: schema, kind: flow }
+  - { from: schemas, to: schema, kind: data, label: fallback }
+  - { from: schema, to: hash, kind: flow }
+  - { from: hash, to: trust, kind: flow }
+  - { from: trust, to: derive, kind: flow }
+  - { from: derive, to: model, kind: flow }
+  - { from: model, to: cli, kind: data }
+  - { from: model, to: api, kind: data }
+  - { from: model, to: mcp, kind: data }
+  - { from: cli, to: export, kind: data, label: export }
+  - { from: cli, to: write, kind: uses }
+  - { from: api, to: write, kind: uses }
+  - { from: mcp, to: write, kind: uses }
+  - { from: write, to: files, kind: data, label: writes }

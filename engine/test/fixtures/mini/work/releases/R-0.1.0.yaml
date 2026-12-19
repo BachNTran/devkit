@@ -1,0 +1,7 @@
+id: R-0.1.0
+title: First release
+status: locked
+locked_at: "2026-12-09T00:00:00Z"
+items: [WI-0001, WI-0002]
+scope_hash: "sha256:e3d62055e3cc871d3c34577ce7fe6a5c4f406e9c733fa5f8c3dba12f7cf39b4f"
+goal: Reliable readings.

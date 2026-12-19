@@ -1,0 +1,73 @@
+devkit: 1
+id: ui
+viewpoint: overview
+title: UI regions
+summary: The regions of the viewer and the one store they share.
+direction: RIGHT
+nodes:
+  - id: model
+    kind: data
+    label: model.json
+    source: [ src/lib/source.ts, vite.config.ts ]
+    doc: facets/ui.md#model
+  - id: store
+    kind: store
+    label: Zustand store
+    source: [ src/store.ts ]
+    doc: facets/ui.md#store
+  - id: index
+    kind: step
+    label: Model index
+    source: [ src/lib/model.ts ]
+    doc: facets/ui.md#index
+  - id: g_chrome
+    kind: group
+    label: Chrome
+  - id: top
+    kind: step
+    label: Top bar
+    source: [ src/ui/TopBar.tsx ]
+    group: g_chrome
+    doc: facets/ui.md#top
+  - id: pills
+    kind: step
+    label: Facet switcher
+    source: [ src/ui/FacetBar.tsx ]
+    group: g_chrome
+    doc: facets/ui.md#pills
+  - id: hdr
+    kind: step
+    label: Module header
+    source: [ src/ui/FacetBar.tsx ]
+    group: g_chrome
+    doc: facets/ui.md#hdr
+  - id: rail
+    kind: step
+    label: Module tree
+    source: [ src/ui/Tree.tsx ]
+    group: g_chrome
+    doc: facets/ui.md#rail
+  - id: pal
+    kind: step
+    label: Command palette
+    source: [ src/ui/Palette.tsx, src/lib/fuzzy.ts ]
+    group: g_chrome
+    doc: facets/ui.md#pal
+  - id: canvas
+    kind: step
+    label: Canvas
+    source: [ src/canvas/Canvas.tsx, src/canvas/nodes.tsx, src/canvas/edges.tsx, src/lib/layout.ts, src/lib/measure.ts ]
+    doc: facets/ui.md#canvas
+  - id: insp
+    kind: step
+    label: Inspector
+    source: [ src/ui/Inspector.tsx, src/ui/Panels.tsx ]
+    doc: facets/ui.md#insp
+edges:
+  - { from: model, to: index, kind: data, label: load }
+  - { from: index, to: store, kind: data }
+  - { from: store, to: canvas, kind: data }
+  - { from: store, to: insp, kind: data }
+  - { from: store, to: g_chrome, kind: data }
+  - { from: canvas, to: store, kind: uses, label: select }
+  - { from: insp, to: store, kind: uses, label: approve / open }

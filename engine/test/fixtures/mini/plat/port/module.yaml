@@ -1,0 +1,9 @@
+devkit: 1
+id: plat.port
+title: Host port
+kind: port
+layer: platform
+summary: Implements the HAL on the host (fake bus).
+implements: ["plat.hal#i2c_bus"]
+artifacts:
+  source: [src/*.c]

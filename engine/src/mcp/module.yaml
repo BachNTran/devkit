@@ -1,0 +1,42 @@
+devkit: 1
+id: engine.mcp
+title: MCP server
+kind: service
+layer: platform
+summary: The agent front door - Dev Kit as MCP tools over stdio.
+description: |
+  Every call rebuilds the model from disk, so an agent always sees the current
+  files. Agents can read, verify, edit facets and talk in work threads. They
+  cannot approve: `devkit_approve` refuses unless `by` starts with `human:`.
+language: typescript
+default_facet: agent-session
+provides:
+  - id: mcp_tools
+    title: MCP tools
+    operations:
+      - { name: devkit_list_modules, signature: "{ layer?, kind?, parent? }", summary: Find modules }
+      - { name: devkit_get_module, signature: "{ module }", summary: Manifest view without facet nodes }
+      - { name: devkit_get_facet, signature: "{ module, facet }", summary: One facet with nodes and edges }
+      - { name: devkit_status, signature: "{ module? }", summary: Verification and approval status }
+      - { name: devkit_validate, signature: "{ level?, module? }", summary: Diagnostics }
+      - { name: devkit_upsert_facet, signature: "{ module, facet, body }", summary: Write an authored facet }
+      - { name: devkit_verify, signature: "{ module, env?, force? }", summary: Run verify envs }
+      - { name: devkit_approve, signature: "{ module, scope?, by }", summary: "Human approval only (by: human:...)" }
+      - { name: devkit_work_list, signature: "{ status?, release?, owner?, module? }", summary: Work items }
+      - { name: devkit_work_get, signature: "{ id }", summary: One item with its thread }
+      - { name: devkit_work_post, signature: "{ id, from, kind, text, open?, answers? }", summary: Post to a thread }
+      - { name: devkit_work_open_questions, signature: "{ release? }", summary: What is waiting on an answer }
+requires:
+  - { interface: "engine.core#model_api", as: core }
+  - { interface: "engine.write#write_api", as: write }
+  - { interface: "engine.fixtures#mini_workspace", as: fixtures, summary: "Test-time only" }
+artifacts:
+  source: ["*.ts"]
+  requirements: [requirements.yaml]
+  testplan: [testplan.yaml]
+  tests: ["test/**/*"]
+  facets: [facets/*]
+verify:
+  - env: host
+    title: Vitest on the host (in-memory MCP client)
+    run: node ../../scripts/devkit-tc.mjs .

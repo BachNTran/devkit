@@ -1,0 +1,56 @@
+devkit: 1
+id: routing
+viewpoint: runtime
+title: One thread per work item
+summary: The human talks to one orchestrator and answers in the item's thread. The orchestrator carries the cross-project context so the human does not have to.
+direction: RIGHT
+nodes:
+  - id: human
+    kind: actor
+    label: Human
+    doc: facets/routing.md#human
+  - id: orch
+    kind: actor
+    label: Master orchestrator
+    doc: facets/routing.md#orch
+  - id: mcp
+    kind: module
+    label: MCP server
+    module: engine.mcp
+    doc: facets/routing.md#mcp
+  - id: t5
+    kind: workitem
+    label: WI-0005 thread
+    doc: facets/routing.md#t5
+  - id: t6
+    kind: workitem
+    label: WI-0006 thread
+    doc: facets/routing.md#t6
+  - id: t7
+    kind: workitem
+    label: WI-0007 thread
+    doc: facets/routing.md#t7
+  - id: w-fw
+    kind: actor
+    label: fw-worker agent
+    doc: facets/routing.md#w-fw
+  - id: w-app
+    kind: actor
+    label: app-worker agent
+    doc: facets/routing.md#w-app
+  - id: ctx
+    kind: store
+    label: Cross-project context
+    doc: facets/routing.md#ctx
+edges:
+  - { from: w-fw, to: orch, kind: flow, label: question }
+  - { from: w-app, to: orch, kind: flow, label: question }
+  - { from: orch, to: mcp, kind: uses, label: post }
+  - { from: mcp, to: t5, kind: data, label: question }
+  - { from: mcp, to: t6, kind: data }
+  - { from: mcp, to: t7, kind: data }
+  - { from: human, to: t6, kind: flow, label: answers in thread }
+  - { from: t6, to: orch, kind: event, label: answer posted }
+  - { from: orch, to: w-app, kind: flow, label: relays answer }
+  - { from: orch, to: ctx, kind: data, label: keeps }
+  - { from: t5, to: human, kind: event, label: pending question }

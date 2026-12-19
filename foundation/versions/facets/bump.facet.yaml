@@ -1,0 +1,19 @@
+devkit: 1
+id: bump
+viewpoint: workflow
+title: Version increment rules
+summary: Patch on every change, minor at a checkpoint, major for a breaking change.
+direction: RIGHT
+nodes:
+  - { id: change, kind: start, label: A change is committed, doc: facets/bump.md#change }
+  - { id: breaking, kind: decision, label: Breaking change check, doc: facets/bump.md#breaking }
+  - { id: checkpoint, kind: decision, label: Checkpoint check, doc: facets/bump.md#checkpoint }
+  - { id: major, kind: step, label: "MAJOR+1, rest 0", doc: facets/bump.md#major }
+  - { id: minor, kind: step, label: "MINOR+1, PATCH 0", doc: facets/bump.md#minor }
+  - { id: patch, kind: step, label: PATCH+1, doc: facets/bump.md#patch }
+edges:
+  - { from: change, to: breaking, kind: flow }
+  - { from: breaking, to: major, kind: flow, label: "yes" }
+  - { from: breaking, to: checkpoint, kind: flow, label: "no" }
+  - { from: checkpoint, to: minor, kind: flow, label: "yes" }
+  - { from: checkpoint, to: patch, kind: flow, label: "no" }

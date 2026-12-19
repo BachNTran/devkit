@@ -1,0 +1,10 @@
+devkit: 1
+id: foundation.testing
+title: Testing levels
+kind: standard
+layer: foundation
+summary: Three levels of verification that live inside each module — host with fakes, host with simulation, on target — and when re-testing is required.
+default_facet: levels
+artifacts:
+  docs: [README.md]
+  facets: [facets/*]

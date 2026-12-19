@@ -1,0 +1,9 @@
+devkit: 1
+name: mini
+title: Mini fixture workspace
+summary: Two repos, a HAL interface, a driver, a port and a product app.
+repos:
+  - { id: plat, path: plat }
+  - { id: prod, path: prod }
+work: work
+facets: facets

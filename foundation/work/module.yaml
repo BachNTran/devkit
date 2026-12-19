@@ -1,0 +1,10 @@
+devkit: 1
+id: foundation.work
+title: Planned work and releases
+kind: standard
+layer: foundation
+summary: Work items with one thread each, grouped into releases whose scope is locked before work starts; an orchestrator routes questions so the human never juggles contexts.
+default_facet: flow
+artifacts:
+  docs: [README.md]
+  facets: [facets/*]

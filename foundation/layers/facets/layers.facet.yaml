@@ -1,0 +1,81 @@
+devkit: 1
+id: layers
+viewpoint: overview
+title: Three layers, one direction
+summary: What lives in each layer and which way dependencies are allowed to point.
+direction: DOWN
+nodes:
+  - id: l-found
+    kind: group
+    label: Foundation
+  - id: l-plat
+    kind: group
+    label: Platform
+  - id: l-prod
+    kind: group
+    label: Product
+
+  - id: standards
+    kind: doc
+    label: Standards and schemas
+    group: l-found
+    module: foundation
+    doc: facets/layers.md#standards
+
+  - id: ifaces
+    kind: interface
+    label: Interfaces
+    group: l-plat
+    module: fw.iface.env_sensor
+    doc: facets/layers.md#ifaces
+  - id: impls
+    kind: module
+    label: Drivers and services
+    group: l-plat
+    module: fw.drv.sht3x
+    doc: facets/layers.md#impls
+  - id: ports
+    kind: module
+    label: Ports
+    group: l-plat
+    module: fw.port.host
+    doc: facets/layers.md#ports
+  - id: fw
+    kind: module
+    label: Firmware platform repo
+    group: l-plat
+    module: fw
+    doc: facets/layers.md#fw
+
+  - id: logic
+    kind: module
+    label: Business logic
+    group: l-prod
+    module: thermo.app.monitor
+    doc: facets/layers.md#logic
+  - id: root
+    kind: module
+    label: Composition root
+    group: l-prod
+    module: thermo.app.main
+    doc: facets/layers.md#root
+  - id: thermo
+    kind: module
+    label: Thermo alarm repo
+    group: l-prod
+    module: thermo
+    doc: facets/layers.md#thermo
+  - id: rule
+    kind: note
+    label: Never point up
+    doc: facets/layers.md#rule
+edges:
+  - { from: impls, to: ifaces, kind: uses, label: requires / implements }
+  - { from: ports, to: ifaces, kind: provides, label: implements }
+  - { from: logic, to: ifaces, kind: uses, label: requires }
+  - { from: root, to: impls, kind: uses, label: creates }
+  - { from: root, to: ports, kind: uses, label: creates }
+  - { from: root, to: logic, kind: uses, label: injects into }
+  - { from: thermo, to: fw, kind: uses, label: reuses }
+  - { from: fw, to: standards, kind: traces, label: follows }
+  - { from: thermo, to: standards, kind: traces, label: follows }

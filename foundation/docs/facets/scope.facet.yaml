@@ -1,0 +1,37 @@
+devkit: 1
+id: scope
+viewpoint: docs
+title: Documentation placement
+summary: Each doc sits at the scope it describes; children and rules are linked, never repeated.
+direction: RIGHT
+nodes:
+  - id: ws
+    kind: doc
+    label: Workspace README
+    doc: facets/scope.md#ws
+  - id: repo
+    kind: doc
+    label: Tier repo README
+    doc: facets/scope.md#repo
+  - id: mod
+    kind: doc
+    label: Module README
+    doc: facets/scope.md#mod
+  - id: std
+    kind: doc
+    label: Standard README
+    doc: facets/scope.md#std
+  - id: notes
+    kind: doc
+    label: NOTES.md
+    doc: facets/scope.md#notes
+  - id: svg
+    kind: data
+    label: Diagram SVG + .drawio
+    doc: facets/scope.md#svg
+edges:
+  - { id: e1, from: ws, to: repo, kind: uses, label: links }
+  - { id: e2, from: repo, to: mod, kind: uses, label: links }
+  - { id: e3, from: mod, to: std, kind: uses, label: cites rules }
+  - { id: e4, from: mod, to: notes, kind: uses, label: open issues }
+  - { id: e5, from: svg, to: mod, kind: uses, label: embedded in }

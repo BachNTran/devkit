@@ -1,0 +1,314 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://devkit.invalid/schemas/v1/module.schema.json",
+  "title": "Dev Kit module manifest (module.yaml)",
+  "description": "SPEC §2. A module is a directory with this file.",
+  "type": "object",
+  "required": [
+    "devkit",
+    "id",
+    "title",
+    "kind",
+    "layer",
+    "summary"
+  ],
+  "properties": {
+    "devkit": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9._-]+$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "kind": {
+      "type": "string",
+      "pattern": "^[a-z0-9_-]+$",
+      "description": "Standard kinds (MOD-13): repo, subsystem, standard, docs, interface, driver, service, port, board, app, tool, script, firmware, api, protocol. Others are allowed (info module-kind-nonstandard)."
+    },
+    "layer": {
+      "enum": [
+        "foundation",
+        "platform",
+        "product"
+      ]
+    },
+    "summary": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "language": {
+      "type": "string"
+    },
+    "owner": {
+      "type": "string"
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "default_facet": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._-]+$"
+    },
+    "provides": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._-]+$"
+          },
+          "title": {
+            "type": "string"
+          },
+          "header": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "operations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "name"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "signature": {
+                  "type": "string"
+                },
+                "summary": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false,
+              "patternProperties": {
+                "^x-": {}
+              }
+            }
+          }
+        },
+        "additionalProperties": false,
+        "patternProperties": {
+          "^x-": {}
+        }
+      }
+    },
+    "requires": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "interface"
+        ],
+        "properties": {
+          "interface": {
+            "type": "string",
+            "pattern": "^[a-z0-9._-]+#[A-Za-z0-9._-]+$"
+          },
+          "as": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "patternProperties": {
+          "^x-": {}
+        }
+      }
+    },
+    "implements": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9._-]+#[A-Za-z0-9._-]+$"
+      }
+    },
+    "artifacts": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "verify": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "env"
+        ],
+        "properties": {
+          "env": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._:-]+$"
+          },
+          "title": {
+            "type": "string"
+          },
+          "manual": {
+            "type": "boolean"
+          },
+          "run": {
+            "type": "string"
+          },
+          "procedure": {
+            "type": "string"
+          },
+          "identity": {
+            "type": "object",
+            "description": "Env identity (SPEC §2.4, MOD-8): name -> a literal (flags, toolchain, image digest, board, firmware) or {file} whose sha256 is the value.",
+            "propertyNames": {
+              "pattern": "^[A-Za-z0-9._-]+$"
+            },
+            "additionalProperties": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "file"
+                  ],
+                  "properties": {
+                    "file": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              ]
+            }
+          }
+        },
+        "additionalProperties": false,
+        "patternProperties": {
+          "^x-": {}
+        }
+      }
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]{0,4})\\.(0|[1-9][0-9]{0,4})\\.(0|[1-9][0-9]{0,4})$",
+      "description": "Repo modules only (SPEC §1.1, VER-1): the repo's version MAJOR.MINOR.PATCH, each 0..65535. Written by `devkit version`."
+    },
+    "work": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Repo modules only (SPEC §4.1, WRK-13): the repo's work dir (items/, releases/, versions/), relative to the repo. Default: work/ if it exists."
+    },
+    "entries": {
+      "type": "array",
+      "description": "Entry points (SPEC §2, MOD-12): a task runs on its own schedule, a hook runs when something happens. An api entry point is each interface in `provides`.",
+      "items": {
+        "type": "object",
+        "required": [
+          "kind",
+          "id"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "task",
+              "hook"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._-]+$"
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "period": {
+            "type": "string",
+            "description": "task: how often (\"1 s\", \"20 ms\", \"loop\", a cron line)"
+          },
+          "trigger": {
+            "type": "string",
+            "description": "hook: what fires it (\"1 ms timer interrupt\", \"POST /webhook\")"
+          },
+          "runs": {
+            "type": "string",
+            "description": "the function, script or command it runs"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "hook"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "trigger"
+              ]
+            }
+          }
+        ],
+        "additionalProperties": false,
+        "patternProperties": {
+          "^x-": {}
+        }
+      }
+    }
+  },
+  "additionalProperties": false,
+  "patternProperties": {
+    "^x-": {}
+  },
+  "$defs": {
+    "standardModuleKind": {
+      "description": "SPEC §2: the standard module kinds (others warn). The source for the engine's set (WI-0038).",
+      "enum": [
+        "workspace",
+        "repo",
+        "subsystem",
+        "standard",
+        "docs",
+        "interface",
+        "driver",
+        "service",
+        "port",
+        "board",
+        "app",
+        "tool",
+        "script",
+        "firmware",
+        "api",
+        "protocol"
+      ]
+    }
+  }
+}

@@ -1,0 +1,86 @@
+devkit: 1
+id: trust
+viewpoint: workflow
+title: Hash, traveler, no re-test
+summary: How the engine decides whether a module is still verified — and how one changed interface ripples to everything built on it.
+direction: RIGHT
+nodes:
+  - id: g-hash
+    kind: group
+    label: Identity
+  - id: g-decide
+    kind: group
+    label: Decision per verify env
+  - id: g-ripple
+    kind: group
+    label: Ripple
+
+  - id: files
+    kind: data
+    label: Artifact files
+    group: g-hash
+    doc: facets/trust.md#files
+  - id: fhash
+    kind: data
+    label: File hashes
+    group: g-hash
+    doc: facets/trust.md#fhash
+  - id: mhash
+    kind: data
+    label: Module hash
+    group: g-hash
+    doc: facets/trust.md#mhash
+  - id: closure
+    kind: data
+    label: Closure hash
+    group: g-hash
+    doc: facets/trust.md#closure
+
+  - id: record
+    kind: artifact
+    label: Latest traveler record
+    group: g-decide
+    doc: facets/trust.md#record
+  - id: same
+    kind: decision
+    label: Closure comparison
+    group: g-decide
+  - id: skip
+    kind: end
+    label: Verified — skip tests
+    group: g-decide
+    doc: facets/trust.md#skip
+  - id: stale
+    kind: step
+    label: Stale — re-run env
+    group: g-decide
+    doc: facets/trust.md#stale
+  - id: newrec
+    kind: artifact
+    label: New record written
+    group: g-decide
+    doc: facets/trust.md#newrec
+
+  - id: iface
+    kind: module
+    label: i2c_bus interface edited
+    module: fw.hal.i2c
+    group: g-ripple
+    doc: facets/trust.md#iface
+  - id: dependants
+    kind: step
+    label: Dependants go stale
+    group: g-ripple
+    doc: facets/trust.md#dependants
+edges:
+  - { from: files, to: fhash, kind: flow }
+  - { from: fhash, to: mhash, kind: flow }
+  - { from: mhash, to: closure, kind: flow }
+  - { from: closure, to: same, kind: flow, label: compare }
+  - { from: record, to: same, kind: data, label: recorded closure }
+  - { from: same, to: skip, kind: flow, label: "yes, and passed" }
+  - { from: same, to: stale, kind: flow, label: "no" }
+  - { from: stale, to: newrec, kind: flow, label: devkit verify }
+  - { from: newrec, to: record, kind: flow, label: becomes latest }
+  - { from: iface, to: dependants, kind: flow, label: closure changes }
+  - { from: dependants, to: stale, kind: flow }

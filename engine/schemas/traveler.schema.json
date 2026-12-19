@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://devkit.invalid/schemas/v1/traveler.schema.json",
+  "title": "Dev Kit traveler (traveler.json)",
+  "description": "SPEC §2.4. Verification records and approvals bound to hashes.",
+  "type": "object",
+  "required": [
+    "devkit",
+    "module"
+  ],
+  "properties": {
+    "devkit": {
+      "const": 1
+    },
+    "module": {
+      "type": "string",
+      "pattern": "^[a-z0-9._-]+$"
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "env",
+          "result",
+          "closure",
+          "at",
+          "by"
+        ],
+        "properties": {
+          "env": {
+            "type": "string",
+            "minLength": 1
+          },
+          "result": {
+            "enum": [
+              "pass",
+              "fail"
+            ]
+          },
+          "closure": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "at": {
+            "type": "string",
+            "minLength": 1
+          },
+          "by": {
+            "type": "string",
+            "minLength": 1
+          },
+          "summary": {
+            "type": "string"
+          },
+          "cases": {
+            "type": "object",
+            "additionalProperties": {
+              "enum": [
+                "pass",
+                "fail"
+              ]
+            }
+          },
+          "key": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "description": "Verification key at the run: the closure, or sha256(closure + env identity) (MOD-8)."
+          },
+          "identity": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "The env identity the run had."
+          }
+        },
+        "additionalProperties": false,
+        "patternProperties": {
+          "^x-": {}
+        }
+      }
+    },
+    "approvals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "scope",
+          "hash",
+          "by",
+          "at"
+        ],
+        "properties": {
+          "scope": {
+            "type": "string",
+            "pattern": "^(module|facet:[A-Za-z0-9._-]+#[A-Za-z0-9._-]+)$"
+          },
+          "hash": {
+            "type": "string",
+            "minLength": 1
+          },
+          "by": {
+            "type": "string",
+            "minLength": 1
+          },
+          "at": {
+            "type": "string",
+            "minLength": 1
+          },
+          "note": {
+            "type": "string"
+          },
+          "files": {
+            "type": "object",
+            "description": "Module scope only: path -> sha256 of every artifact at approval time.",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false,
+        "patternProperties": {
+          "^x-": {}
+        }
+      }
+    }
+  },
+  "additionalProperties": false,
+  "patternProperties": {
+    "^x-": {}
+  }
+}

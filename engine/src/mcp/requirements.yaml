@@ -1,0 +1,25 @@
+requirements:
+- id: ENG-REQ-401
+  title: Tool set
+  text: The MCP server shall expose exactly the contract tools, each described with when to use it.
+- id: ENG-REQ-402
+  title: Read tools
+  text: Read tools shall return compact JSON views of modules, facets, status, diagnostics and work.
+- id: ENG-REQ-403
+  title: Agents cannot approve
+  text: devkit_approve shall refuse unless by starts with human:; other write tools shall validate before writing.
+- id: ENG-REQ-404
+  title: Feedback and draft tools
+  text: Agents shall list and resolve feedback, and list, read and discard drafts, through MCP tools; resolving needs a resolution note.
+- id: ENG-REQ-405
+  title: Inbox tools
+  text: The director shall list inbox entries (with the paths of their images) and mark an entry filed with the work items made from it or a note, through MCP tools.
+- id: ENG-REQ-406
+  title: Progress reports
+  text: "devkit_work_report shall post a `report` entry with the files the agent created or changed to an item's thread (WRK-11)."
+- id: ENG-REQ-407
+  title: Agent status tool
+  text: "devkit_agent shall post the calling agent's status, or with list: true return the agents feed (SPEC §4.5, WRK-14)."
+- id: ENG-REQ-408
+  title: Chat tool
+  text: "devkit_chat shall give an agent the owner's messages it has not read yet (once), post its answer as the agent, list every thread with unread counts (list: true) and return the whole thread (all: true) (SPEC §4.6)."

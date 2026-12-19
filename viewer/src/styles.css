@@ -1,0 +1,827 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #0b0f0d;
+  --fg: #f0f5f1;
+  --line: rgba(255, 255, 255, 0.08);
+  --line2: rgba(255, 255, 255, 0.14);
+  --node: #131916;
+  --node2: #18201c;
+  --accent: #5eead4;
+  --review: #f2b450;
+  --hot-edge: #b5f5ea;
+  --draft: #d8c79a;
+  --feedback: #5eead4;
+  color-scheme: dark;
+  accent-color: var(--accent);
+}
+:where(:focus-visible) {
+  outline-color: var(--accent);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+body {
+  font-family: ui-sans-serif, Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-size: 12.5px;
+  line-height: 18px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+  text-rendering: optimizeLegibility;
+}
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+::selection {
+  background: rgba(94, 234, 212, 0.28);
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.12) transparent;
+}
+
+/* ---------------- React Flow base overrides ---------------- */
+.react-flow {
+  --xy-background-color: var(--bg);
+  background: var(--bg);
+}
+.react-flow__node {
+  cursor: pointer;
+}
+.react-flow__node.selectable:focus-visible {
+  outline: none;
+}
+.react-flow__edges,
+.react-flow__edgelabel-renderer {
+  pointer-events: none;
+}
+.react-flow__edgelabel-renderer {
+  z-index: 1000;
+}
+.fx-handle {
+  opacity: 0;
+  width: 1px !important;
+  height: 1px !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  border: 0 !important;
+  pointer-events: none !important;
+}
+.fx-minimap {
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+}
+.react-flow__minimap {
+  background: #0d1210 !important;
+}
+
+/* ---------------- nodes ---------------- */
+.fx-node {
+  position: relative;
+  color: var(--fg);
+  transition: transform 150ms ease-out, filter 150ms ease-out;
+}
+.fx-label {
+  font-size: 12.5px;
+  line-height: 18px;
+  font-weight: 500;
+  color: var(--fg);
+  overflow-wrap: anywhere;
+}
+.fx-card {
+  position: relative;
+  background: var(--node);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 4px 14px rgba(0, 0, 0, 0.35);
+  transition: border-color 150ms ease-out, box-shadow 150ms ease-out, background 150ms ease-out;
+}
+.fx-node:hover .fx-card,
+.fx-node:hover .fx-pill,
+.fx-node:hover .fx-state,
+.fx-node:hover .fx-iface,
+.fx-node:hover .fx-event,
+.fx-node:hover .fx-actor {
+  border-color: rgba(255, 255, 255, 0.2);
+  background: var(--node2);
+}
+.fx-node:hover .fx-decision-shape {
+  stroke: rgba(255, 255, 255, 0.28);
+  fill: var(--node2);
+}
+
+.fx-module {
+  overflow: hidden;
+  background: #151b18;
+}
+.fx-module-bar {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--layer);
+}
+.fx-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #a3b3a8;
+  font-size: 10.5px;
+  white-space: nowrap;
+}
+.fx-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+.fx-status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  color: var(--sc);
+  background: color-mix(in srgb, var(--sc) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--sc) 30%, transparent);
+  white-space: nowrap;
+}
+
+.fx-pill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--node);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  transition: border-color 150ms, background 150ms;
+}
+.fx-end {
+  box-shadow: 0 0 0 3px var(--bg), 0 0 0 4px rgba(255, 255, 255, 0.12);
+}
+.fx-decision-shape {
+  fill: var(--node);
+  stroke: rgba(255, 255, 255, 0.16);
+  stroke-width: 1;
+  stroke-linejoin: round;
+  transition: stroke 150ms, fill 150ms;
+}
+.fx-event {
+  border-radius: 7px;
+  background: #18201c;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.fx-state {
+  border-radius: 20px;
+  background: var(--node);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+.fx-state-initial {
+  box-shadow: 0 0 0 3px var(--bg), 0 0 0 4px rgba(255, 255, 255, 0.22);
+}
+.fx-iface {
+  border-radius: 999px;
+  background: rgba(94, 234, 212, 0.06);
+  border: 1px solid rgba(94, 234, 212, 0.28);
+}
+.fx-unresolved {
+  border-style: dashed;
+  border-color: rgba(224, 115, 107, 0.6);
+  background: rgba(224, 115, 107, 0.06);
+}
+.fx-req::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 10px;
+  bottom: 10px;
+  width: 2px;
+  border-radius: 2px;
+  background: rgba(216, 199, 154, 0.7);
+}
+.fx-tool {
+  background: #111613;
+}
+.fx-actor {
+  border-radius: 999px;
+  background: transparent;
+  border: 1px dashed rgba(255, 255, 255, 0.18);
+}
+.fx-actor-ico {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #cdd8d0;
+  flex-shrink: 0;
+}
+.fx-release {
+  background: #18201c;
+  border-color: rgba(255, 255, 255, 0.14);
+}
+.fx-drill {
+  position: absolute;
+  right: 5px;
+  top: 5px;
+  color: #6f8276;
+  pointer-events: none;
+}
+.fx-k-interface .fx-drill,
+.fx-k-start .fx-drill,
+.fx-k-end .fx-drill {
+  right: -6px;
+  top: -6px;
+  background: var(--bg);
+  border-radius: 999px;
+  padding: 1px;
+}
+
+/* DIA-11: SVG shapes (kind defaults and style hints); --acc = style accent */
+.fx-shape {
+  fill: var(--node);
+}
+.fx-node[data-accent] .fx-shape {
+  stroke: color-mix(in srgb, var(--acc) 60%, transparent);
+  fill: color-mix(in srgb, var(--acc) 7%, var(--node));
+}
+.fx-shape-extra {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.16);
+  stroke-width: 1;
+}
+.fx-node[data-accent] .fx-shape-extra {
+  stroke: color-mix(in srgb, var(--acc) 45%, transparent);
+}
+.fx-shape-note {
+  fill: #1a1d17;
+}
+.fx-node[data-accent] .fx-card {
+  border-color: color-mix(in srgb, var(--acc) 55%, transparent);
+}
+
+/* groups */
+.fx-group {
+  position: relative;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.018);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+.fx-group-label {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  top: 11px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #76887d;
+}
+
+/* selection + review */
+.fx-node.is-selected > :not(.fx-marks):not(.react-flow__handle):not(.fx-drill),
+.fx-group.is-selected {
+  outline: 1.5px solid var(--accent);
+  outline-offset: 3px;
+}
+.fx-svg.is-selected > :not(.fx-marks):not(.react-flow__handle):not(.fx-drill) {
+  outline: none;
+}
+.fx-svg.is-selected .fx-decision-shape {
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+.fx-node.is-changed > :not(.fx-marks):not(.react-flow__handle):not(.fx-drill),
+.fx-group.is-changed {
+  box-shadow: 0 0 0 1.5px var(--review);
+}
+.fx-svg.is-changed > :not(.fx-marks):not(.react-flow__handle):not(.fx-drill) {
+  box-shadow: none;
+}
+.fx-svg.is-changed .fx-decision-shape {
+  stroke: var(--review);
+  stroke-width: 1.5;
+}
+.fx-node.is-new > :not(.fx-marks):not(.react-flow__handle):not(.fx-drill),
+.fx-group.is-new {
+  outline: 1.5px dashed rgba(94, 234, 212, 0.85);
+  outline-offset: 3px;
+}
+.fx-svg.is-new > :not(.fx-marks):not(.react-flow__handle):not(.fx-drill) {
+  outline: none;
+}
+.fx-svg.is-new .fx-decision-shape {
+  stroke: rgba(94, 234, 212, 0.85);
+  stroke-dasharray: 5 4;
+  stroke-width: 1.5;
+}
+.fx-node.is-selected.is-new > :not(.fx-marks):not(.react-flow__handle):not(.fx-drill) {
+  outline-style: solid;
+  outline-color: var(--accent);
+}
+/* DIA-10: state marks — colour plus an icon, at the top-right edge of a block */
+.fx-marks {
+  position: absolute;
+  top: -9px;
+  right: 10px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  z-index: 2;
+  pointer-events: none;
+}
+.fx-badge,
+.fx-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 17px;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 17px;
+  white-space: nowrap;
+}
+.fx-badge-changed {
+  color: #1a1306;
+  background: var(--review);
+}
+.fx-badge-new {
+  color: #06201c;
+  background: #5eead4;
+}
+.fx-mark-ok {
+  padding: 0;
+  width: 17px;
+  justify-content: center;
+  color: #a3e635;
+  background: #131a0d;
+  border: 1px solid rgba(163, 230, 53, 0.45);
+}
+.fx-mark-fb {
+  color: #0b1f1c;
+  background: var(--feedback);
+}
+.fx-mark-draft {
+  padding: 0;
+  width: 17px;
+  justify-content: center;
+  color: #1f1a0c;
+  background: var(--draft);
+}
+.fx-mark-draft-removed {
+  background: #e0736b;
+}
+
+/* draft (§3.2): dashed sand, removed = dashed red, faded, struck through */
+.fx-node.is-draft > :not(.fx-marks):not(.react-flow__handle):not(.fx-drill),
+.fx-group.is-draft {
+  outline: 1.5px dashed var(--draft);
+  outline-offset: 3px;
+}
+.fx-node.is-draft-added .fx-card,
+.fx-node.is-draft-added .fx-pill {
+  background: rgba(216, 199, 154, 0.07);
+  border-style: dashed;
+  border-color: rgba(216, 199, 154, 0.55);
+}
+.fx-node.is-draft-removed {
+  opacity: 0.5;
+}
+.fx-node.is-draft-removed > :not(.fx-marks):not(.react-flow__handle):not(.fx-drill) {
+  outline-color: #e0736b;
+}
+.fx-node.is-draft-removed .fx-label {
+  text-decoration: line-through;
+}
+.fx-svg.is-draft > :not(.fx-marks):not(.react-flow__handle):not(.fx-drill) {
+  outline: none;
+}
+.fx-svg.is-draft .fx-decision-shape {
+  stroke: var(--draft);
+  stroke-dasharray: 5 4;
+  stroke-width: 1.5;
+}
+.fx-node.is-selected.is-draft > :not(.fx-marks):not(.react-flow__handle):not(.fx-drill) {
+  outline-style: solid;
+  outline-color: var(--accent);
+}
+.fx-draft-edge {
+  stroke: var(--draft) !important;
+  stroke-dasharray: 5 4 !important;
+}
+.fx-draft-edge-removed {
+  stroke: #e0736b !important;
+  stroke-dasharray: 3 4 !important;
+  opacity: 0.6 !important;
+}
+
+/* editing: link handles show on hover of a block on an authored facet */
+.fx-handle.fx-handle-edit {
+  opacity: 0;
+  width: 10px !important;
+  height: 10px !important;
+  min-width: 10px !important;
+  min-height: 10px !important;
+  border-radius: 999px;
+  background: var(--draft) !important;
+  border: 2px solid var(--bg) !important;
+  pointer-events: all !important;
+  cursor: crosshair;
+  transition: opacity 120ms;
+}
+.fx-node:hover .fx-handle-edit,
+.react-flow__node.selected .fx-handle-edit,
+.react-flow.is-connecting .fx-handle-edit {
+  opacity: 1;
+}
+.fx-editable .react-flow__edge {
+  pointer-events: visibleStroke;
+}
+
+/* ---------------- edges ---------------- */
+.fx-edge {
+  fill: none;
+  transition: opacity 150ms ease-out, stroke 150ms ease-out;
+}
+.fx-edge.is-hot {
+  animation: fx-dash 0.9s linear infinite;
+}
+@keyframes fx-dash {
+  to {
+    stroke-dashoffset: -20;
+  }
+}
+.fx-elabel {
+  position: absolute;
+  pointer-events: none;
+  font-size: 10.5px;
+  line-height: 16px;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 999px;
+  color: #b4c2b8;
+  background: #0f1411;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  white-space: nowrap;
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: opacity 150ms;
+}
+.fx-elabel-event {
+  color: #e4ece6;
+  border-color: rgba(255, 255, 255, 0.2);
+  border-radius: 5px;
+}
+
+
+/* ---------------- DIA-16: one clickable style, one static style ----------------
+   .fx-click  a raised card that goes somewhere (list item, sub-module, release item): border, shadow,
+              hover lift, mint focus ring, trailing chevron (.fx-chev).
+   .fx-row    a lighter navigation row (tree, menus): no box until hover; the current row is raised.
+   .fx-btn    a small raised button (status cluster, page tools).
+   .fx-flat   information only: no border, no background, no hover. */
+.fx-click {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  background: var(--node);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 2px 8px rgba(0, 0, 0, 0.3);
+  transition: border-color 150ms ease-out, background 150ms ease-out, transform 120ms ease-out;
+}
+.fx-click:hover {
+  border-color: rgba(255, 255, 255, 0.22);
+  background: var(--node2);
+}
+.fx-click:active {
+  transform: translateY(1px);
+}
+.fx-click:focus-visible,
+.fx-row:focus-visible,
+.fx-btn:focus-visible {
+  outline: 1.5px solid var(--accent);
+  outline-offset: 2px;
+}
+.fx-click.is-on {
+  border-color: rgba(94, 234, 212, 0.45);
+  background: #13201c;
+}
+.fx-chev {
+  margin-left: auto;
+  flex-shrink: 0;
+  color: #6f8276;
+  transition: transform 150ms ease-out, color 150ms ease-out;
+}
+.fx-click:hover .fx-chev,
+.fx-row:hover .fx-chev {
+  color: var(--fg);
+  transform: translateX(2px);
+}
+.fx-row {
+  border: 1px solid transparent;
+  border-radius: 8px;
+  transition: border-color 150ms ease-out, background 150ms ease-out, color 150ms ease-out;
+}
+.fx-row:hover {
+  border-color: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.035);
+}
+.fx-row.is-on {
+  color: var(--fg);
+  background: var(--node2);
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: inset 2px 0 0 var(--accent), 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+.fx-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 9px;
+  font-size: 11.5px;
+  color: #cdd8d0;
+  background: var(--node);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 2px 6px rgba(0, 0, 0, 0.3);
+  white-space: nowrap;
+  transition: border-color 150ms ease-out, background 150ms ease-out, color 150ms ease-out;
+}
+.fx-btn:hover {
+  color: var(--fg);
+  border-color: rgba(255, 255, 255, 0.24);
+  background: var(--node2);
+}
+.fx-btn.is-on {
+  color: var(--fg);
+  border-color: rgba(94, 234, 212, 0.5);
+  background: #13201c;
+}
+.fx-flat {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  color: #8da295;
+  white-space: nowrap;
+}
+/* the context bar's tools: one raised group, each tool a hover tile */
+.fx-tools {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  padding: 2px;
+  border-radius: 10px;
+  background: var(--node);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+.fx-tools > button,
+.fx-tools > div > button {
+  height: 30px !important;
+  border-radius: 7px;
+}
+.fx-tools > .fx-btn {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  padding: 0 8px;
+}
+.fx-tools > button:hover,
+.fx-tools > div > button:hover {
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--fg);
+}
+/* the primary bar's tab group: a recessed track, the active tab a raised tile */
+.fx-tabs {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 12px;
+  background: #080b0a;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5) inset;
+}
+.fx-tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 9px;
+  font-size: 12.5px;
+  color: #8da295;
+  border: 1px solid transparent;
+  transition: color 150ms ease-out, background 150ms ease-out, border-color 150ms ease-out;
+}
+.fx-tab:hover {
+  color: var(--fg);
+  background: rgba(255, 255, 255, 0.04);
+}
+.fx-tab[aria-selected='true'] {
+  color: var(--fg);
+  font-weight: 600;
+  background: var(--node2);
+  border-color: rgba(255, 255, 255, 0.13);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+.fx-tab[aria-selected='true'] svg {
+  color: var(--accent);
+}
+.fx-tab:focus-visible {
+  outline: 1.5px dashed rgba(240, 245, 241, 0.45);
+  outline-offset: 2px;
+}
+/* phone: bottom tab bar, the active tab's icon sits in a mint indicator */
+.fx-btab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-size: 10.5px;
+  line-height: 13px;
+  color: #8da295;
+}
+.fx-btab-ico {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 26px;
+  border-radius: 999px;
+  transition: background 150ms ease-out, color 150ms ease-out;
+}
+.fx-btab[aria-selected='true'] {
+  color: var(--fg);
+  font-weight: 600;
+}
+.fx-btab[aria-selected='true'] .fx-btab-ico {
+  color: #06201c;
+  background: var(--accent);
+}
+
+/* ---------------- markdown ---------------- */
+.fx-md {
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: rgba(240, 245, 241, 0.88);
+  overflow-wrap: anywhere;
+}
+.fx-md > * + * {
+  margin-top: 0.6em;
+}
+.fx-md strong {
+  color: var(--fg);
+  font-weight: 600;
+}
+.fx-md em {
+  color: #cdd8d0;
+}
+.fx-md code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11.5px;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 4px;
+  padding: 1px 4px;
+}
+.fx-md pre {
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 12px;
+  overflow-x: auto;
+}
+.fx-md pre code {
+  background: none;
+  padding: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+.fx-md ul,
+.fx-md ol {
+  padding-left: 1.2em;
+}
+.fx-md ul {
+  list-style: disc;
+}
+.fx-md ol {
+  list-style: decimal;
+}
+.fx-md li + li {
+  margin-top: 0.2em;
+}
+.fx-md li::marker {
+  color: #6f8276;
+}
+.fx-md table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.fx-md th,
+.fx-md td {
+  border-bottom: 1px solid var(--line);
+  padding: 5px 8px 5px 0;
+  text-align: left;
+}
+.fx-md th {
+  color: #8da295;
+  font-weight: 500;
+}
+.fx-md a {
+  color: var(--accent);
+}
+.fx-md h4 {
+  font-weight: 600;
+  color: var(--fg);
+}
+.fx-md.fx-md-note {
+  font-size: 12px;
+  line-height: 16px;
+}
+.fx-md.fx-md-note > * + * {
+  margin-top: 0.3em;
+}
+.fx-md.fx-md-note code {
+  font-size: 11px;
+}
+.fx-md-img {
+  color: #8da295;
+  font-style: italic;
+}
+.fx-md h1,
+.fx-md h2,
+.fx-md h3 {
+  font-weight: 600;
+  color: var(--fg);
+  font-size: 13px;
+}
+.fx-link {
+  color: #8ff0e0;
+  text-align: left;
+  border-radius: 4px;
+  overflow-wrap: anywhere;
+}
+.fx-link:hover {
+  color: #c4f7ee;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.fx-link:disabled {
+  color: inherit;
+  text-decoration: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}

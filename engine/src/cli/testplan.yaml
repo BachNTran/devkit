@@ -1,0 +1,50 @@
+tests:
+- id: ENG-TC-201
+  title: CLI end to end
+  env: host
+  kind: integration
+  file: test/cli.test.ts
+  verifies:
+  - ENG-REQ-201
+- id: ENG-TC-202
+  title: Version command
+  env: host
+  kind: integration
+  file: test/cli.test.ts
+  verifies:
+  - ENG-REQ-202
+- id: ENG-TC-203
+  title: Site and import commands
+  env: host
+  kind: integration
+  file: test/cli.test.ts
+  verifies:
+  - ENG-REQ-203
+- id: ENG-TC-204
+  title: Report command
+  env: host
+  kind: integration
+  file: test/cli.test.ts
+  verifies:
+  - ENG-REQ-204
+- id: ENG-TC-205
+  title: Agent command
+  env: host
+  kind: integration
+  file: test/cli.test.ts
+  verifies:
+  - ENG-REQ-205
+- id: ENG-TC-206
+  title: Tooling that enforces the rules
+  env: host
+  kind: integration
+  file: test/cli.test.ts
+  verifies:
+  - ENG-REQ-206
+- id: ENG-TC-207
+  title: Chat command
+  env: host
+  kind: integration
+  file: test/cli.test.ts
+  verifies:
+  - ENG-REQ-207

@@ -1,0 +1,194 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1700 1175" width="1700" height="1175" font-family="Inter, -apple-system, 'Segoe UI', system-ui, Roboto, 'Helvetica Neue', Arial, sans-serif">
+<title>Dev Kit — how every piece strings together</title>
+<defs>
+<marker id="ah-read" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#5EEAD4"/></marker>
+<marker id="ah-write" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#D8C79A"/></marker>
+<marker id="ah-other" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#6E7C73"/></marker>
+<marker id="ah-sage" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#9CC5A8"/></marker>
+<marker id="ah-amber" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#F2B450"/></marker>
+</defs>
+<rect x="0" y="0" width="1700" height="1175" fill="#0B0F0D"/>
+<rect x="1260" y="105" width="420" height="165" rx="12" fill="#111613" stroke="#232C27" stroke-width="1.5"/>
+<text x="1274" y="124.68" font-size="13" font-weight="700" fill="#8DA295" letter-spacing="0.2">Legend</text>
+<rect x="20" y="125" width="310" height="640" rx="12" fill="#111613" stroke="#232C27" stroke-width="1.5"/>
+<text x="34" y="144.68" font-size="13" font-weight="700" fill="#8DA295" letter-spacing="0.2">People &amp; agents</text>
+<rect x="470" y="310" width="1210" height="545" rx="12" fill="#111613" stroke="#232C27" stroke-width="1.5"/>
+<text x="484" y="329.68" font-size="13" font-weight="700" fill="#8DA295" letter-spacing="0.2">Engine (TypeScript)</text>
+<rect x="515" y="345" width="1080" height="135" rx="12" fill="#0F1411" stroke="#232C27" stroke-width="1.5"/>
+<text x="529" y="363.32" font-size="12" font-weight="700" fill="#8DA295" letter-spacing="0.2">Front doors</text>
+<rect x="515" y="520" width="1080" height="160" rx="12" fill="#0F1411" stroke="#618826" stroke-width="1.5"/>
+<text x="529" y="538.32" font-size="12" font-weight="700" fill="#8DA295" letter-spacing="0.2">Core (read-only pipeline)</text>
+<rect x="515" y="715" width="1080" height="120" rx="12" fill="#0F1411" stroke="#7E775D" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="529" y="733.32" font-size="12" font-weight="700" fill="#8DA295" letter-spacing="0.2">Write layer (only code that writes)</text>
+<rect x="30" y="915" width="1640" height="235" rx="12" fill="#111613" stroke="#232C27" stroke-width="1.5"/>
+<text x="44" y="934.68" font-size="13" font-weight="700" fill="#8DA295" letter-spacing="0.2">Workspace = plain files in git (source of truth; works without the engine)</text>
+<text x="30" y="40.1" font-size="26" font-weight="700" fill="#F0F5F1">Dev Kit — how every piece strings together</text>
+<text x="32" y="69.9" font-size="14" font-weight="400" fill="#8DA295">v1 reference architecture</text>
+<line x1="1282" y1="150" x2="1328" y2="150" stroke="#5EEAD4" stroke-width="2.4"/>
+<text x="1340" y="152.3" font-size="11.5" font-weight="400" fill="#F0F5F1">read path (solid)</text>
+<line x1="1282" y1="176" x2="1328" y2="176" stroke="#D8C79A" stroke-width="2.4" stroke-dasharray="6 4"/>
+<text x="1340" y="178.3" font-size="11.5" font-weight="400" fill="#F0F5F1">write path (dashed)</text>
+<rect x="1277" y="198" width="122" height="28" rx="8" fill="#1F3731" stroke="#5EEAD4" stroke-width="1.5"/>
+<text x="1338" y="215.643" font-size="11.5" font-weight="700" fill="#F0F5F1" text-anchor="middle">Foundation</text>
+<rect x="1409" y="198" width="122" height="28" rx="8" fill="#28361D" stroke="#A3E635" stroke-width="1.5"/>
+<text x="1470" y="215.643" font-size="11.5" font-weight="700" fill="#F0F5F1" text-anchor="middle">Platform</text>
+<rect x="1541" y="198" width="122" height="28" rx="8" fill="#333020" stroke="#F2B450" stroke-width="1.5"/>
+<text x="1602" y="215.643" font-size="11.5" font-weight="700" fill="#F0F5F1" text-anchor="middle">Product</text>
+<rect x="1277" y="234" width="122" height="28" rx="8" fill="#27322C" stroke="#9CC5A8" stroke-width="1.5"/>
+<text x="1338" y="251.643" font-size="11.5" font-weight="700" fill="#F0F5F1" text-anchor="middle">Human</text>
+<rect x="1409" y="234" width="122" height="28" rx="8" fill="#2F322A" stroke="#D8C79A" stroke-width="1.5"/>
+<text x="1470" y="251.643" font-size="11.5" font-weight="700" fill="#F0F5F1" text-anchor="middle">Agent / LLM</text>
+<rect x="1541" y="234" width="122" height="28" rx="8" fill="#212925" stroke="#6E8276" stroke-width="1.5"/>
+<text x="1602" y="251.643" font-size="11.5" font-weight="700" fill="#F0F5F1" text-anchor="middle">Files / store</text>
+<rect x="40" y="165" width="270" height="90" rx="10" fill="#27322C" stroke="#9CC5A8" stroke-width="1.5"/>
+<text x="175" y="205.163" font-size="13" font-weight="700" fill="#F0F5F1" text-anchor="middle">Human</text>
+<text x="175" y="223.658" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">developer / architect</text>
+<rect x="40" y="370" width="270" height="130" rx="10" fill="#2F322A" stroke="#D8C79A" stroke-width="1.5"/>
+<text x="175" y="415.253" font-size="13" font-weight="700" fill="#F0F5F1" text-anchor="middle">Master orchestrator</text>
+<text x="175" y="433.748" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">One LLM session. Keeps cross-project</text>
+<text x="175" y="448.658" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">context, routes questions, never</text>
+<text x="175" y="463.568" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">approves.</text>
+<rect x="40" y="600" width="270" height="120" rx="10" fill="#2F322A" stroke="#D8C79A" stroke-width="1.5"/>
+<text x="175" y="647.708" font-size="13" font-weight="700" fill="#F0F5F1" text-anchor="middle">Worker agents</text>
+<text x="175" y="666.203" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">One per work item.</text>
+<text x="175" y="681.113" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">Edit code + facets; run verify.</text>
+<rect x="895" y="150" width="320" height="110" rx="10" fill="#28361D" stroke="#A3E635" stroke-width="1.5"/>
+<text x="1055" y="192.708" font-size="13" font-weight="700" fill="#F0F5F1" text-anchor="middle">Web viewer</text>
+<text x="1055" y="211.203" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">React canvas: drill-down, facet tabs,</text>
+<text x="1055" y="226.113" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">inspector, approve</text>
+<rect x="535" y="378" width="320" height="90" rx="10" fill="#161C19" stroke="#2B3530" stroke-width="1.5"/>
+<text x="695" y="403.253" font-size="13" font-weight="700" fill="#F0F5F1" text-anchor="middle">MCP server</text>
+<text x="695" y="421.748" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">devkit_get_module, devkit_get_facet,</text>
+<text x="695" y="436.658" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">devkit_upsert_facet, devkit_verify,</text>
+<text x="695" y="451.568" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">devkit_work_post, …</text>
+<rect x="895" y="378" width="320" height="90" rx="10" fill="#161C19" stroke="#2B3530" stroke-width="1.5"/>
+<text x="1055" y="410.708" font-size="13" font-weight="700" fill="#F0F5F1" text-anchor="middle">Viewer API</text>
+<text x="1055" y="429.203" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">HTTP /api/model, /api/events, approve, thread</text>
+<text x="1055" y="444.113" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">reply</text>
+<rect x="1255" y="378" width="320" height="90" rx="10" fill="#161C19" stroke="#2B3530" stroke-width="1.5"/>
+<text x="1415" y="410.708" font-size="13" font-weight="700" fill="#F0F5F1" text-anchor="middle">CLI</text>
+<text x="1415" y="429.203" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">devkit validate | lock | status | verify |</text>
+<text x="1415" y="444.113" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">approve | export | serve | mcp</text>
+<rect x="540" y="558" width="150" height="106" rx="10" fill="#161C19" stroke="#2B3530" stroke-width="1.5"/>
+<text x="615" y="598.708" font-size="13" font-weight="700" fill="#F0F5F1" text-anchor="middle">Loader</text>
+<text x="615" y="617.203" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">discover repos +</text>
+<text x="615" y="632.113" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">module.yaml</text>
+<rect x="716" y="558" width="150" height="106" rx="10" fill="#161C19" stroke="#2B3530" stroke-width="1.5"/>
+<text x="791" y="598.708" font-size="13" font-weight="700" fill="#F0F5F1" text-anchor="middle">Schema check</text>
+<text x="791" y="617.203" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">validate every</text>
+<text x="791" y="632.113" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">manifest and facet</text>
+<rect x="892" y="558" width="150" height="106" rx="10" fill="#161C19" stroke="#2B3530" stroke-width="1.5"/>
+<text x="967" y="598.708" font-size="13" font-weight="700" fill="#F0F5F1" text-anchor="middle">Hash</text>
+<text x="967" y="617.203" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">file → module →</text>
+<text x="967" y="632.113" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">closure</text>
+<rect x="1068" y="558" width="150" height="106" rx="10" fill="#161C19" stroke="#2B3530" stroke-width="1.5"/>
+<text x="1143" y="598.708" font-size="13" font-weight="700" fill="#F0F5F1" text-anchor="middle">Traveler status</text>
+<text x="1143" y="617.203" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">verified / stale /</text>
+<text x="1143" y="632.113" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">failed</text>
+<rect x="1244" y="558" width="150" height="106" rx="10" fill="#161C19" stroke="#2B3530" stroke-width="1.5"/>
+<text x="1319" y="591.253" font-size="13" font-weight="700" fill="#F0F5F1" text-anchor="middle">Derive facets</text>
+<text x="1319" y="609.748" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">anatomy, interfaces,</text>
+<text x="1319" y="624.658" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">requirements, tests,</text>
+<text x="1319" y="639.568" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">work</text>
+<rect x="1420" y="558" width="150" height="106" rx="10" fill="#212925" stroke="#6E8276" stroke-width="1.5"/>
+<text x="1495" y="606.163" font-size="13" font-weight="700" fill="#F0F5F1" text-anchor="middle">Model</text>
+<text x="1495" y="624.658" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">model.json</text>
+<rect x="540" y="755" width="190" height="64" rx="10" fill="#161C19" stroke="#2B3530" stroke-width="1.5"/>
+<text x="635" y="782.163" font-size="13" font-weight="700" fill="#F0F5F1" text-anchor="middle">lock</text>
+<text x="635" y="800.658" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">module.lock.json</text>
+<rect x="750" y="755" width="190" height="64" rx="10" fill="#161C19" stroke="#2B3530" stroke-width="1.5"/>
+<text x="845" y="773.583" font-size="13" font-weight="700" fill="#F0F5F1" text-anchor="middle">verify → traveler</text>
+<text x="845" y="790.743" font-size="13" font-weight="700" fill="#F0F5F1" text-anchor="middle">record</text>
+<text x="845" y="809.238" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">traveler.json</text>
+<rect x="960" y="755" width="190" height="64" rx="10" fill="#161C19" stroke="#2B3530" stroke-width="1.5"/>
+<text x="1055" y="782.163" font-size="13" font-weight="700" fill="#F0F5F1" text-anchor="middle">approve (human only)</text>
+<text x="1055" y="800.658" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">block approvals</text>
+<rect x="1170" y="755" width="190" height="64" rx="10" fill="#161C19" stroke="#2B3530" stroke-width="1.5"/>
+<text x="1265" y="782.163" font-size="13" font-weight="700" fill="#F0F5F1" text-anchor="middle">upsert facet</text>
+<text x="1265" y="800.658" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">facets/*.facet.yaml</text>
+<rect x="1380" y="755" width="190" height="64" rx="10" fill="#161C19" stroke="#2B3530" stroke-width="1.5"/>
+<text x="1475" y="782.163" font-size="13" font-weight="700" fill="#F0F5F1" text-anchor="middle">post to work thread</text>
+<text x="1475" y="800.658" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">work/**/thread</text>
+<rect x="55" y="960" width="320" height="170" rx="10" fill="#1F3731" stroke="#5EEAD4" stroke-width="1.5"/>
+<text x="215" y="1022.69" font-size="15" font-weight="700" fill="#F0F5F1" text-anchor="middle">Dev kit repo</text>
+<text x="215" y="1043.45" font-size="12" font-weight="400" fill="#8DA295" text-anchor="middle">foundation: standards, schemas</text>
+<text x="215" y="1060.49" font-size="12" font-weight="400" fill="#8DA295" text-anchor="middle">platform: engine (TypeScript),</text>
+<text x="215" y="1077.53" font-size="12" font-weight="400" fill="#8DA295" text-anchor="middle">viewer (React), dev tools</text>
+<rect x="395" y="960" width="400" height="170" rx="10" fill="#28361D" stroke="#A3E635" stroke-width="1.5"/>
+<text x="595" y="1031.21" font-size="15" font-weight="700" fill="#F0F5F1" text-anchor="middle">Core repo</text>
+<text x="595" y="1051.97" font-size="12" font-weight="400" fill="#8DA295" text-anchor="middle">core (shared firmware framework):</text>
+<text x="595" y="1069.01" font-size="12" font-weight="400" fill="#8DA295" text-anchor="middle">HAL interfaces, drivers, scheduler, host port</text>
+<rect x="815" y="960" width="300" height="170" rx="10" fill="#333020" stroke="#F2B450" stroke-width="1.5"/>
+<text x="965" y="1031.21" font-size="15" font-weight="700" fill="#F0F5F1" text-anchor="middle">Project repo</text>
+<text x="965" y="1051.97" font-size="12" font-weight="400" fill="#8DA295" text-anchor="middle">projects/thermo-alarm:</text>
+<text x="965" y="1069.01" font-size="12" font-weight="400" fill="#8DA295" text-anchor="middle">mission logic, composition root, sim</text>
+<rect x="1135" y="960" width="260" height="170" rx="10" fill="#212925" stroke="#6E8276" stroke-width="1.5"/>
+<text x="1265" y="1031.21" font-size="15" font-weight="700" fill="#F0F5F1" text-anchor="middle">work/</text>
+<text x="1265" y="1051.97" font-size="12" font-weight="400" fill="#8DA295" text-anchor="middle">work items with threads</text>
+<text x="1265" y="1069.01" font-size="12" font-weight="400" fill="#8DA295" text-anchor="middle">releases with locked scope</text>
+<rect x="1415" y="960" width="245" height="170" rx="10" fill="#161C19" stroke="#2B3530" stroke-width="1.5" stroke-dasharray="5 3"/>
+<text x="1427" y="995.275" font-size="12.5" font-weight="700" fill="#F0F5F1" text-anchor="start">Every module directory</text>
+<text x="1427" y="1013.6" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="start" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace">module.yaml</text>
+<text x="1427" y="1028.51" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="start" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace">facets/*.facet.yaml</text>
+<text x="1427" y="1043.42" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="start" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace">requirements.yaml</text>
+<text x="1427" y="1058.33" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="start" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace">testplan.yaml</text>
+<text x="1427" y="1073.24" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="start" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace">src/ include/ test/ fakes/ docs/</text>
+<text x="1427" y="1088.15" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="start" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace">module.lock.json (generated)</text>
+<text x="1427" y="1103.06" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="start" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace">traveler.json (generated)</text>
+<path d="M690,611 L716,611" fill="none" stroke="#6E7C73" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-other)"/>
+<path d="M866,611 L892,611" fill="none" stroke="#6E7C73" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-other)"/>
+<path d="M1042,611 L1068,611" fill="none" stroke="#6E7C73" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-other)"/>
+<path d="M1218,611 L1244,611" fill="none" stroke="#6E7C73" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-other)"/>
+<path d="M1394,611 L1420,611" fill="none" stroke="#6E7C73" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-other)"/>
+<path d="M310,210 L895,210" fill="none" stroke="#6E7C73" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-other)"/>
+<path d="M175,255 L175,370" fill="none" stroke="#6E7C73" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-other)" marker-start="url(#ah-other)"/>
+<path d="M310,400 L535,400" fill="none" stroke="#6E7C73" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-other)"/>
+<path d="M115,500 L115,600" fill="none" stroke="#6E7C73" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-other)"/>
+<path d="M255,600 L255,500" fill="none" stroke="#6E7C73" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-other)"/>
+<path d="M310,650 L396,650 Q405,650 405,641 L405,459 Q405,450 414,450 L535,450" fill="none" stroke="#6E7C73" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-other)"/>
+<path d="M175,720 L175,915" fill="none" stroke="#6E7C73" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-other)"/>
+<path d="M1055,260 L1055,378" fill="none" stroke="#6E7C73" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-other)"/>
+<path d="M695,468 L695,520" fill="none" stroke="#5EEAD4" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-read)"/>
+<path d="M1055,468 L1055,520" fill="none" stroke="#5EEAD4" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-read)"/>
+<path d="M1415,468 L1415,520" fill="none" stroke="#5EEAD4" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-read)"/>
+<path d="M1495,558 L1495,480" fill="none" stroke="#5EEAD4" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-read)"/>
+<path d="M1595,410 L1631,410 Q1640,410 1640,419 L1640,766 Q1640,775 1631,775 L1595,775" fill="none" stroke="#D8C79A" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#ah-write)"/>
+<path d="M490,915 L490,621 Q490,612 499,612 L540,612" fill="none" stroke="#5EEAD4" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-read)"/>
+<path d="M1055,835 L1055,915" fill="none" stroke="#D8C79A" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#ah-write)"/>
+<rect x="519.375" y="193.5" width="166.25" height="33" rx="8" fill="#0B0F0D" stroke="#232C27" stroke-width="1"/>
+<text x="602.5" y="206.7" font-size="10.5" fill="#AEBDB3" text-anchor="middle">browse · approve blocks ·</text>
+<text x="602.5" y="220.2" font-size="10.5" fill="#AEBDB3" text-anchor="middle">answer threads</text>
+<rect x="101.01" y="302.75" width="147.98" height="19.5" rx="8" fill="#0B0F0D" stroke="#232C27" stroke-width="1"/>
+<text x="175" y="315.95" font-size="10.5" fill="#AEBDB3" text-anchor="middle">chat: goals, decisions</text>
+<rect x="347.325" y="383.5" width="105.35" height="33" rx="8" fill="#0B0F0D" stroke="#232C27" stroke-width="1"/>
+<text x="400" y="396.7" font-size="10.5" fill="#AEBDB3" text-anchor="middle">read model</text>
+<text x="400" y="410.2" font-size="10.5" fill="#AEBDB3" text-anchor="middle">post to threads</text>
+<rect x="59.28" y="540.25" width="111.44" height="19.5" rx="8" fill="#0B0F0D" stroke="#232C27" stroke-width="1"/>
+<text x="115" y="553.45" font-size="10.5" fill="#AEBDB3" text-anchor="middle">assign work item</text>
+<rect x="217.55" y="533.5" width="74.9" height="33" rx="8" fill="#0B0F0D" stroke="#232C27" stroke-width="1"/>
+<text x="255" y="546.7" font-size="10.5" fill="#AEBDB3" text-anchor="middle">questions,</text>
+<text x="255" y="560.2" font-size="10.5" fill="#AEBDB3" text-anchor="middle">results</text>
+<rect x="343.19" y="533" width="123.62" height="33" rx="8" fill="#0B0F0D" stroke="#232C27" stroke-width="1"/>
+<text x="405" y="546.2" font-size="10.5" fill="#AEBDB3" text-anchor="middle">get facet · upsert</text>
+<text x="405" y="559.7" font-size="10.5" fill="#AEBDB3" text-anchor="middle">facet · verify</text>
+<rect x="94.92" y="823.425" width="160.16" height="33" rx="8" fill="#0B0F0D" stroke="#232C27" stroke-width="1"/>
+<text x="175" y="836.625" font-size="10.5" fill="#AEBDB3" text-anchor="middle">edit code, tests, facets</text>
+<text x="175" y="850.125" font-size="10.5" fill="#AEBDB3" text-anchor="middle">(ordinary file edits)</text>
+<rect x="1035.82" y="275.03" width="38.36" height="19.5" rx="8" fill="#0B0F0D" stroke="#232C27" stroke-width="1"/>
+<text x="1055" y="288.23" font-size="10.5" fill="#AEBDB3" text-anchor="middle">HTTP</text>
+<rect x="675.82" y="490.23" width="38.36" height="19.5" rx="8" fill="#0B0F0D" stroke="#232C27" stroke-width="1"/>
+<text x="695" y="503.43" font-size="10.5" fill="#9FF3E6" text-anchor="middle">read</text>
+<rect x="1035.82" y="490.23" width="38.36" height="19.5" rx="8" fill="#0B0F0D" stroke="#232C27" stroke-width="1"/>
+<text x="1055" y="503.43" font-size="10.5" fill="#9FF3E6" text-anchor="middle">read</text>
+<rect x="1395.82" y="490.23" width="38.36" height="19.5" rx="8" fill="#0B0F0D" stroke="#232C27" stroke-width="1"/>
+<text x="1415" y="503.43" font-size="10.5" fill="#9FF3E6" text-anchor="middle">read</text>
+<rect x="1472.78" y="489.75" width="44.45" height="19.5" rx="8" fill="#0B0F0D" stroke="#232C27" stroke-width="1"/>
+<text x="1495" y="502.95" font-size="10.5" fill="#9FF3E6" text-anchor="middle">model</text>
+<rect x="1602.55" y="582.75" width="74.9" height="19.5" rx="8" fill="#0B0F0D" stroke="#232C27" stroke-width="1"/>
+<text x="1640" y="595.95" font-size="10.5" fill="#E8DDBA" text-anchor="middle">write path</text>
+<rect x="467.775" y="875.245" width="44.45" height="19.5" rx="8" fill="#0B0F0D" stroke="#232C27" stroke-width="1"/>
+<text x="490" y="888.445" font-size="10.5" fill="#9FF3E6" text-anchor="middle">reads</text>
+<rect x="977.965" y="868.5" width="154.07" height="33" rx="8" fill="#0B0F0D" stroke="#232C27" stroke-width="1"/>
+<text x="1055" y="881.7" font-size="10.5" fill="#E8DDBA" text-anchor="middle">writes: lock, traveler,</text>
+<text x="1055" y="895.2" font-size="10.5" fill="#E8DDBA" text-anchor="middle">facets, threads</text>
+</svg>

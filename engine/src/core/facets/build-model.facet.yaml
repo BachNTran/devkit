@@ -1,0 +1,39 @@
+devkit: 1
+id: build-model
+viewpoint: runtime
+title: Inside buildModel(root)
+summary: The steps from a workspace root to a Model. Problems are collected as diagnostics; nothing throws.
+direction: DOWN
+nodes:
+  - { id: start, kind: start, label: "buildModel(root)" }
+  - { id: load, kind: step, label: Load workspace, source: [ loader.ts, schema.ts ], doc: facets/build-model.md#load }
+  - { id: ids, kind: step, label: Unique ids, source: [ model.ts ], doc: facets/build-model.md#ids }
+  - { id: ifaces, kind: step, label: Resolve interfaces, source: [ model.ts ], doc: facets/build-model.md#ifaces }
+  - { id: hash, kind: step, label: Hash artifacts, source: [ hash.ts ], doc: facets/build-model.md#hash }
+  - { id: cycle, kind: decision, label: Dependency cycle?, source: [ hash.ts ], doc: facets/build-model.md#cycle }
+  - { id: locks, kind: step, label: Compare locks, source: [ model.ts ], doc: facets/build-model.md#locks }
+  - { id: trace, kind: step, label: Check traceability, source: [ model.ts ], doc: facets/build-model.md#trace }
+  - { id: work, kind: step, label: Validate work, source: [ work.ts ], doc: facets/build-model.md#work }
+  - { id: trust, kind: step, label: Apply traveler, source: [ traveler.ts ], doc: facets/build-model.md#trust }
+  - { id: authored, kind: decision, label: Authored facet exists?, source: [ model.ts ], doc: facets/build-model.md#authored }
+  - { id: resolve, kind: step, label: Resolve authored nodes, source: [ model.ts ], doc: facets/build-model.md#resolve }
+  - { id: derive, kind: step, label: Derive facet, source: [ derive.ts ], doc: facets/build-model.md#derive }
+  - { id: diags, kind: data, label: Diagnostics, source: [ diag.ts ], doc: facets/build-model.md#diags }
+  - { id: done, kind: end, label: Model, doc: facets/build-model.md#done }
+edges:
+  - { from: start, to: load, kind: flow }
+  - { from: load, to: ids, kind: flow }
+  - { from: ids, to: ifaces, kind: flow }
+  - { from: ifaces, to: hash, kind: flow }
+  - { from: hash, to: cycle, kind: flow }
+  - { from: cycle, to: diags, kind: data, label: "yes: report" }
+  - { from: cycle, to: locks, kind: flow, label: closures }
+  - { from: locks, to: trace, kind: flow }
+  - { from: trace, to: work, kind: flow }
+  - { from: work, to: trust, kind: flow }
+  - { from: trust, to: authored, kind: flow }
+  - { from: authored, to: resolve, kind: flow, label: "yes" }
+  - { from: authored, to: derive, kind: flow, label: "no" }
+  - { from: resolve, to: done, kind: flow }
+  - { from: derive, to: done, kind: flow }
+  - { from: load, to: diags, kind: data, label: parse/schema }

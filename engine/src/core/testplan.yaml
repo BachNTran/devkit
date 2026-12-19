@@ -1,0 +1,190 @@
+tests:
+- id: ENG-TC-001
+  title: Discovers repos and nested modules
+  env: host
+  kind: unit
+  file: test/core.test.ts
+  verifies:
+  - ENG-REQ-001
+- id: ENG-TC-002
+  title: Hash formula and exclusions
+  env: host
+  kind: unit
+  file: test/core.test.ts
+  verifies:
+  - ENG-REQ-002
+- id: ENG-TC-003
+  title: Closure change propagates
+  env: host
+  kind: unit
+  file: test/core.test.ts
+  verifies:
+  - ENG-REQ-003
+- id: ENG-TC-004
+  title: Status rules table
+  env: host
+  kind: unit
+  file: test/core.test.ts
+  verifies:
+  - ENG-REQ-004
+- id: ENG-TC-005
+  title: Node approval states
+  env: host
+  kind: unit
+  file: test/core.test.ts
+  verifies:
+  - ENG-REQ-005
+- id: ENG-TC-006
+  title: Each derived facet
+  env: host
+  kind: unit
+  file: test/core.test.ts
+  verifies:
+  - ENG-REQ-006
+- id: ENG-TC-007
+  title: Each diagnostic code
+  env: host
+  kind: unit
+  file: test/core.test.ts
+  verifies:
+  - ENG-REQ-007
+- id: ENG-TC-008
+  title: Work validation
+  env: host
+  kind: unit
+  file: test/core.test.ts
+  verifies:
+  - ENG-REQ-008
+- id: ENG-TC-009
+  title: Model shape
+  env: host
+  kind: unit
+  file: test/core.test.ts
+  verifies:
+  - ENG-REQ-009
+- id: ENG-TC-010
+  title: Schema fallback
+  env: host
+  kind: unit
+  file: test/core.test.ts
+  verifies:
+  - ENG-REQ-010
+- id: ENG-TC-011
+  title: Block text from markdown
+  env: host
+  kind: unit
+  file: test/core.test.ts
+  verifies:
+  - ENG-REQ-011
+- id: ENG-TC-012
+  title: Feedback and drafts read, never hashed
+  env: host
+  kind: unit
+  file: test/core.test.ts
+  verifies:
+  - ENG-REQ-012
+- id: ENG-TC-013
+  title: Node style hints
+  env: host
+  kind: unit
+  file: test/core.test.ts
+  verifies:
+  - ENG-REQ-013
+- id: ENG-TC-020
+  title: Repo versions in the model
+  env: host
+  kind: unit
+  file: test/core.test.ts
+  verifies:
+  - ENG-REQ-020
+- id: ENG-TC-021
+  title: Work merged from every repo
+  env: host
+  kind: unit
+  file: test/core.test.ts
+  verifies:
+  - ENG-REQ-021
+- id: ENG-TC-014
+  title: Work grouped by topic
+  env: host
+  kind: unit
+  file: test/core.test.ts
+  verifies:
+  - ENG-REQ-014
+- id: ENG-TC-022
+  title: Dev kit in use in the model
+  env: host
+  kind: unit
+  file: test/core.test.ts
+  verifies:
+  - ENG-REQ-022
+- id: ENG-TC-023
+  title: Change without a PATCH bump
+  env: host
+  kind: unit
+  file: test/core.test.ts
+  verifies:
+  - ENG-REQ-023
+- id: ENG-TC-015
+  title: System facet
+  env: host
+  kind: unit
+  file: test/core.test.ts
+  verifies:
+  - ENG-REQ-015
+- id: ENG-TC-024
+  title: Read one artifact, confined
+  env: host
+  kind: unit
+  file: test/core.test.ts
+  verifies:
+  - ENG-REQ-024
+- id: ENG-TC-025
+  title: Verification key
+  env: host
+  kind: unit
+  file: test/core.test.ts
+  verifies:
+  - ENG-REQ-025
+- id: ENG-TC-026
+  title: Release report
+  env: host
+  kind: unit
+  file: test/core.test.ts
+  verifies:
+  - ENG-REQ-026
+- id: ENG-TC-027
+  title: Entry points
+  env: host
+  kind: unit
+  file: test/core.test.ts
+  verifies:
+  - ENG-REQ-027
+- id: ENG-TC-028
+  title: Tools and deliverables views
+  env: host
+  kind: unit
+  file: test/core.test.ts
+  verifies:
+  - ENG-REQ-028
+- id: ENG-TC-029
+  title: Loud schemas and artifacts
+  env: host
+  kind: unit
+  file: test/core.test.ts
+  verifies:
+  - ENG-REQ-029
+- id: ENG-TC-030
+  title: One contract
+  env: host
+  kind: unit
+  file: test/contract.test.ts
+  verifies:
+  - ENG-REQ-030
+- id: ENG-TC-031
+  title: Dev kit or content
+  env: host
+  kind: unit
+  file: test/core.test.ts
+  verifies:
+  - ENG-REQ-031

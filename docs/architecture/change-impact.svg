@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 860" width="1500" height="860" font-family="Inter, -apple-system, 'Segoe UI', system-ui, Roboto, 'Helvetica Neue', Arial, sans-serif">
+<title>Change impact analysis and selective re-verification (TST-9, TST-13, TST-14)</title>
+<defs>
+<marker id="ah-read" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#5EEAD4"/></marker>
+<marker id="ah-write" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#D8C79A"/></marker>
+<marker id="ah-other" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#6E7C73"/></marker>
+<marker id="ah-sage" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#9CC5A8"/></marker>
+<marker id="ah-amber" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#F2B450"/></marker>
+</defs>
+<rect x="0" y="0" width="1500" height="860" fill="#0B0F0D"/>
+<rect x="30" y="110" width="980" height="160" rx="12" fill="#111613" stroke="#232C27" stroke-width="1.5"/>
+<text x="44" y="129.68" font-size="13" font-weight="700" fill="#8DA295" letter-spacing="0.2">System</text>
+<rect x="30" y="300" width="980" height="160" rx="12" fill="#111613" stroke="#232C27" stroke-width="1.5"/>
+<text x="44" y="319.68" font-size="13" font-weight="700" fill="#8DA295" letter-spacing="0.2">Integration</text>
+<rect x="30" y="490" width="980" height="160" rx="12" fill="#111613" stroke="#232C27" stroke-width="1.5"/>
+<text x="44" y="509.68" font-size="13" font-weight="700" fill="#8DA295" letter-spacing="0.2">Unit</text>
+<rect x="30" y="680" width="980" height="130" rx="12" fill="#111613" stroke="#232C27" stroke-width="1.5"/>
+<text x="44" y="699.68" font-size="13" font-weight="700" fill="#8DA295" letter-spacing="0.2">Sources</text>
+<rect x="1050" y="110" width="420" height="330" rx="12" fill="#111613" stroke="#232C27" stroke-width="1.5"/>
+<text x="1064" y="129.68" font-size="13" font-weight="700" fill="#8DA295" letter-spacing="0.2">Verification key</text>
+<rect x="1050" y="470" width="420" height="200" rx="12" fill="#111613" stroke="#232C27" stroke-width="1.5"/>
+<text x="1064" y="489.68" font-size="13" font-weight="700" fill="#8DA295" letter-spacing="0.2">Execution modes</text>
+<text x="30" y="40.1" font-size="26" font-weight="700" fill="#F0F5F1">Change impact analysis: selective re-verification</text>
+<text x="32" y="69.9" font-size="14" font-weight="400" fill="#8DA295">Verification keys form a dependency chain. A change invalidates its module and its dependents; all other records stand.</text>
+<text x="560" y="128.2" font-size="12" font-weight="400" fill="#8DA295">simulator run; hardware run attested by a person</text>
+<text x="560" y="318.2" font-size="12" font-weight="400" fill="#8DA295">composition root linked with real drivers</text>
+<text x="560" y="508.2" font-size="12" font-weight="400" fill="#8DA295">host unit tests; formal proofs (CBMC) where they earn it</text>
+<text x="560" y="698.2" font-size="12" font-weight="400" fill="#8DA295">a module's own files only</text>
+<rect x="60" y="150" width="280" height="100" rx="10" fill="#2F322A" stroke="#D8C79A" stroke-width="1.5"/>
+<text x="200" y="187.708" font-size="13" font-weight="700" fill="#F0F5F1" text-anchor="middle">thermo.sim</text>
+<text x="200" y="206.203" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">RERUN: key changed via app.main</text>
+<text x="200" y="221.113" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">sim tests</text>
+<rect x="380" y="150" width="280" height="100" rx="10" fill="#2F322A" stroke="#D8C79A" stroke-width="1.5"/>
+<text x="520" y="187.708" font-size="13" font-weight="700" fill="#F0F5F1" text-anchor="middle">Hardware-in-the-loop test</text>
+<text x="520" y="206.203" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">RERUN, manual:</text>
+<text x="520" y="221.113" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">result attested by a person</text>
+<rect x="60" y="340" width="280" height="100" rx="10" fill="#2F322A" stroke="#D8C79A" stroke-width="1.5"/>
+<text x="200" y="377.708" font-size="13" font-weight="700" fill="#F0F5F1" text-anchor="middle">thermo.app.main</text>
+<text x="200" y="396.203" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">RERUN: key(fw.drv.sht3x) changed</text>
+<text x="200" y="411.113" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">integration tests</text>
+<rect x="380" y="340" width="280" height="100" rx="10" fill="#161C19" stroke="#2B3530" stroke-width="1.5"/>
+<text x="520" y="377.708" font-size="13" font-weight="700" fill="#F0F5F1" text-anchor="middle">thermo.app.monitor</text>
+<text x="520" y="396.203" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">SKIPPED: its keys unchanged</text>
+<text x="520" y="411.113" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">(uses the sensor interface only)</text>
+<rect x="60" y="530" width="280" height="100" rx="10" fill="#333020" stroke="#F2B450" stroke-width="1.5"/>
+<text x="200" y="567.708" font-size="13" font-weight="700" fill="#F0F5F1" text-anchor="middle">fw.drv.sht3x</text>
+<text x="200" y="586.203" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">RERUN: own file changed</text>
+<text x="200" y="601.113" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">unit 8 + formal 3</text>
+<rect x="380" y="530" width="280" height="100" rx="10" fill="#161C19" stroke="#2B3530" stroke-width="1.5"/>
+<text x="520" y="575.163" font-size="13" font-weight="700" fill="#F0F5F1" text-anchor="middle">fw.hal.i2c</text>
+<text x="520" y="593.658" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">SKIPPED: unchanged</text>
+<rect x="700" y="530" width="280" height="100" rx="10" fill="#161C19" stroke="#2B3530" stroke-width="1.5"/>
+<text x="840" y="575.163" font-size="13" font-weight="700" fill="#F0F5F1" text-anchor="middle">fw.iface.env_sensor</text>
+<text x="840" y="593.658" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">SKIPPED: unchanged</text>
+<rect x="60" y="720" width="170" height="50" rx="10" fill="#333020" stroke="#F2B450" stroke-width="1.5"/>
+<text x="145" y="748.802" font-size="12" font-weight="700" fill="#F0F5F1" text-anchor="middle">drv.c  (edited)</text>
+<rect x="245" y="720" width="95" height="50" rx="10" fill="#161C19" stroke="#2B3530" stroke-width="1.5"/>
+<text x="292.5" y="748.802" font-size="12" font-weight="700" fill="#F0F5F1" text-anchor="middle">drv.h</text>
+<rect x="380" y="720" width="280" height="50" rx="10" fill="#161C19" stroke="#2B3530" stroke-width="1.5"/>
+<text x="520" y="748.802" font-size="12" font-weight="700" fill="#F0F5F1" text-anchor="middle">i2c.c, i2c.h</text>
+<rect x="700" y="720" width="280" height="50" rx="10" fill="#161C19" stroke="#2B3530" stroke-width="1.5"/>
+<text x="840" y="748.802" font-size="12" font-weight="700" fill="#F0F5F1" text-anchor="middle">env_sensor.h</text>
+<rect x="1070" y="150" width="380" height="130" rx="10" fill="#1F3731" stroke="#5EEAD4" stroke-width="1.5"/>
+<text x="1260" y="187.798" font-size="13" font-weight="700" fill="#F0F5F1" text-anchor="middle">key(M) = hash of</text>
+<text x="1260" y="206.293" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">M's own files</text>
+<text x="1260" y="221.203" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">+ key of each module M uses directly</text>
+<text x="1260" y="236.113" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">+ test env identity (toolchain image)</text>
+<text x="1260" y="251.023" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">+ build flags</text>
+<rect x="1070" y="300" width="380" height="120" rx="10" fill="#161C19" stroke="#2B3530" stroke-width="1.5" stroke-dasharray="5 3"/>
+<text x="1260" y="338.123" font-size="13" font-weight="700" fill="#F0F5F1" text-anchor="middle">Chained by module, not by file</text>
+<text x="1260" y="357.669" font-size="11.5" font-weight="400" fill="#8DA295" text-anchor="middle">An upper layer holds only the keys of the modules</text>
+<text x="1260" y="373.999" font-size="11.5" font-weight="400" fill="#8DA295" text-anchor="middle">right below it, never their source files. A change</text>
+<text x="1260" y="390.329" font-size="11.5" font-weight="400" fill="#8DA295" text-anchor="middle">travels up one link at a time.</text>
+<rect x="1070" y="510" width="380" height="64" rx="10" fill="#28361D" stroke="#A3E635" stroke-width="1.5"/>
+<text x="1260" y="536.65" font-size="12.5" font-weight="700" fill="#F0F5F1" text-anchor="middle">tools/check.sh</text>
+<text x="1260" y="555.499" font-size="11" font-weight="400" fill="#8DA295" text-anchor="middle">Incremental: modules whose key changed (TST-13).</text>
+<rect x="1070" y="590" width="380" height="64" rx="10" fill="#212925" stroke="#6E8276" stroke-width="1.5"/>
+<text x="1260" y="608.84" font-size="12.5" font-weight="700" fill="#F0F5F1" text-anchor="middle">check.sh --full</text>
+<text x="1260" y="627.689" font-size="11" font-weight="400" fill="#8DA295" text-anchor="middle">Full regression: release routine or a disputed record</text>
+<text x="1260" y="643.309" font-size="11" font-weight="400" fill="#8DA295" text-anchor="middle">(TST-12).</text>
+<text x="1050" y="700.2" font-size="12" font-weight="400" fill="#8DA295">amber: changed  ·  sand: rerun</text>
+<text x="1050" y="722.2" font-size="12" font-weight="400" fill="#8DA295">grey: skipped, last pass kept  ·  dashed: manual</text>
+<path d="M145,720 L145,630" fill="none" stroke="#D8C79A" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#ah-write)"/>
+<path d="M520,720 L520,630" fill="none" stroke="#6E7C73" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-other)"/>
+<path d="M840,720 L840,630" fill="none" stroke="#6E7C73" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-other)"/>
+<path d="M380,580 L340,580" fill="none" stroke="#6E7C73" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-other)"/>
+<path d="M200,530 L200,440" fill="none" stroke="#D8C79A" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#ah-write)"/>
+<path d="M920,530 L920,484 Q920,475 911,475 L369,475 Q360,475 360,466 L360,429 Q360,420 351,420 L340,420" fill="none" stroke="#6E7C73" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-other)"/>
+<path d="M960,530 L960,399 Q960,390 951,390 L660,390" fill="none" stroke="#6E7C73" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-other)"/>
+<path d="M200,340 L200,250" fill="none" stroke="#D8C79A" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#ah-write)"/>
+<path d="M300,340 L300,294 Q300,285 309,285 L511,285 Q520,285 520,276 L520,250" fill="none" stroke="#D8C79A" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#ah-write)"/>
+<rect x="110.595" y="638.25" width="68.81" height="19.5" rx="8" fill="#0B0F0D" stroke="#232C27" stroke-width="1"/>
+<text x="145" y="651.45" font-size="10.5" fill="#E8DDBA" text-anchor="middle">own files</text>
+<rect x="485.595" y="638.25" width="68.81" height="19.5" rx="8" fill="#0B0F0D" stroke="#232C27" stroke-width="1"/>
+<text x="520" y="651.45" font-size="10.5" fill="#AEBDB3" text-anchor="middle">own files</text>
+<rect x="805.595" y="638.25" width="68.81" height="19.5" rx="8" fill="#0B0F0D" stroke="#232C27" stroke-width="1"/>
+<text x="840" y="651.45" font-size="10.5" fill="#AEBDB3" text-anchor="middle">own files</text>
+<rect x="343.865" y="570.25" width="32.27" height="19.5" rx="8" fill="#0B0F0D" stroke="#232C27" stroke-width="1"/>
+<text x="360" y="583.45" font-size="10.5" fill="#AEBDB3" text-anchor="middle">key</text>
+<rect x="171.685" y="448.25" width="56.63" height="19.5" rx="8" fill="#0B0F0D" stroke="#232C27" stroke-width="1"/>
+<text x="200" y="461.45" font-size="10.5" fill="#E8DDBA" text-anchor="middle">new key</text>
+<rect x="876.065" y="465.25" width="32.27" height="19.5" rx="8" fill="#0B0F0D" stroke="#232C27" stroke-width="1"/>
+<text x="892.2" y="478.45" font-size="10.5" fill="#AEBDB3" text-anchor="middle">key</text>
+<rect x="929.865" y="380.25" width="32.27" height="19.5" rx="8" fill="#0B0F0D" stroke="#232C27" stroke-width="1"/>
+<text x="946" y="393.45" font-size="10.5" fill="#AEBDB3" text-anchor="middle">key</text>
+<rect x="171.685" y="258.25" width="56.63" height="19.5" rx="8" fill="#0B0F0D" stroke="#232C27" stroke-width="1"/>
+<text x="200" y="271.45" font-size="10.5" fill="#E8DDBA" text-anchor="middle">new key</text>
+<rect x="480.185" y="275.25" width="56.63" height="19.5" rx="8" fill="#0B0F0D" stroke="#232C27" stroke-width="1"/>
+<text x="508.5" y="288.45" font-size="10.5" fill="#E8DDBA" text-anchor="middle">new key</text>
+</svg>

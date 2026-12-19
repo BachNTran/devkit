@@ -1,0 +1,53 @@
+{
+  "devkit": 1,
+  "module": "plat.drv",
+  "hash": "sha256:022aa7958329812ff5a5c8e033b391fa6feb55affaafcf89908ce53e1bb05571",
+  "closure": "sha256:9a63a5f9b456884548892139383df5d9fce4f941bacc4827e25a26f07f9e089e",
+  "files": [
+    {
+      "path": "facets/runtime.facet.yaml",
+      "role": "facets",
+      "sha256": "be2560bb331c7d87a7e01b49948ec936af652248fbd8e80ce967e88cf4249859"
+    },
+    {
+      "path": "facets/runtime.md",
+      "role": "facets",
+      "sha256": "d812b9c3e4e410e5e3a898667a67e498bf0faa62ac1d43669289c4726a883f1a"
+    },
+    {
+      "path": "include/drv.h",
+      "role": "include",
+      "sha256": "157b5600e8df37a2b21f56096577f34e85bef5e6547b1b16ad9e04ed7cef6007"
+    },
+    {
+      "path": "module.yaml",
+      "role": "manifest",
+      "sha256": "5f6900c3fc06968393e08c01e9f8328e8290bd315081f215ec5cf0d78e9a4569"
+    },
+    {
+      "path": "requirements.yaml",
+      "role": "requirements",
+      "sha256": "08a0940ac0f809c4bea7fa13d77ee0704e3a53c6a0ec4f40ec5e1a56c74b2519"
+    },
+    {
+      "path": "src/drv.c",
+      "role": "source",
+      "sha256": "eb293c4b32e346802daa585c58ac8a6a966b5b0f0b8e1286a8c7c7ed290c652a"
+    },
+    {
+      "path": "test/README.md",
+      "role": "tests",
+      "sha256": "686da958c2f302cdca54bc702b1fa9307a9d8702381e9e5b339ac14fc7217469"
+    },
+    {
+      "path": "test/run.mjs",
+      "role": "tests",
+      "sha256": "05a0b37ba9903fe81fbcd793d24b7ae11b43353c239e7e8f55190995d358d8a5"
+    },
+    {
+      "path": "testplan.yaml",
+      "role": "testplan",
+      "sha256": "fd8579aef9d0a49b3ab9f3d16c1130a761df5dc518ddef44e0a9191911d9194c"
+    }
+  ]
+}

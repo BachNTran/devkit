@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 800" width="1500" height="800" font-family="Inter, -apple-system, 'Segoe UI', system-ui, Roboto, 'Helvetica Neue', Arial, sans-serif">
+<title>How the Dev Kit works, end to end</title>
+<defs>
+<marker id="ah-read" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#5EEAD4"/></marker>
+<marker id="ah-write" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#D8C79A"/></marker>
+<marker id="ah-other" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#6E7C73"/></marker>
+<marker id="ah-sage" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#9CC5A8"/></marker>
+<marker id="ah-amber" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#F2B450"/></marker>
+</defs>
+<rect x="0" y="0" width="1500" height="800" fill="#0B0F0D"/>
+<rect x="400" y="110" width="420" height="500" rx="12" fill="#111613" stroke="#232C27" stroke-width="1.5"/>
+<text x="414" y="129.68" font-size="13" font-weight="700" fill="#8DA295" letter-spacing="0.2">1. Import what the work needs (each optional)</text>
+<rect x="900" y="110" width="570" height="290" rx="12" fill="#111613" stroke="#232C27" stroke-width="1.5"/>
+<text x="914" y="129.68" font-size="13" font-weight="700" fill="#8DA295" letter-spacing="0.2">2. Each repo keeps its own (WRK-13)</text>
+<rect x="400" y="650" width="1070" height="120" rx="12" fill="#111613" stroke="#232C27" stroke-width="1.5"/>
+<text x="414" y="669.68" font-size="13" font-weight="700" fill="#8DA295" letter-spacing="0.2">3. Agents work through the hub and the engine</text>
+<text x="30" y="40.1" font-size="26" font-weight="700" fill="#F0F5F1">Dev kit architecture overview</text>
+<text x="32" y="69.9" font-size="14" font-weight="400" fill="#8DA295">The director picks which repos to install and import (WAY-15). Each repo keeps its own work.</text>
+<rect x="40" y="130" width="280" height="100" rx="10" fill="#2F322A" stroke="#D8C79A" stroke-width="1.5"/>
+<text x="180" y="167.708" font-size="13" font-weight="700" fill="#F0F5F1" text-anchor="middle">Claude Code</text>
+<text x="180" y="186.203" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">Director: hosts the hub; installs and</text>
+<text x="180" y="201.113" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">imports only the repos the work needs.</text>
+<rect x="40" y="300" width="280" height="110" rx="10" fill="#28361D" stroke="#A3E635" stroke-width="1.5"/>
+<text x="180" y="350.163" font-size="13" font-weight="700" fill="#F0F5F1" text-anchor="middle">Hub</text>
+<text x="180" y="368.658" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">Web viewer, hosted on a private network only.</text>
+<rect x="40" y="470" width="280" height="100" rx="10" fill="#28361D" stroke="#A3E635" stroke-width="1.5"/>
+<text x="180" y="515.163" font-size="13" font-weight="700" fill="#F0F5F1" text-anchor="middle">Engine</text>
+<text x="180" y="533.658" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">MCP server, HTTP API, CLI.</text>
+<rect x="425" y="150" width="370" height="120" rx="10" fill="#1F3731" stroke="#5EEAD4" stroke-width="1.5"/>
+<text x="610" y="197.708" font-size="13" font-weight="700" fill="#F0F5F1" text-anchor="middle">Dev kit repo (optional)</text>
+<text x="610" y="216.203" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">Import it to see its own docs, rules, work items and</text>
+<text x="610" y="231.113" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">progress.</text>
+<rect x="425" y="320" width="370" height="120" rx="10" fill="#1F3731" stroke="#5EEAD4" stroke-width="1.5"/>
+<text x="610" y="367.708" font-size="13" font-weight="700" fill="#F0F5F1" text-anchor="middle">Core platform repo (optional)</text>
+<text x="610" y="386.203" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">All submodules, main branch. Sets the structure every</text>
+<text x="610" y="401.113" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">project on it needs (LAY-11).</text>
+<rect x="425" y="480" width="370" height="100" rx="10" fill="#333020" stroke="#F2B450" stroke-width="1.5"/>
+<text x="610" y="517.708" font-size="13" font-weight="700" fill="#F0F5F1" text-anchor="middle">Project repos</text>
+<text x="610" y="536.203" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">One mission each. They run off the dev kit, and a core</text>
+<text x="610" y="551.113" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">if they use one.</text>
+<rect x="925" y="170" width="165" height="100" rx="10" fill="#212925" stroke="#6E8276" stroke-width="1.5"/>
+<text x="1007.5" y="215.163" font-size="13" font-weight="700" fill="#F0F5F1" text-anchor="middle">Work items</text>
+<text x="1007.5" y="233.658" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">what to do</text>
+<rect x="1105" y="170" width="165" height="100" rx="10" fill="#212925" stroke="#6E8276" stroke-width="1.5"/>
+<text x="1187.5" y="215.163" font-size="13" font-weight="700" fill="#F0F5F1" text-anchor="middle">Progress</text>
+<text x="1187.5" y="233.658" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">what is done</text>
+<rect x="1285" y="170" width="165" height="100" rx="10" fill="#212925" stroke="#6E8276" stroke-width="1.5"/>
+<text x="1367.5" y="215.163" font-size="13" font-weight="700" fill="#F0F5F1" text-anchor="middle">Saved context</text>
+<text x="1367.5" y="233.658" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">what was decided</text>
+<rect x="925" y="300" width="520" height="60" rx="10" fill="#161C19" stroke="#2B3530" stroke-width="1.5" stroke-dasharray="5 3"/>
+<text x="1185" y="333.802" font-size="12" font-weight="700" fill="#F0F5F1" text-anchor="middle">Importing a repo brings its work with it.</text>
+<rect x="900" y="470" width="570" height="110" rx="10" fill="#212925" stroke="#6E8276" stroke-width="1.5"/>
+<text x="1185" y="520.163" font-size="13" font-weight="700" fill="#F0F5F1" text-anchor="middle">Static web package</text>
+<text x="1185" y="538.658" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">Without the hub, each repo generates its own pages to browse offline (WAY-11).</text>
+<rect x="425" y="690" width="520" height="64" rx="10" fill="#2F322A" stroke="#D8C79A" stroke-width="1.5"/>
+<text x="685" y="717.005" font-size="12.5" font-weight="700" fill="#F0F5F1" text-anchor="middle">Director</text>
+<text x="685" y="735.328" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">Plans and decides with the owner (WAY-10).</text>
+<rect x="1000" y="690" width="445" height="64" rx="10" fill="#2F322A" stroke="#D8C79A" stroke-width="1.5"/>
+<text x="1222.5" y="717.005" font-size="12.5" font-weight="700" fill="#F0F5F1" text-anchor="middle">Workers</text>
+<text x="1222.5" y="735.328" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">Build, test and fix one item each.</text>
+<path d="M180,230 L180,300" fill="none" stroke="#6E7C73" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-other)"/>
+<path d="M180,410 L180,470" fill="none" stroke="#5EEAD4" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-read)"/>
+<path d="M320,355 L400,355" fill="none" stroke="#5EEAD4" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-read)"/>
+<path d="M820,255 L900,255" fill="none" stroke="#D8C79A" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#ah-write)"/>
+<path d="M1185,400 L1185,470" fill="none" stroke="#D8C79A" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#ah-write)"/>
+<path d="M945,722 L1000,722" fill="none" stroke="#6E7C73" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-other)"/>
+<path d="M400,710 L189,710 Q180,710 180,701 L180,570" fill="none" stroke="#5EEAD4" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-read)"/>
+<rect x="157.775" y="255.25" width="44.45" height="19.5" rx="8" fill="#0B0F0D" stroke="#232C27" stroke-width="1"/>
+<text x="180" y="268.45" font-size="10.5" fill="#AEBDB3" text-anchor="middle">hosts</text>
+<rect x="154.73" y="430.25" width="50.54" height="19.5" rx="8" fill="#0B0F0D" stroke="#232C27" stroke-width="1"/>
+<text x="180" y="443.45" font-size="10.5" fill="#9FF3E6" text-anchor="middle">serves</text>
+<rect x="334.73" y="345.25" width="50.54" height="19.5" rx="8" fill="#0B0F0D" stroke="#232C27" stroke-width="1"/>
+<text x="360" y="358.45" font-size="10.5" fill="#9FF3E6" text-anchor="middle">import</text>
+<rect x="825.595" y="245.25" width="68.81" height="19.5" rx="8" fill="#0B0F0D" stroke="#232C27" stroke-width="1"/>
+<text x="860" y="258.45" font-size="10.5" fill="#E8DDBA" text-anchor="middle">each repo</text>
+<rect x="1129.28" y="425.25" width="111.44" height="19.5" rx="8" fill="#0B0F0D" stroke="#232C27" stroke-width="1"/>
+<text x="1185" y="438.45" font-size="10.5" fill="#E8DDBA" text-anchor="middle">no hub: generate</text>
+<rect x="944.185" y="712.25" width="56.63" height="19.5" rx="8" fill="#0B0F0D" stroke="#232C27" stroke-width="1"/>
+<text x="972.5" y="725.45" font-size="10.5" fill="#AEBDB3" text-anchor="middle">assigns</text>
+<rect x="257.595" y="700.25" width="68.81" height="19.5" rx="8" fill="#0B0F0D" stroke="#232C27" stroke-width="1"/>
+<text x="292" y="713.45" font-size="10.5" fill="#9FF3E6" text-anchor="middle">MCP / API</text>
+</svg>

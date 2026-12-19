@@ -1,0 +1,86 @@
+devkit: 1
+id: review
+viewpoint: workflow
+title: Approve the block
+summary: The developer reviews blocks, not diffs. An agent's edit re-opens exactly the blocks it touched; only a human closes them.
+direction: RIGHT
+nodes:
+  - id: g-agent
+    kind: group
+    label: Agent
+  - id: g-engine
+    kind: group
+    label: Engine
+  - id: g-human
+    kind: group
+    label: Human
+
+  - id: edit
+    kind: step
+    label: Agent edits facet
+    group: g-agent
+    doc: facets/review.md#edit
+  - id: hash
+    kind: data
+    label: Node hash recomputed
+    group: g-engine
+    doc: facets/review.md#hash
+  - id: compare
+    kind: decision
+    label: Approval match check
+    group: g-engine
+    doc: facets/review.md#compare
+  - id: approved
+    kind: state
+    label: approved
+    group: g-engine
+    doc: facets/review.md#approved
+  - id: changed
+    kind: state
+    label: changed / new
+    group: g-engine
+    doc: facets/review.md#changed
+  - id: inspect
+    kind: step
+    label: Human inspects block
+    group: g-human
+    doc: facets/review.md#inspect
+  - id: decide
+    kind: decision
+    label: Review outcome
+    group: g-human
+  - id: approve
+    kind: step
+    label: Human approves
+    group: g-human
+    doc: facets/review.md#approve
+  - id: record
+    kind: artifact
+    label: Recorded in traveler
+    group: g-engine
+    module: engine.write
+    doc: facets/review.md#record
+  - id: reject
+    kind: step
+    label: Reply in thread
+    group: g-human
+    module: foundation.work
+    facet: "foundation.work#routing"
+    doc: facets/review.md#reject
+  - id: rule
+    kind: note
+    label: Only humans approve
+    doc: facets/review.md#rule
+edges:
+  - { from: edit, to: hash, kind: flow }
+  - { from: hash, to: compare, kind: flow }
+  - { from: compare, to: approved, kind: flow, label: "yes" }
+  - { from: compare, to: changed, kind: flow, label: "no" }
+  - { from: changed, to: inspect, kind: flow }
+  - { from: inspect, to: decide, kind: flow }
+  - { from: decide, to: approve, kind: flow, label: "yes" }
+  - { from: decide, to: reject, kind: flow, label: "no" }
+  - { from: approve, to: record, kind: flow }
+  - { from: record, to: approved, kind: flow }
+  - { from: reject, to: edit, kind: flow, label: agent revises }
+  - { from: rule, to: approve, kind: uses }

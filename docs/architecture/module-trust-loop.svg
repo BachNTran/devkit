@@ -1,0 +1,163 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1100" width="1600" height="1100" font-family="Inter, -apple-system, 'Segoe UI', system-ui, Roboto, 'Helvetica Neue', Arial, sans-serif">
+<title>A module, its hash, and the no-retest rule</title>
+<defs>
+<marker id="ah-read" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#5EEAD4"/></marker>
+<marker id="ah-write" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#D8C79A"/></marker>
+<marker id="ah-other" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#6E7C73"/></marker>
+<marker id="ah-sage" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#9CC5A8"/></marker>
+<marker id="ah-amber" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#F2B450"/></marker>
+</defs>
+<rect x="0" y="0" width="1600" height="1100" fill="#0B0F0D"/>
+<rect x="30" y="300" width="470" height="600" rx="12" fill="#111613" stroke="#232C27" stroke-width="1.5"/>
+<text x="44" y="319.68" font-size="13" font-weight="700" fill="#8DA295" letter-spacing="0.2">Module directory — fw.drv.sht3x</text>
+<rect x="1180" y="110" width="400" height="740" rx="12" fill="#111613" stroke="#232C27" stroke-width="1.5"/>
+<text x="1194" y="129.68" font-size="13" font-weight="700" fill="#8DA295" letter-spacing="0.2">Block review</text>
+<rect x="30" y="950" width="1550" height="125" rx="12" fill="#111613" stroke="#232C27" stroke-width="1.5"/>
+<text x="44" y="969.68" font-size="13" font-weight="700" fill="#8DA295" letter-spacing="0.2">Portability</text>
+<text x="30" y="40.1" font-size="26" font-weight="700" fill="#F0F5F1">A module, its hash, and the no-retest rule</text>
+<text x="32" y="69.9" font-size="14" font-weight="400" fill="#8DA295">worked example: the SHT3x temperature / humidity driver</text>
+<rect x="262" y="95" width="250" height="60" rx="10" fill="#333020" stroke="#F2B450" stroke-width="1.5"/>
+<text x="387" y="120.163" font-size="13" font-weight="700" fill="#F0F5F1" text-anchor="middle">Product</text>
+<text x="387" y="138.658" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">thermo.app.main (composition root)</text>
+<rect x="280" y="205" width="100" height="54" rx="10" fill="#28361D" stroke="#A3E635" stroke-width="1.5"/>
+<text x="330" y="226.847" font-size="12" font-weight="700" fill="#F0F5F1" text-anchor="middle">fw.hal.i2c</text>
+<text x="330" y="244.998" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">interface</text>
+<rect x="395" y="205" width="100" height="54" rx="10" fill="#28361D" stroke="#A3E635" stroke-width="1.5"/>
+<text x="445" y="226.847" font-size="12" font-weight="700" fill="#F0F5F1" text-anchor="middle">fw.hal.clock</text>
+<text x="445" y="244.998" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">interface</text>
+<rect x="52" y="342" width="426" height="52" rx="10" fill="#212925" stroke="#6E8276" stroke-width="1.5"/>
+<text x="66" y="362.847" font-size="12" font-weight="700" fill="#F0F5F1" text-anchor="start" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace">module.yaml</text>
+<text x="66" y="380.998" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="start">manifest: provides sht3x_api · requires i2c_bus + clock</text>
+<rect x="52" y="404" width="426" height="52" rx="10" fill="#212925" stroke="#6E8276" stroke-width="1.5"/>
+<text x="66" y="424.847" font-size="12" font-weight="700" fill="#F0F5F1" text-anchor="start" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace">include/  src/</text>
+<text x="66" y="442.998" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="start">sht3x.h / sht3x.c: the driver code</text>
+<rect x="52" y="466" width="426" height="52" rx="10" fill="#212925" stroke="#6E8276" stroke-width="1.5"/>
+<text x="66" y="486.847" font-size="12" font-weight="700" fill="#F0F5F1" text-anchor="start" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace">requirements.yaml</text>
+<text x="66" y="504.998" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="start">what the driver must do, with requirement ids</text>
+<rect x="52" y="528" width="426" height="52" rx="10" fill="#212925" stroke="#6E8276" stroke-width="1.5"/>
+<text x="66" y="548.847" font-size="12" font-weight="700" fill="#F0F5F1" text-anchor="start" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace">testplan.yaml</text>
+<text x="66" y="566.998" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="start">test cases traced to requirements</text>
+<rect x="52" y="590" width="426" height="52" rx="10" fill="#212925" stroke="#6E8276" stroke-width="1.5"/>
+<text x="66" y="610.847" font-size="12" font-weight="700" fill="#F0F5F1" text-anchor="start" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace">test/host  +  fakes/</text>
+<text x="66" y="628.998" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="start">host tests against fake i2c and fake clock</text>
+<rect x="52" y="652" width="426" height="52" rx="10" fill="#212925" stroke="#6E8276" stroke-width="1.5"/>
+<text x="66" y="672.847" font-size="12" font-weight="700" fill="#F0F5F1" text-anchor="start" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace">facets/</text>
+<text x="66" y="690.998" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="start">authored views: measure flow, test setup</text>
+<rect x="52" y="714" width="426" height="52" rx="10" fill="#212925" stroke="#6E8276" stroke-width="1.5"/>
+<text x="66" y="734.847" font-size="12" font-weight="700" fill="#F0F5F1" text-anchor="start" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace">README.md</text>
+<text x="66" y="752.998" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="start">intent, usage, limits</text>
+<rect x="52" y="776" width="426" height="52" rx="10" fill="#212925" stroke="#6E8276" stroke-width="1.5" stroke-dasharray="5 3"/>
+<text x="66" y="796.847" font-size="12" font-weight="700" fill="#F0F5F1" text-anchor="start" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace">module.lock.json</text>
+<text x="66" y="814.998" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="start">generated: file hashes, module hash, closure hash</text>
+<rect x="52" y="838" width="426" height="52" rx="10" fill="#212925" stroke="#6E8276" stroke-width="1.5" stroke-dasharray="5 3"/>
+<text x="66" y="858.847" font-size="12" font-weight="700" fill="#F0F5F1" text-anchor="start" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace">traveler.json</text>
+<text x="66" y="876.998" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="start">generated: verification records + block approvals</text>
+<rect x="570" y="250" width="300" height="50" rx="10" fill="#28361D" stroke="#A3E635" stroke-width="1.5"/>
+<text x="720" y="270.163" font-size="13" font-weight="700" fill="#F0F5F1" text-anchor="middle">Hash every file</text>
+<text x="720" y="288.658" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">one digest per file in the module directory</text>
+<rect x="570" y="330" width="300" height="50" rx="10" fill="#28361D" stroke="#A3E635" stroke-width="1.5"/>
+<text x="720" y="350.163" font-size="13" font-weight="700" fill="#F0F5F1" text-anchor="middle">Module hash</text>
+<text x="720" y="368.658" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">digest of all file hashes</text>
+<rect x="570" y="410" width="300" height="62" rx="10" fill="#28361D" stroke="#A3E635" stroke-width="1.5"/>
+<text x="720" y="428.708" font-size="13" font-weight="700" fill="#F0F5F1" text-anchor="middle">Closure hash</text>
+<text x="720" y="447.203" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">own hash + required modules' closures</text>
+<text x="720" y="462.113" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">(fw.hal.i2c, fw.hal.clock)</text>
+<polygon points="720,505 880,565 720,625 560,565" fill="#161C19" stroke="#2B3530" stroke-width="1.6"/>
+<text x="720" y="560.882" font-size="12" font-weight="700" fill="#F0F5F1" text-anchor="middle">Closure matches</text>
+<text x="720" y="576.722" font-size="12" font-weight="700" fill="#F0F5F1" text-anchor="middle">traveler record</text>
+<rect x="570" y="665" width="300" height="50" rx="10" fill="#333020" stroke="#F2B450" stroke-width="1.5"/>
+<text x="720" y="677.708" font-size="13" font-weight="700" fill="#F0F5F1" text-anchor="middle">Stale</text>
+<text x="720" y="696.203" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">closure differs from the record (or no</text>
+<text x="720" y="711.113" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">record yet)</text>
+<rect x="570" y="745" width="300" height="62" rx="10" fill="#161C19" stroke="#2B3530" stroke-width="1.5"/>
+<text x="720" y="763.708" font-size="13" font-weight="700" fill="#F0F5F1" text-anchor="middle">Run verify env (host / target)</text>
+<text x="720" y="782.203" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">host: fakes on this machine</text>
+<text x="720" y="797.113" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">target: dev unit on the bench</text>
+<rect x="570" y="836" width="300" height="56" rx="10" fill="#161C19" stroke="#2B3530" stroke-width="1.5"/>
+<text x="720" y="859.163" font-size="13" font-weight="700" fill="#F0F5F1" text-anchor="middle">Write new traveler record</text>
+<text x="720" y="877.658" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">closure hash + result + environment</text>
+<rect x="950" y="535" width="200" height="60" rx="10" fill="#27322C" stroke="#9CC5A8" stroke-width="1.5"/>
+<text x="1050" y="560.163" font-size="13" font-weight="700" fill="#F0F5F1" text-anchor="middle">Verified — skip tests</text>
+<text x="1050" y="578.658" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">nothing changed: no re-test</text>
+<rect x="930" y="390" width="220" height="100" rx="10" fill="#161C19" stroke="#2B3530" stroke-width="1.5" stroke-dasharray="5 3"/>
+<text x="1040" y="427.589" font-size="11.5" font-weight="400" fill="#F0F5F1" text-anchor="middle">Change in fw.hal.i2c ⇒ every</text>
+<text x="1040" y="443.919" font-size="11.5" font-weight="400" fill="#F0F5F1" text-anchor="middle">dependant's closure changes ⇒</text>
+<text x="1040" y="460.249" font-size="11.5" font-weight="400" fill="#F0F5F1" text-anchor="middle">they show stale</text>
+<rect x="1210" y="160" width="340" height="80" rx="10" fill="#2F322A" stroke="#D8C79A" stroke-width="1.5"/>
+<text x="1380" y="195.163" font-size="13" font-weight="700" fill="#F0F5F1" text-anchor="middle">Agent edits a facet node</text>
+<text x="1380" y="213.658" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">a worker changes one block via devkit_upsert_facet</text>
+<rect x="1210" y="300" width="340" height="80" rx="10" fill="#161C19" stroke="#2B3530" stroke-width="1.5"/>
+<text x="1380" y="327.708" font-size="13" font-weight="700" fill="#F0F5F1" text-anchor="middle">Node hash changes</text>
+<text x="1380" y="346.203" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">each facet node is hashed; the stored approval no</text>
+<text x="1380" y="361.113" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">longer matches</text>
+<rect x="1210" y="440" width="340" height="80" rx="10" fill="#333020" stroke="#F2B450" stroke-width="1.5"/>
+<text x="1380" y="467.708" font-size="13" font-weight="700" fill="#F0F5F1" text-anchor="middle">Block shows 'changed'</text>
+<text x="1380" y="486.203" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">the viewer flags it; unchanged blocks keep their</text>
+<text x="1380" y="501.113" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">approval</text>
+<rect x="1210" y="580" width="340" height="80" rx="10" fill="#27322C" stroke="#9CC5A8" stroke-width="1.5"/>
+<text x="1380" y="615.163" font-size="13" font-weight="700" fill="#F0F5F1" text-anchor="middle">Human approves</text>
+<text x="1380" y="633.658" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">only a human can approve: viewer or CLI</text>
+<rect x="1210" y="720" width="340" height="80" rx="10" fill="#212925" stroke="#6E8276" stroke-width="1.5" stroke-dasharray="5 3"/>
+<text x="1380" y="755.163" font-size="13" font-weight="700" fill="#F0F5F1" text-anchor="middle">Approval stored in traveler.json</text>
+<text x="1380" y="773.658" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">bound to the node hash</text>
+<rect x="55" y="995" width="330" height="60" rx="10" fill="#161C19" stroke="#2B3530" stroke-width="1.5"/>
+<text x="220" y="1020.16" font-size="13" font-weight="700" fill="#F0F5F1" text-anchor="middle">Copy the module directory</text>
+<text x="220" y="1038.66" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">plus the interface modules it requires</text>
+<rect x="445" y="995" width="330" height="60" rx="10" fill="#333020" stroke="#F2B450" stroke-width="1.5"/>
+<text x="610" y="1020.16" font-size="13" font-weight="700" fill="#F0F5F1" text-anchor="middle">New product wires the interfaces</text>
+<text x="610" y="1038.66" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">its composition root injects i2c + clock</text>
+<rect x="835" y="995" width="330" height="60" rx="10" fill="#27322C" stroke="#9CC5A8" stroke-width="1.5"/>
+<text x="1000" y="1020.16" font-size="13" font-weight="700" fill="#F0F5F1" text-anchor="middle">Host records still valid</text>
+<text x="1000" y="1038.66" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">same closure, so the traveler records still match</text>
+<rect x="1225" y="995" width="330" height="60" rx="10" fill="#333020" stroke="#F2B450" stroke-width="1.5"/>
+<text x="1390" y="1020.16" font-size="13" font-weight="700" fill="#F0F5F1" text-anchor="middle">New hardware env starts unverified</text>
+<text x="1390" y="1038.66" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">target tests must run once on the new bench</text>
+<path d="M1380,240 L1380,300" fill="none" stroke="#6E7C73" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-other)"/>
+<path d="M1380,380 L1380,440" fill="none" stroke="#6E7C73" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-other)"/>
+<path d="M1380,520 L1380,580" fill="none" stroke="#6E7C73" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-other)"/>
+<path d="M1380,660 L1380,720" fill="none" stroke="#6E7C73" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-other)"/>
+<path d="M385,1025 L445,1025" fill="none" stroke="#6E7C73" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-other)"/>
+<path d="M775,1025 L835,1025" fill="none" stroke="#6E7C73" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-other)"/>
+<path d="M1165,1025 L1225,1025" fill="none" stroke="#6E7C73" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-other)"/>
+<path d="M330,155 L330,205" fill="none" stroke="#6E7C73" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-other)"/>
+<path d="M445,155 L445,205" fill="none" stroke="#6E7C73" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-other)"/>
+<path d="M330,342 L330,259" fill="none" stroke="#6E7C73" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-other)"/>
+<path d="M445,342 L445,259" fill="none" stroke="#6E7C73" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-other)"/>
+<path d="M500,318 L519,318 Q528,318 528,309 L528,284 Q528,275 537,275 L570,275" fill="none" stroke="#6E7C73" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-other)"/>
+<path d="M720,300 L720,330" fill="none" stroke="#6E7C73" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-other)"/>
+<path d="M720,380 L720,410" fill="none" stroke="#6E7C73" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-other)"/>
+<path d="M720,472 L720,505" fill="none" stroke="#6E7C73" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-other)"/>
+<path d="M570,440 L554,440 Q545,440 545,449 L545,793 Q545,802 536,802 L478,802" fill="none" stroke="#6E7C73" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-other)"/>
+<path d="M870,440 L930,440" fill="none" stroke="#6E7C73" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<path d="M880,565 L950,565" fill="none" stroke="#9CC5A8" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-sage)"/>
+<path d="M720,625 L720,665" fill="none" stroke="#F2B450" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-amber)"/>
+<path d="M720,715 L720,745" fill="none" stroke="#6E7C73" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-other)"/>
+<path d="M720,807 L720,836" fill="none" stroke="#6E7C73" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-other)"/>
+<path d="M570,864 L478,864" fill="none" stroke="#6E7C73" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-other)"/>
+<path d="M870,864 L1041,864 Q1050,864 1050,855 L1050,595" fill="none" stroke="#9CC5A8" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-sage)"/>
+<rect x="1345.6" y="260.25" width="68.81" height="19.5" rx="8" fill="#0B0F0D" stroke="#232C27" stroke-width="1"/>
+<text x="1380" y="273.45" font-size="10.5" fill="#AEBDB3" text-anchor="middle">re-hashed</text>
+<rect x="1321.23" y="400.25" width="117.53" height="19.5" rx="8" fill="#0B0F0D" stroke="#232C27" stroke-width="1"/>
+<text x="1380" y="413.45" font-size="10.5" fill="#AEBDB3" text-anchor="middle">≠ stored approval</text>
+<rect x="1306.01" y="540.25" width="147.98" height="19.5" rx="8" fill="#0B0F0D" stroke="#232C27" stroke-width="1"/>
+<text x="1380" y="553.45" font-size="10.5" fill="#AEBDB3" text-anchor="middle">reviewer sees the diff</text>
+<rect x="1348.64" y="680.25" width="62.72" height="19.5" rx="8" fill="#0B0F0D" stroke="#232C27" stroke-width="1"/>
+<text x="1380" y="693.45" font-size="10.5" fill="#AEBDB3" text-anchor="middle">recorded</text>
+<rect x="246.875" y="163.5" width="166.25" height="33" rx="8" fill="#0B0F0D" stroke="#232C27" stroke-width="1"/>
+<text x="330" y="176.7" font-size="10.5" fill="#AEBDB3" text-anchor="middle">injected by the product's</text>
+<text x="330" y="190.2" font-size="10.5" fill="#AEBDB3" text-anchor="middle">composition root</text>
+<rect x="274.28" y="274.98" width="111.44" height="19.5" rx="8" fill="#0B0F0D" stroke="#232C27" stroke-width="1"/>
+<text x="330" y="288.18" font-size="10.5" fill="#AEBDB3" text-anchor="middle">requires i2c_bus</text>
+<rect x="395.37" y="274.98" width="99.26" height="19.5" rx="8" fill="#0B0F0D" stroke="#232C27" stroke-width="1"/>
+<text x="445" y="288.18" font-size="10.5" fill="#AEBDB3" text-anchor="middle">requires clock</text>
+<rect x="519.73" y="632.25" width="50.54" height="19.5" rx="8" fill="#0B0F0D" stroke="#232C27" stroke-width="1"/>
+<text x="545" y="645.45" font-size="10.5" fill="#AEBDB3" text-anchor="middle">writes</text>
+<rect x="898.865" y="555.25" width="32.27" height="19.5" rx="8" fill="#0B0F0D" stroke="#232C27" stroke-width="1"/>
+<text x="915" y="568.45" font-size="10.5" fill="#9CC5A8" text-anchor="middle">yes</text>
+<rect x="706.91" y="635.25" width="26.18" height="19.5" rx="8" fill="#0B0F0D" stroke="#232C27" stroke-width="1"/>
+<text x="720" y="648.45" font-size="10.5" fill="#F2B450" text-anchor="middle">no</text>
+<rect x="503.33" y="854.25" width="50.54" height="19.5" rx="8" fill="#0B0F0D" stroke="#232C27" stroke-width="1"/>
+<text x="528.6" y="867.45" font-size="10.5" fill="#AEBDB3" text-anchor="middle">append</text>
+<rect x="1009.5" y="719.95" width="80.99" height="19.5" rx="8" fill="#0B0F0D" stroke="#232C27" stroke-width="1"/>
+<text x="1050" y="733.15" font-size="10.5" fill="#9CC5A8" text-anchor="middle">re-verified</text>
+</svg>

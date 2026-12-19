@@ -1,0 +1,18 @@
+{
+  "devkit": 1,
+  "module": "plat",
+  "hash": "sha256:3cfbc5244537aa3ea51c58318e883c870ebca0f58501de62f6a72df7fed8cbc9",
+  "closure": "sha256:28d5852568fce2f15faae4dd23e05ab4b82c2fdb3836619a5916f3666e4e3b7e",
+  "files": [
+    {
+      "path": "README.md",
+      "role": "docs",
+      "sha256": "ebf122e1f62bb6d64fd7cf2f455aea67a99c22aaf1ff96c4d3a1ae8838498618"
+    },
+    {
+      "path": "module.yaml",
+      "role": "manifest",
+      "sha256": "23edc27322c0775d50a99b97ddcda2403128a19fc74dd5e52b70e4ad05f436f9"
+    }
+  ]
+}

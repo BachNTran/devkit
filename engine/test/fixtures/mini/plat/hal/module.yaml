@@ -1,0 +1,16 @@
+devkit: 1
+id: plat.hal
+title: HAL interfaces
+kind: interface
+layer: platform
+summary: Abstract bus interfaces.
+provides:
+  - id: i2c_bus
+    title: I2C bus
+    header: i2c.h
+    summary: Blocking I2C master.
+    operations:
+      - { name: write, signature: "int write(uint8_t addr, const uint8_t* d, size_t n)", summary: Write bytes }
+      - { name: read, signature: "int read(uint8_t addr, uint8_t* d, size_t n)" }
+artifacts:
+  include: [i2c.h]

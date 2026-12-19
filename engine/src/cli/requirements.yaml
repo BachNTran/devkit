@@ -1,0 +1,22 @@
+requirements:
+- id: ENG-REQ-201
+  title: Commands
+  text: The CLI shall provide validate, lock, status, verify (incl. attest), approve, export, serve and mcp with the documented exit codes.
+- id: ENG-REQ-202
+  title: Version command
+  text: "devkit version shall list each repo's version and the modules changed since its manifest; devkit version <repo> bump patch|minor|major and set <x.y.z> shall record the version (SPEC §1.1); bad input shall exit 2."
+- id: ENG-REQ-203
+  title: Site and import commands
+  text: "devkit site [<repo> | --all] [-o dir] shall write the static hub package (SPEC §5.1); devkit import <url> shall import a repo (SPEC §1.3); a missing template or bad input shall exit 2."
+- id: ENG-REQ-204
+  title: Report command
+  text: "devkit report <release> shall write <work dir of the release>/reports/<release>.md and .json (or to -o, or JSON to stdout with --json) and exit 1 while the release is not ready, 2 on bad input (SPEC §4.4)."
+- id: ENG-REQ-205
+  title: Agent command
+  text: "devkit agent start|status|done <id> [--role] [--item] [--release] [--doing] [--state] shall post an agent's status, and devkit agent [list] [--json] shall show every agent and the releases being worked on (SPEC §4.5)."
+- id: ENG-REQ-206
+  title: Tooling that enforces the rules
+  text: "The CLI shall parse arguments with node:util parseArgs and refuse an unknown option (exit 2); scripts/check-boundaries.mjs shall fail on any import across the layering (core imports only core; write core and write; server and mcp also themselves; cli any; the viewer no engine source); tools/check.sh shall run types, boundaries, tests and validation in one command; devkit export --now shall fix generatedAt, and scripts/viewer-fixture.mjs shall write (or --check) the viewer's fixture as a reproducible export of the mini workspace (WI-0040, finding 15; WI-0038)."
+- id: ENG-REQ-207
+  title: Chat command
+  text: "devkit chat [list] shall list the threads with unread counts; devkit chat <agent> [--json] shall show one; devkit chat <agent> post <text> [--item] [--as agent|human] shall post (default as the agent) (SPEC §4.6)."

@@ -1,0 +1,20 @@
+devkit: 1
+id: runtime
+viewpoint: runtime
+title: Read flow
+summary: What sensor_read does.
+direction: RIGHT
+nodes:
+  - { id: grp, kind: group, label: Measurement }
+  - { id: start, kind: start, label: "sensor_read()" }
+  - { id: cmd, kind: step, label: Send command, source: [ src/drv.c ], group: grp, doc: facets/runtime.md#cmd }
+  - { id: bus, kind: interface, label: i2c_bus, module: plat.hal }
+  - { id: ok, kind: decision, label: CRC ok?, group: grp }
+  - { id: icd, kind: module, label: HAL ICD, module: plat.hal, facet: "plat.hal#interfaces" }
+  - { id: tests, kind: doc, label: Our tests, facet: "#tests" }
+  - { id: done, kind: end, label: Return value }
+edges:
+  - { from: start, to: cmd, kind: flow }
+  - { from: cmd, to: bus, kind: uses, label: write }
+  - { from: cmd, to: ok, kind: flow }
+  - { from: ok, to: done, kind: flow, label: yes }

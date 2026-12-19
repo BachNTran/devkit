@@ -1,0 +1,144 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://devkit.invalid/schemas/v1/workitem.schema.json",
+ "title": "Dev Kit work item (work/items/<id>.yaml)",
+ "description": "SPEC \u00a74. Extra fields are allowed.",
+ "type": "object",
+ "required": [
+  "id",
+  "title",
+  "type",
+  "status"
+ ],
+ "properties": {
+  "id": {
+   "type": "string",
+   "pattern": "^[A-Za-z0-9._-]+$"
+  },
+  "title": {
+   "type": "string",
+   "minLength": 1
+  },
+  "type": {
+   "enum": [
+    "feature",
+    "bug",
+    "chore"
+   ]
+  },
+  "status": {
+   "enum": [
+    "planned",
+    "in_progress",
+    "blocked",
+    "review",
+    "done"
+   ]
+  },
+  "release": {
+   "type": "string",
+   "pattern": "^[A-Za-z0-9._-]+$"
+  },
+  "touches": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "pattern": "^[a-z0-9._-]+$"
+   }
+  },
+  "owner": {
+   "type": "string"
+  },
+  "summary": {
+   "type": "string"
+  },
+  "thread": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "from",
+     "kind",
+     "text"
+    ],
+    "properties": {
+     "at": {
+      "type": "string"
+     },
+     "from": {
+      "type": "string",
+      "minLength": 1
+     },
+     "kind": {
+      "type": "string",
+      "pattern": "^[a-z_-]+$",
+      "description": "note | question | answer | decision | report | ask | status ..."
+     },
+     "text": {
+      "type": "string"
+     },
+     "open": {
+      "type": "boolean"
+     },
+     "answers": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "files": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "minLength": 1
+      },
+      "description": "WRK-11: files the reporter created or changed, relative to the workspace root."
+     },
+     "place": {
+      "type": "object",
+      "required": [
+       "module"
+      ],
+      "description": "Contextual work requests (WRK-12): the place the owner pointed at.",
+      "properties": {
+       "module": {
+        "type": "string",
+        "pattern": "^[a-z0-9._-]+$"
+       },
+       "facet": {
+        "type": "string"
+       },
+       "block": {
+        "type": "string"
+       }
+      },
+      "additionalProperties": false
+     }
+    }
+   }
+  },
+  "topic": {
+   "type": "string",
+   "pattern": "^[a-z0-9][a-z0-9-]*$",
+   "description": "WRK-10: the flow or theme the item belongs to; the work view groups by it."
+  },
+  "place": {
+   "type": "object",
+   "required": [
+    "module"
+   ],
+   "description": "Contextual work requests (WRK-12): the place the owner pointed at.",
+   "properties": {
+    "module": {
+     "type": "string",
+     "pattern": "^[a-z0-9._-]+$"
+    },
+    "facet": {
+     "type": "string"
+    },
+    "block": {
+     "type": "string"
+    }
+   },
+   "additionalProperties": false
+  }
+ }
+}

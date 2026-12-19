@@ -1,0 +1,23 @@
+{
+  "devkit": 1,
+  "module": "prod.app",
+  "hash": "sha256:fc97063fa21c91b34dca768ce8003ae2ab100ec1d3574ccd6a133b99597dd231",
+  "closure": "sha256:6ae597206283379d03bbabf7fe60fb8af48e65d595c1ff5c459bde766fed45bc",
+  "files": [
+    {
+      "path": "facets/main.facet.yaml",
+      "role": "facets",
+      "sha256": "0ece5fc22c5810fc5d079085daffe1de3fd60d448f294fdc3fc4b88be4f3973e"
+    },
+    {
+      "path": "module.yaml",
+      "role": "manifest",
+      "sha256": "839ea4a59a6fd98e99f8a7662020a10ed98332e14deb9f46aba5fbc23d6627e6"
+    },
+    {
+      "path": "src/main.c",
+      "role": "source",
+      "sha256": "2ad75d95660563887d8d3f1d0ae1dcf18c2379cbd83a5c72f5ab276351ee6949"
+    }
+  ]
+}

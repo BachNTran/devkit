@@ -1,0 +1,34 @@
+{
+  "name": "@devkit/engine",
+  "version": "0.1.0",
+  "description": "Dev Kit engine: turns module files into a navigable multi-facet model (CLI, HTTP API, MCP).",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "bin": {
+    "devkit": "./bin/devkit.mjs"
+  },
+  "scripts": {
+    "devkit": "node bin/devkit.mjs",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.test.json",
+    "build": "tsc -p tsconfig.build.json",
+    "sync-schemas": "node scripts/sync-schemas.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "ajv": "^8.20.0",
+    "diff": "^8.0.4",
+    "fast-glob": "^3.3.3",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

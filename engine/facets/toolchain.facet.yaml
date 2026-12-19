@@ -1,0 +1,36 @@
+devkit: 1
+id: toolchain
+viewpoint: toolchain
+title: Install, test and run the engine
+summary: From a clean checkout to a served model. Every node's detail is the exact command.
+direction: DOWN
+nodes:
+  - { id: setup, kind: group, label: Set up }
+  - { id: daily, kind: group, label: Daily loop }
+  - { id: share, kind: group, label: Share }
+  - { id: prereq, kind: tool, label: Node 22 + npm, group: setup, doc: facets/toolchain.md#prereq }
+  - { id: install, kind: tool, label: Install, group: setup, doc: facets/toolchain.md#install }
+  - { id: test, kind: tool, label: Unit tests, group: setup, doc: facets/toolchain.md#test }
+  - { id: types, kind: tool, label: Type check, group: setup, doc: facets/toolchain.md#types }
+  - { id: validate, kind: tool, label: Validate workspace, group: daily, doc: facets/toolchain.md#validate }
+  - { id: status, kind: tool, label: Status table, group: daily, doc: facets/toolchain.md#status }
+  - { id: verify, kind: tool, label: Verify changed modules, group: daily, doc: facets/toolchain.md#verify }
+  - { id: attest, kind: tool, label: Attest manual env, group: daily, doc: facets/toolchain.md#attest }
+  - { id: lock, kind: tool, label: Refresh locks, group: daily, doc: facets/toolchain.md#lock }
+  - { id: approve, kind: tool, label: Approve blocks, group: daily, doc: facets/toolchain.md#approve }
+  - { id: export, kind: tool, label: Export model, group: share, doc: facets/toolchain.md#export }
+  - { id: serve, kind: tool, label: Serve API + viewer, group: share, doc: facets/toolchain.md#serve }
+  - { id: mcp, kind: tool, label: MCP for agents, group: share, doc: facets/toolchain.md#mcp }
+edges:
+  - { from: prereq, to: install, kind: flow }
+  - { from: install, to: test, kind: flow }
+  - { from: test, to: types, kind: flow }
+  - { from: types, to: validate, kind: flow }
+  - { from: validate, to: verify, kind: flow }
+  - { from: verify, to: status, kind: flow }
+  - { from: verify, to: attest, kind: flow, label: manual envs }
+  - { from: status, to: lock, kind: flow }
+  - { from: lock, to: approve, kind: flow }
+  - { from: approve, to: export, kind: flow }
+  - { from: approve, to: serve, kind: flow }
+  - { from: approve, to: mcp, kind: flow }

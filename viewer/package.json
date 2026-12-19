@@ -1,0 +1,41 @@
+{
+  "name": "devkit-viewer",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "dev:live": "VITE_DEVKIT_LIVE=1 vite",
+    "build": "tsc -p tsconfig.json && tsc -p tsconfig.test.json && tsc -p tsconfig.node.json && vite build",
+    "build:live": "tsc -p tsconfig.json && VITE_DEVKIT_LIVE=1 vite build",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json",
+    "test": "vitest run",
+    "preview": "vite preview",
+    "check": "vitest run && DEVKIT_FIXTURE=1 npm run build && VITE_DEVKIT_LIVE=1 vite build --outDir dist-check-live --emptyOutDir && DEVKIT_MODEL=../engine/test/fixtures/mini.model.json vite build --outDir dist-check-mini --emptyOutDir && DEVKIT_DIST=dist-check python3 tools/shoot.py --checks",
+    "build:site": "tsc -p tsconfig.json && DEVKIT_SITE=1 vite build"
+  },
+  "dependencies": {
+    "@xyflow/react": "12.12.1",
+    "dompurify": "3.5.1",
+    "elkjs": "0.10.0",
+    "framer-motion": "11.18.2",
+    "lucide-react": "0.468.0",
+    "marked": "12.0.2",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "zustand": "4.5.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/react": "18.3.18",
+    "@types/react-dom": "18.3.5",
+    "@vitejs/plugin-react": "4.3.4",
+    "autoprefixer": "10.4.20",
+    "postcss": "8.4.49",
+    "tailwindcss": "3.4.19",
+    "typescript": "5.6.3",
+    "vite": "5.4.21",
+    "vite-plugin-singlefile": "2.0.3",
+    "vitest": "2.1.9"
+  }
+}

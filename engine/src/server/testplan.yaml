@@ -1,0 +1,106 @@
+tests:
+- id: ENG-TC-301
+  title: HTTP routes
+  env: host
+  kind: integration
+  file: test/server.test.ts
+  verifies:
+  - ENG-REQ-301
+- id: ENG-TC-302
+  title: SSE on change
+  env: host
+  kind: integration
+  file: test/server.test.ts
+  verifies:
+  - ENG-REQ-302
+- id: ENG-TC-303
+  title: Static viewer
+  env: host
+  kind: integration
+  file: test/server.test.ts
+  verifies:
+  - ENG-REQ-303
+- id: ENG-TC-304
+  title: Inbox route
+  env: host
+  kind: integration
+  file: test/server.test.ts
+  verifies:
+  - ENG-REQ-304
+- id: ENG-TC-305
+  title: Contextual work request route
+  env: host
+  kind: integration
+  file: test/server.test.ts
+  verifies:
+  - ENG-REQ-305
+- id: ENG-TC-310
+  title: Import from the hub
+  env: host
+  kind: integration
+  file: test/server.test.ts
+  verifies:
+  - ENG-REQ-310
+- id: ENG-TC-311
+  title: Body and inbox caps
+  env: host
+  kind: integration
+  file: test/server.test.ts
+  verifies:
+  - ENG-REQ-311
+- id: ENG-TC-312
+  title: Own origin only
+  env: host
+  kind: integration
+  file: test/server.test.ts
+  verifies:
+  - ENG-REQ-312
+- id: ENG-TC-313
+  title: Bad requests never crash the server
+  env: host
+  kind: integration
+  file: test/server.test.ts
+  verifies:
+  - ENG-REQ-313
+- id: ENG-TC-314
+  title: Code over the API
+  env: host
+  kind: integration
+  file: test/server.test.ts
+  verifies:
+  - ENG-REQ-314
+- id: ENG-TC-315
+  title: Where the editor is
+  env: host
+  kind: integration
+  file: test/server.test.ts
+  verifies:
+  - ENG-REQ-315
+- id: ENG-TC-316
+  title: Agents over the API
+  env: host
+  kind: integration
+  file: test/server.test.ts
+  verifies:
+  - ENG-REQ-316
+- id: ENG-TC-306
+  title: A saved sketch files work
+  env: host
+  kind: integration
+  file: test/server.test.ts
+  verifies:
+  - ENG-REQ-306
+- id: ENG-TC-317
+  title: Known hosts, checked bodies
+  env: host
+  kind: integration
+  file: test/server.test.ts
+  verifies:
+  - ENG-REQ-317
+- id: ENG-TC-318
+  title: Chat over the API
+  env: host
+  kind: integration
+  file: test/server.test.ts
+  verifies:
+  - ENG-REQ-318

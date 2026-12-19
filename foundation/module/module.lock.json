@@ -1,0 +1,58 @@
+{
+  "devkit": 1,
+  "module": "foundation.module",
+  "hash": "sha256:cc6eef9e067e692f440fb03f8b90a0965bbd6bec54302fa0baf02e0da463e4f7",
+  "closure": "sha256:96396330b07c8b7d91de15c010d41e9a57c2b0262783980862e168208d4bcc90",
+  "files": [
+    {
+      "path": "README.md",
+      "role": "docs",
+      "sha256": "db2b40536df80efe9d9f182d12a2883611abccf0008985f585c4ec1d944c80e4"
+    },
+    {
+      "path": "facets/portability.facet.yaml",
+      "role": "facets",
+      "sha256": "49e2df611d7f070564f2bd4a3205215051beb323d185e6d1b0573f481c6c485b"
+    },
+    {
+      "path": "facets/portability.md",
+      "role": "facets",
+      "sha256": "745ef6b938b6b0e63062c9bb82075bcf7152bf70461d2695765561bfcee3d40c"
+    },
+    {
+      "path": "facets/shape.facet.yaml",
+      "role": "facets",
+      "sha256": "a3a67f06395c96d887364b427f51e1b63e6e2fba85276ef561e2574684527600"
+    },
+    {
+      "path": "facets/shape.md",
+      "role": "facets",
+      "sha256": "a626daa6f45ec41da5c98815def910210ba86178308c6dfe06c11a971c67f380"
+    },
+    {
+      "path": "facets/trust.facet.yaml",
+      "role": "facets",
+      "sha256": "0171d356ed42ce325da5e61b609faf780f98e679b9bf13f84dcb7ca7be36acab"
+    },
+    {
+      "path": "facets/trust.md",
+      "role": "facets",
+      "sha256": "3640d3d433c33efa3f3044e973657b55926fcd3351d22a2684e12be420c8ff9d"
+    },
+    {
+      "path": "facets/workflow.facet.yaml",
+      "role": "facets",
+      "sha256": "ca13fcd2d9f826c501529c6d58f0183ba5bb8e67b7a4203c5207ae9893cdda50"
+    },
+    {
+      "path": "facets/workflow.md",
+      "role": "facets",
+      "sha256": "2e55d2017c800e2ddb774056b0fab7505c052c49205364548653a3de27f71f05"
+    },
+    {
+      "path": "module.yaml",
+      "role": "manifest",
+      "sha256": "472fbca1a67fd02688d53fc432cc7d496ecb08249984e46e7c03eb46b8405d66"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+devkit: 1
+id: foundation.working
+title: Working here
+kind: standard
+layer: foundation
+summary: How people and agents work in a Dev Kit workspace — and where an owner's instruction is written down so it lasts.
+default_facet: capture
+artifacts:
+  docs: [README.md]
+  facets: [facets/*]

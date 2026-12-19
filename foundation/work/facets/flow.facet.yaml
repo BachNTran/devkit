@@ -1,0 +1,83 @@
+devkit: 1
+id: flow
+viewpoint: workflow
+title: Items, releases and the lock
+summary: Scope is decided once, before work starts. Everything after the lock is execution; anything new waits for the next release.
+direction: RIGHT
+nodes:
+  - id: g-rel
+    kind: group
+    label: Release
+  - id: g-item
+    kind: group
+    label: Work item
+
+  - id: plan
+    kind: release
+    label: Release in planning
+    group: g-rel
+    doc: facets/flow.md#plan
+  - id: lock
+    kind: step
+    label: Lock scope
+    group: g-rel
+    doc: facets/flow.md#lock
+  - id: run
+    kind: release
+    label: Release in progress
+    group: g-rel
+    doc: facets/flow.md#run
+  - id: scope
+    kind: decision
+    label: Scope change request
+    group: g-rel
+    doc: facets/flow.md#scope
+  - id: next
+    kind: step
+    label: File in next release
+    group: g-rel
+    doc: facets/flow.md#next
+  - id: released
+    kind: end
+    label: Released
+    group: g-rel
+    doc: facets/flow.md#released
+
+  - id: planned
+    kind: state
+    label: planned
+    group: g-item
+  - id: progress
+    kind: state
+    label: in_progress
+    group: g-item
+    doc: facets/flow.md#progress
+  - id: blocked
+    kind: state
+    label: blocked
+    group: g-item
+    doc: facets/flow.md#blocked
+  - id: review
+    kind: state
+    label: review
+    group: g-item
+    doc: facets/flow.md#review
+  - id: done
+    kind: state
+    label: done
+    group: g-item
+    doc: facets/flow.md#done
+edges:
+  - { from: plan, to: lock, kind: flow }
+  - { from: lock, to: run, kind: flow }
+  - { from: run, to: scope, kind: flow }
+  - { from: scope, to: next, kind: flow, label: "yes" }
+  - { from: scope, to: released, kind: flow, label: "no, all done" }
+  - { from: lock, to: planned, kind: contains, label: fixes item list }
+  - { from: planned, to: progress, kind: flow, label: agent assigned }
+  - { from: progress, to: blocked, kind: flow }
+  - { from: blocked, to: progress, kind: flow, label: unblocked }
+  - { from: progress, to: review, kind: flow, label: verify passes }
+  - { from: review, to: progress, kind: flow, label: changes asked }
+  - { from: review, to: done, kind: flow, label: human approves }
+  - { from: done, to: released, kind: flow, label: last item }

@@ -1,0 +1,6 @@
+id: WI-0002
+title: Document bench setup
+type: chore
+status: planned
+release: R-0.1.0
+touches: [plat.drv, prod.app]

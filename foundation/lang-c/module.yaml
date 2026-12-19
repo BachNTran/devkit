@@ -1,0 +1,11 @@
+devkit: 1
+id: foundation.lang.c
+title: Rules for C modules
+kind: standard
+layer: foundation
+summary: Directory layout, naming, interface structs, no heap, one CMake target per module, dependency lookup by module id, and the test output line.
+language: c
+default_facet: rules
+artifacts:
+  docs: [README.md]
+  facets: [facets/*]

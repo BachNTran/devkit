@@ -1,0 +1,38 @@
+{
+  "devkit": 1,
+  "module": "engine.api",
+  "hash": "sha256:5c4d2427e47838bc5ff82ed663a1f797d51b26e60460090f0e26ded68b2aa819",
+  "closure": "sha256:282e597b86eedad05d4ab95ae2b8828aa5f31dafab9a719afaba84b8cd6fcd2d",
+  "files": [
+    {
+      "path": "index.ts",
+      "role": "source",
+      "sha256": "a92c4e38b4a4d7e951ecca011df768be281bea45d8fb67cdddb6f7e7bf152b94"
+    },
+    {
+      "path": "module.yaml",
+      "role": "manifest",
+      "sha256": "1b4cdbf2c728fcecba46f215b83fa78fc72f46e098238e9a4f6fed2fea5d9f19"
+    },
+    {
+      "path": "requests.ts",
+      "role": "source",
+      "sha256": "90d1242c9d6fd11197ee6bc419410f8c3a1275f99c59c28a4a1c9677ae4e5ad5"
+    },
+    {
+      "path": "requirements.yaml",
+      "role": "requirements",
+      "sha256": "fd60a94f45007fee101f4d1c695de22bbed40308551d03e6db9b8f922885e313"
+    },
+    {
+      "path": "test/server.test.ts",
+      "role": "tests",
+      "sha256": "ad3515c161c4e73086ef32c709fb7328695a844d95d97113a8bfda38e84a821f"
+    },
+    {
+      "path": "testplan.yaml",
+      "role": "testplan",
+      "sha256": "4e30e4a70fbc9d46adef5e49304e40f7c4b5aa1819fce1b1b593b10686e1a1f0"
+    }
+  ]
+}

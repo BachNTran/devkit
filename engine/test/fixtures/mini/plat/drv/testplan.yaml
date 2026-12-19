@@ -1,0 +1,21 @@
+tests:
+  - id: DRV-TC-001
+    title: Reads value
+    env: host
+    kind: unit
+    file: test/run.mjs
+    function: case1
+    verifies: [DRV-REQ-001]
+    setup: Fake bus returns 0x0866
+    checks: ["value == 2150"]
+  - id: DRV-TC-002
+    title: Bus error propagates
+    env: host
+    kind: unit
+    file: test/run.mjs
+    verifies: [DRV-REQ-002]
+  - id: DRV-TC-003
+    title: Bench reading plausible
+    env: "hw:bench"
+    kind: hw
+    verifies: [DRV-REQ-001]

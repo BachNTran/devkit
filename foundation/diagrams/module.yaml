@@ -1,0 +1,10 @@
+devkit: 1
+id: foundation.diagrams
+title: "Facets: views for many stakeholders"
+kind: standard
+layer: foundation
+summary: Facets are semantic views of a module — authored for intent, derived for truth — and every authored block is approved by a human.
+default_facet: viewpoints
+artifacts:
+  docs: [README.md]
+  facets: [facets/*]

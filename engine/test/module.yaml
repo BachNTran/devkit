@@ -1,0 +1,22 @@
+devkit: 1
+id: engine.fixtures
+title: Test fixtures
+kind: tool
+layer: platform
+summary: The mini fixture workspace and helpers every engine test runs against.
+description: |
+  `fixtures/mini/` is a complete workspace (2 repos, 6 modules, requirements,
+  test plan, authored facets, a work item and a locked release). Its verify env
+  is a tiny node script printing `DEVKIT-TC` lines. Tests copy it to a temp dir
+  before writing. Because it has its own `devkit.workspace.yaml`, the engine never
+  discovers its modules as part of the outer workspace.
+provides:
+  - id: mini_workspace
+    title: Fixture workspace + helpers (test-time)
+    operations:
+      - { name: tempCopy, signature: "tempCopy(src = MINI): string", summary: Copy the fixture to a fresh temp dir }
+      - { name: diagnosticsAfter, signature: "diagnosticsAfter(mutate: (root) => void): Diagnostic[]", summary: Mutate a copy and build it }
+      - { name: edit, signature: "edit(root, rel, from, to)", summary: Replace text in a fixture file (fails if nothing changed) }
+artifacts:
+  source: [helpers.ts]
+  fixtures: ["fixtures/**/*"]

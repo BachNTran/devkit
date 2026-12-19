@@ -1,0 +1,18 @@
+{
+  "devkit": 1,
+  "module": "plat.hal",
+  "hash": "sha256:2c00542bde2dcc425282f2407c401af02295fe082c15f3318729da3c45b205a9",
+  "closure": "sha256:ac500c37d408eb15d56acf2a84d10a96f64bff092807a4fc1471b0612255b32a",
+  "files": [
+    {
+      "path": "i2c.h",
+      "role": "include",
+      "sha256": "a3dd840bd1ea6f65f08093372ecfe26cb78c92cc08835eae944d49635446abb2"
+    },
+    {
+      "path": "module.yaml",
+      "role": "manifest",
+      "sha256": "6c6d5f3aa5c1c0ca63878d7158c4cc393515de48708697f55c334c67e7c8bfe7"
+    }
+  ]
+}

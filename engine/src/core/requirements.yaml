@@ -1,0 +1,82 @@
+requirements:
+- id: ENG-REQ-001
+  title: Discover modules
+  text: 'The engine shall find modules as directories with module.yaml under each repo, set parent to the nearest ancestor module (repo roots: workspace), and treat a nested workspace as opaque.'
+- id: ENG-REQ-002
+  title: Deterministic content hash
+  text: The module hash shall be sha256 of sorted '<path>\t<sha256>' lines over artifact files, excluding traveler, lock, layouts, build/, node_modules/, dist/, .git/ and nested module dirs.
+- id: ENG-REQ-003
+  title: Closure propagation
+  text: A change in any module named by requires/implements shall change the dependant's closure and make its verify envs stale.
+- id: ENG-REQ-004
+  title: Status rules
+  text: "Env, module and test statuses shall follow SPEC \xA72.4 using the latest traveler record per env."
+- id: ENG-REQ-005
+  title: Block review state
+  text: Authored nodes shall be approved/changed/new by comparing approvals with the node hash; derived nodes are n/a.
+- id: ENG-REQ-006
+  title: Derived facets
+  text: The engine shall derive overview, interfaces, requirements, tests, anatomy and (root) work facets unless an authored facet has that id.
+- id: ENG-REQ-007
+  title: Diagnostics, never crash
+  text: Every broken reference or format problem shall become a diagnostic with a stable code; bad content shall never throw.
+- id: ENG-REQ-008
+  title: Planned releases
+  text: "Work items and releases shall be validated per SPEC \xA74, including the release scope hash."
+- id: ENG-REQ-009
+  title: Model contract
+  text: "buildModel shall return the SPEC \xA75 shape, sorted deterministically so exports are stable."
+- id: ENG-REQ-010
+  title: Schema source
+  text: Files shall be validated against the workspace's foundation/schemas, falling back per file to the bundled copy.
+- id: ENG-REQ-011
+  title: Block text from markdown
+  text: "A node's text shall come from the markdown section its doc: points at (SPEC \xA73, DOC-7); a module node without doc shall show the target module's README; inline detail shall warn inline-detail; a missing section shall warn doc-missing; the section text shall be part of the node hash."
+- id: ENG-REQ-012
+  title: Feedback and drafts in the model
+  text: "The model shall carry every module's feedback.yaml items (oldest first) and each authored facet's draft; neither file shall be part of any module hash (SPEC \xA72.5, \xA73.2)."
+- id: ENG-REQ-013
+  title: Node style hints
+  text: "A node's optional style (shape, accent, icon from the fixed set in the facet schema) shall be checked by the schema, passed into the model as authored, and be part of the node hash (SPEC \xA73, DIA-11)."
+- id: ENG-REQ-020
+  title: Repo versions in the model
+  text: "Only a repo's root module.yaml shall carry version: (else repo-only-field), a MAJOR.MINOR.PATCH of u16 parts (else version-invalid); the model's workspace.repos shall list each repo with its version, its recorded version manifests and its work dir; a version without a manifest shall be the info version-manifest-missing (SPEC §1.1, VER-1, REV-3)."
+- id: ENG-REQ-021
+  title: Work merged from every repo
+  text: "The engine shall read the workspace work dir and each repo's work dir (work: in the repo module.yaml, else <repo>/work), merge them into one set with workspace-wide unique ids, tag each item and release with its repo (null for the workspace's) and keep repo work dirs out of every module hash (SPEC §4.1, WRK-13)."
+- id: ENG-REQ-014
+  title: Work grouped by topic
+  text: "A work item's optional topic (WRK-10) shall be schema-checked and kept in the model; the derived work facet shall hold one group node per topic with its items inside (SPEC \xA74)."
+- id: ENG-REQ-022
+  title: Dev kit in use in the model
+  text: "The model's workspace.devkit shall give the foundation path in use, the dev kit that holds it (path, repo, version) and the dev kit the engine runs from (path, version), every path relative to the workspace root (with .. when outside it) so an export is the same on every machine; when the two differ in version the info devkit-version-differs is reported (SPEC §1.2, WI-0027)."
+- id: ENG-REQ-023
+  title: Change without a PATCH bump
+  text: "When a module of a repo has a hash other than the one in the manifest of the repo's current version, validate shall warn version-not-bumped and the repo's model entry shall list the changed modules (SPEC §1.1, VER-2)."
+- id: ENG-REQ-015
+  title: System facet
+  text: "The root module shall get a derived `system` facet (SPEC \xA73.1, DIA-14): every module with children a drillable container group, every leaf a module card whose data carries kind, layer, version, provides, requires, implements and tests passed/total, nested as in the tree, with `uses` edges from a requirer to the implementing (else defining) module."
+- id: ENG-REQ-024
+  title: Read one artifact, confined
+  text: "readArtifact shall return the text of one path from a module's artifact list (with role, sha256, size, language), refuse any other path (404), a file whose real path (all symlinks resolved, dirs too) is outside the module's real dir or that is not a regular file (403), and a listed file that is gone (404); read at most 1 MB, mark binary files; a `:line` or `#Lline` suffix shall be ignored (SPEC §5.2)."
+- id: ENG-REQ-025
+  title: Verification key
+  text: "Each verify env's key shall be its closure when it has no env identity, else sha256(closure + identity), the identity being the workspace's envs.<env> with the module's verify[].identity on top (literals, or the sha256 of a file); a record is verified only while its key matches, and a stale env shall say why (closure changed, which identity entry changed) (SPEC §2.4, MOD-8)."
+- id: ENG-REQ-026
+  title: Release report
+  text: "buildReport shall cover every module of the release's repo (all modules for a workspace release) plus modules its items touch, giving each its hash, status, approval, test counts by kind (unit, integration, hw, formal) and, per env, its key, action (skip, run, attest, none) with the reason and the record as evidence; it shall list the blockers (planning or changed scope, items not done, modules not verified or not approved) and say ready only when there are none (SPEC §4.4, TST-12, WRK-6)."
+- id: ENG-REQ-027
+  title: Entry points
+  text: "The model shall give each module entries — its declared tasks (period) and hooks (trigger), then one api per provided interface — and the overview shall draw tasks and hooks as task / hook nodes with the fixed look (pill, hexagon) wired to the module, provided interfaces tagged api; a duplicate entry id is an error, a hook without trigger a schema error, a nonstandard module kind the info module-kind-nonstandard (SPEC §2, §3.1, MOD-12, MOD-13)."
+- id: ENG-REQ-028
+  title: Tools and deliverables views
+  text: "A module's files of role tools shall be tool nodes in its overview whose text is the script's leading comment, read with the same confinement as the code view (real path inside the module, regular file, at most 4 kB); a repo module shall get a derived deliverables facet: the deliverable files of its modules, and its releases, version manifests, release reports, approvals and travelers, releases linked to their version and report (SPEC §3.1, MOD-13, MOD-14)."
+- id: ENG-REQ-029
+  title: Loud schemas and artifacts
+  text: "A schema file that cannot be compiled shall be the error schema-unusable (naming the file) and a schema found nowhere shall fail every check, never pass; compiled schemas shall be cached per set of files; an artifact that cannot be read shall be the error artifact-unreadable; a requirements or testplan glob that leaves the module shall warn artifact-outside-module and be ignored (WI-0037, findings 8, 16)."
+- id: ENG-REQ-030
+  title: One contract
+  text: "The model (SPEC \xA75) shall be typed once in contract/model.ts and the file formats and fixed sets (node, edge and module kinds, viewpoints, style values, mark types) generated from foundation/schemas into contract/files.generated.ts; the engine and the viewer shall import them, and a check shall fail when the generated file is stale or SPEC, the contract, the engine or the viewer disagree (WI-0038, design review finding 9)."
+- id: ENG-REQ-031
+  title: Dev kit or content
+  text: "Each module shall carry origin devkit when it lives inside the workspace's dev kit (the dir of the foundation's dev kit when it has its own module.yaml and is not the workspace root, else the foundation dir inside the workspace), content otherwise, and workspace for the root, so the hub can tell the two apart (SPEC \xA75, DIA-18)."

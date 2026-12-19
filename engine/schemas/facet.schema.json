@@ -1,0 +1,260 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://devkit.invalid/schemas/v1/facet.schema.json",
+  "title": "Facet view (<id>.facet.yaml)",
+  "description": "SPEC \u00a73. Node kinds, edge kinds and viewpoints are open strings here; the engine warns on non-standard ones.",
+  "type": "object",
+  "required": [
+    "devkit",
+    "id",
+    "viewpoint",
+    "title",
+    "nodes"
+  ],
+  "properties": {
+    "devkit": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._-]+$"
+    },
+    "viewpoint": {
+      "type": "string",
+      "pattern": "^[a-z0-9_-]+$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "summary": {
+      "type": "string"
+    },
+    "direction": {
+      "enum": [
+        "RIGHT",
+        "DOWN"
+      ]
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "label"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._-]+$"
+          },
+          "kind": {
+            "type": "string",
+            "pattern": "^[a-z0-9_-]+$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "doc": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Block text: '<path>#<anchor>' \u2014 a markdown section in this module (SPEC \u00a73, DOC-7)."
+          },
+          "detail": {
+            "type": "string"
+          },
+          "module": {
+            "type": "string",
+            "pattern": "^[a-z0-9._-]+$"
+          },
+          "facet": {
+            "type": "string",
+            "pattern": "^([a-z0-9._-]+)?#?[A-Za-z0-9._-]+$"
+          },
+          "source": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "group": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._-]+$"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "style": {
+            "type": "object",
+            "description": "Optional look hint from the dev kit's fixed set (SPEC \u00a73, DIA-11). The kind still says what the block is.",
+            "properties": {
+              "shape": {
+                "enum": [
+                  "box",
+                  "rounded",
+                  "pill",
+                  "diamond",
+                  "hexagon",
+                  "parallelogram",
+                  "cylinder",
+                  "document",
+                  "note",
+                  "cloud",
+                  "circle",
+                  "actor",
+                  "queue"
+                ]
+              },
+              "accent": {
+                "enum": [
+                  "default",
+                  "teal",
+                  "lime",
+                  "amber",
+                  "sand",
+                  "red",
+                  "grey"
+                ]
+              },
+              "icon": {
+                "enum": [
+                  "none",
+                  "clock",
+                  "zap",
+                  "plug",
+                  "file",
+                  "terminal",
+                  "book",
+                  "user",
+                  "bot",
+                  "lock",
+                  "database",
+                  "cpu",
+                  "radio",
+                  "cloud",
+                  "bell",
+                  "gear",
+                  "shield",
+                  "bug",
+                  "globe",
+                  "timer",
+                  "flag",
+                  "package"
+                ]
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false,
+        "patternProperties": {
+          "^x-": {}
+        }
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "from",
+          "to",
+          "kind"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._-]+$"
+          },
+          "from": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._-]+$"
+          },
+          "to": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._-]+$"
+          },
+          "kind": {
+            "type": "string",
+            "pattern": "^[a-z0-9_-]+$"
+          },
+          "label": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "patternProperties": {
+          "^x-": {}
+        }
+      }
+    }
+  },
+  "additionalProperties": false,
+  "patternProperties": {
+    "^x-": {}
+  },
+  "$defs": {
+    "standardNodeKind": {
+      "description": "SPEC \u00a73: the standard node kinds (others warn `unknown-node-kind`). The source for the engine's and viewer's sets (WI-0038).",
+      "enum": [
+        "start",
+        "end",
+        "step",
+        "decision",
+        "task",
+        "hook",
+        "isr",
+        "event",
+        "state",
+        "module",
+        "interface",
+        "data",
+        "store",
+        "requirement",
+        "test",
+        "artifact",
+        "tool",
+        "doc",
+        "note",
+        "actor",
+        "group",
+        "workitem",
+        "release"
+      ]
+    },
+    "standardEdgeKind": {
+      "description": "SPEC \u00a73: the standard edge kinds (others warn `unknown-edge-kind`).",
+      "enum": [
+        "flow",
+        "data",
+        "uses",
+        "provides",
+        "verifies",
+        "traces",
+        "contains",
+        "event"
+      ]
+    },
+    "standardViewpoint": {
+      "description": "SPEC \u00a73: the standard viewpoints (others are `custom-viewpoint`).",
+      "enum": [
+        "overview",
+        "runtime",
+        "interfaces",
+        "requirements",
+        "tests",
+        "anatomy",
+        "toolchain",
+        "docs",
+        "workflow",
+        "work"
+      ]
+    }
+  }
+}

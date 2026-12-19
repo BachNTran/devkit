@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://devkit.invalid/schemas/v1/inbox.schema.json",
+  "title": "Director inbox entry (<work>/inbox/IN-*.yaml)",
+  "description": "SPEC \u00a74.2. A note the owner left from the hub about picked elements, with images beside it. Never hashed; the director files work items from it.",
+  "type": "object",
+  "required": [
+    "devkit",
+    "id",
+    "at",
+    "by",
+    "status",
+    "text",
+    "targets"
+  ],
+  "additionalProperties": false,
+  "patternProperties": {
+    "^x-": {}
+  },
+  "properties": {
+    "devkit": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^IN-[0-9]{8}-[0-9a-f]{4}$"
+    },
+    "at": {
+      "type": "string"
+    },
+    "by": {
+      "const": "human"
+    },
+    "status": {
+      "enum": [
+        "new",
+        "filed"
+      ]
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "url": {
+      "type": "string"
+    },
+    "targets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "kind"
+        ],
+        "additionalProperties": false,
+        "patternProperties": {
+          "^x-": {}
+        },
+        "properties": {
+          "kind": {
+            "enum": [
+              "block",
+              "module",
+              "facet",
+              "item",
+              "doc",
+              "element"
+            ]
+          },
+          "label": {
+            "type": "string"
+          },
+          "module": {
+            "type": "string"
+          },
+          "facet": {
+            "type": "string"
+          },
+          "block": {
+            "type": "string"
+          },
+          "item": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string",
+            "description": "doc: markdown path relative to the workspace root"
+          },
+          "selector": {
+            "type": "string",
+            "description": "element: CSS path of the picked hub element"
+          }
+        }
+      }
+    },
+    "images": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^IN-[0-9]{8}-[0-9a-f]{4}-[0-9]+\\.(png|jpg|webp|gif)$"
+      }
+    },
+    "filed": {
+      "type": "object",
+      "required": [
+        "at",
+        "by"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "at": {
+          "type": "string"
+        },
+        "by": {
+          "type": "string"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

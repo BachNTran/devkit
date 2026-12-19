@@ -1,0 +1,2927 @@
+{
+  "devkit": 1,
+  "generatedAt": "2026-12-18T00:00:00.000Z",
+  "workspace": {
+    "name": "mini",
+    "title": "Mini fixture workspace",
+    "summary": "Two repos, a HAL interface, a driver, a port and a product app.",
+    "root": "workspace",
+    "repos": [
+      {
+        "id": "plat",
+        "path": "plat",
+        "module": "plat",
+        "versions": [],
+        "work": null
+      },
+      {
+        "id": "prod",
+        "path": "prod",
+        "module": "prod",
+        "versions": [],
+        "work": null
+      }
+    ],
+    "devkit": {
+      "foundation": "foundation",
+      "engine": {
+        "path": "../../../..",
+        "version": "0.4.0"
+      },
+      "same": false
+    }
+  },
+  "modules": {
+    "plat": {
+      "id": "plat",
+      "title": "Mini platform",
+      "kind": "repo",
+      "layer": "platform",
+      "summary": "Shared HAL, drivers and ports.",
+      "repo": "plat",
+      "origin": "content",
+      "path": "plat",
+      "parent": "workspace",
+      "children": [
+        "plat.drv",
+        "plat.hal",
+        "plat.port"
+      ],
+      "provides": [],
+      "requires": [],
+      "implements": [],
+      "artifacts": [
+        {
+          "role": "docs",
+          "path": "README.md",
+          "sha256": "ebf122e1f62bb6d64fd7cf2f455aea67a99c22aaf1ff96c4d3a1ae8838498618"
+        },
+        {
+          "role": "manifest",
+          "path": "module.yaml",
+          "sha256": "23edc27322c0775d50a99b97ddcda2403128a19fc74dd5e52b70e4ad05f436f9"
+        }
+      ],
+      "hash": "sha256:3cfbc5244537aa3ea51c58318e883c870ebca0f58501de62f6a72df7fed8cbc9",
+      "closure": "sha256:28d5852568fce2f15faae4dd23e05ab4b82c2fdb3836619a5916f3666e4e3b7e",
+      "requirements": [],
+      "tests": [],
+      "verify": [],
+      "status": "none",
+      "entries": [],
+      "approved": false,
+      "sinceApproval": null,
+      "readme": "# Mini platform",
+      "facets": [
+        {
+          "id": "overview",
+          "viewpoint": "overview",
+          "title": "Overview",
+          "summary": "Structure and context: child modules and interface wiring (derived).",
+          "derived": true,
+          "direction": "RIGHT",
+          "nodes": [
+            {
+              "id": "mod:plat.drv",
+              "kind": "module",
+              "label": "Sensor driver",
+              "detail": "Reads a temperature sensor over I2C.",
+              "module": "plat.drv",
+              "status": "unverified",
+              "data": {
+                "kind": "driver",
+                "layer": "platform"
+              },
+              "hash": "8ab6dd811ece2092",
+              "review": "n/a"
+            },
+            {
+              "id": "mod:plat.hal",
+              "kind": "module",
+              "label": "HAL interfaces",
+              "detail": "Abstract bus interfaces.",
+              "module": "plat.hal",
+              "status": "none",
+              "data": {
+                "kind": "interface",
+                "layer": "platform"
+              },
+              "hash": "4913d2350aa3a987",
+              "review": "n/a"
+            },
+            {
+              "id": "mod:plat.port",
+              "kind": "module",
+              "label": "Host port",
+              "detail": "Implements the HAL on the host (fake bus).",
+              "module": "plat.port",
+              "status": "none",
+              "data": {
+                "kind": "port",
+                "layer": "platform"
+              },
+              "hash": "4ba5bf9d8048ccc4",
+              "review": "n/a"
+            }
+          ],
+          "edges": [
+            {
+              "id": "mod:plat.drv>mod:plat.hal:uses",
+              "from": "mod:plat.drv",
+              "to": "mod:plat.hal",
+              "kind": "uses",
+              "label": "bus"
+            },
+            {
+              "id": "mod:plat.port>mod:plat.hal:provides",
+              "from": "mod:plat.port",
+              "to": "mod:plat.hal",
+              "kind": "provides",
+              "label": "i2c_bus"
+            }
+          ]
+        },
+        {
+          "id": "anatomy",
+          "viewpoint": "anatomy",
+          "title": "Anatomy (files)",
+          "summary": "Artifact files by role with content hashes (derived).",
+          "derived": true,
+          "direction": "DOWN",
+          "nodes": [
+            {
+              "id": "role:manifest",
+              "kind": "group",
+              "label": "manifest",
+              "hash": "e8bde0cbcea5de22",
+              "review": "n/a"
+            },
+            {
+              "id": "role:docs",
+              "kind": "group",
+              "label": "docs",
+              "hash": "cf93300cafdddbd8",
+              "review": "n/a"
+            },
+            {
+              "id": "file:README.md",
+              "kind": "artifact",
+              "label": "README.md",
+              "group": "role:docs",
+              "source": [
+                "README.md"
+              ],
+              "data": {
+                "role": "docs",
+                "sha256": "ebf122e1f62bb6d64fd7cf2f455aea67a99c22aaf1ff96c4d3a1ae8838498618",
+                "path": "README.md"
+              },
+              "hash": "40cdf38822ff3a4f",
+              "review": "n/a"
+            },
+            {
+              "id": "file:module.yaml",
+              "kind": "artifact",
+              "label": "module.yaml",
+              "group": "role:manifest",
+              "source": [
+                "module.yaml"
+              ],
+              "data": {
+                "role": "manifest",
+                "sha256": "23edc27322c0775d50a99b97ddcda2403128a19fc74dd5e52b70e4ad05f436f9",
+                "path": "module.yaml"
+              },
+              "hash": "65fd968672e8a3fc",
+              "review": "n/a"
+            },
+            {
+              "id": "role:records",
+              "kind": "group",
+              "label": "engine records",
+              "hash": "c59386ff6698a57b",
+              "review": "n/a"
+            },
+            {
+              "id": "file:module.lock.json",
+              "kind": "artifact",
+              "label": "module.lock.json",
+              "group": "role:records",
+              "tags": [
+                "record"
+              ],
+              "data": {
+                "role": "lock",
+                "sha256": "sha256:3cfbc5244537aa3ea51c58318e883c870ebca0f58501de62f6a72df7fed8cbc9",
+                "path": "module.lock.json"
+              },
+              "hash": "9f755b4a524432b8",
+              "review": "n/a"
+            }
+          ],
+          "edges": []
+        },
+        {
+          "id": "deliverables",
+          "viewpoint": "deliverables",
+          "title": "Deliverables & records",
+          "summary": "What this repo ships (artifacts with role deliverable) and its record trail: releases, versions, reports, approvals, travelers (derived).",
+          "derived": true,
+          "direction": "RIGHT",
+          "nodes": [
+            {
+              "id": "ships",
+              "kind": "group",
+              "label": "Ships",
+              "detail": "Artifacts with role `deliverable` in this repo's modules.",
+              "hash": "c93aafd05879471f",
+              "review": "n/a"
+            },
+            {
+              "id": "records",
+              "kind": "group",
+              "label": "Records",
+              "hash": "25a9a49ce30e239d",
+              "review": "n/a"
+            },
+            {
+              "id": "approvals",
+              "kind": "data",
+              "label": "approvals: 0 of 4 modules",
+              "group": "records",
+              "style": {
+                "icon": "shield"
+              },
+              "detail": "No module approved yet.",
+              "data": {
+                "approved": []
+              },
+              "hash": "c2928a5940cac3d7",
+              "review": "n/a"
+            },
+            {
+              "id": "travelers",
+              "kind": "data",
+              "label": "travelers: 0 of 4 modules",
+              "group": "records",
+              "style": {
+                "icon": "file"
+              },
+              "detail": "No verification records yet.",
+              "data": {
+                "modules": []
+              },
+              "hash": "d12608dbfad1bec0",
+              "review": "n/a"
+            }
+          ],
+          "edges": []
+        }
+      ],
+      "defaultFacet": "overview"
+    },
+    "plat.drv": {
+      "id": "plat.drv",
+      "title": "Sensor driver",
+      "kind": "driver",
+      "layer": "platform",
+      "summary": "Reads a temperature sensor over I2C.",
+      "language": "c",
+      "repo": "plat",
+      "origin": "content",
+      "path": "plat/drv",
+      "parent": "plat",
+      "children": [],
+      "provides": [
+        {
+          "id": "sensor_api",
+          "summary": "Temperature in centi-degrees.",
+          "operations": [
+            {
+              "name": "sensor_read",
+              "signature": "int sensor_read(int* out)"
+            }
+          ]
+        }
+      ],
+      "requires": [
+        {
+          "interface": "plat.hal#i2c_bus",
+          "as": "bus",
+          "summary": "Bus the sensor sits on",
+          "resolved": true
+        }
+      ],
+      "implements": [],
+      "artifacts": [
+        {
+          "role": "facets",
+          "path": "facets/runtime.facet.yaml",
+          "sha256": "be2560bb331c7d87a7e01b49948ec936af652248fbd8e80ce967e88cf4249859"
+        },
+        {
+          "role": "facets",
+          "path": "facets/runtime.md",
+          "sha256": "d812b9c3e4e410e5e3a898667a67e498bf0faa62ac1d43669289c4726a883f1a"
+        },
+        {
+          "role": "include",
+          "path": "include/drv.h",
+          "sha256": "157b5600e8df37a2b21f56096577f34e85bef5e6547b1b16ad9e04ed7cef6007"
+        },
+        {
+          "role": "manifest",
+          "path": "module.yaml",
+          "sha256": "5f6900c3fc06968393e08c01e9f8328e8290bd315081f215ec5cf0d78e9a4569"
+        },
+        {
+          "role": "requirements",
+          "path": "requirements.yaml",
+          "sha256": "08a0940ac0f809c4bea7fa13d77ee0704e3a53c6a0ec4f40ec5e1a56c74b2519"
+        },
+        {
+          "role": "source",
+          "path": "src/drv.c",
+          "sha256": "eb293c4b32e346802daa585c58ac8a6a966b5b0f0b8e1286a8c7c7ed290c652a"
+        },
+        {
+          "role": "tests",
+          "path": "test/README.md",
+          "sha256": "686da958c2f302cdca54bc702b1fa9307a9d8702381e9e5b339ac14fc7217469"
+        },
+        {
+          "role": "tests",
+          "path": "test/run.mjs",
+          "sha256": "05a0b37ba9903fe81fbcd793d24b7ae11b43353c239e7e8f55190995d358d8a5"
+        },
+        {
+          "role": "testplan",
+          "path": "testplan.yaml",
+          "sha256": "fd8579aef9d0a49b3ab9f3d16c1130a761df5dc518ddef44e0a9191911d9194c"
+        }
+      ],
+      "hash": "sha256:022aa7958329812ff5a5c8e033b391fa6feb55affaafcf89908ce53e1bb05571",
+      "closure": "sha256:9a63a5f9b456884548892139383df5d9fce4f941bacc4827e25a26f07f9e089e",
+      "requirements": [
+        {
+          "id": "DRV-REQ-001",
+          "title": "Read temperature",
+          "text": "The driver shall return temperature in centi-degrees.",
+          "parent": "APP-REQ-001"
+        },
+        {
+          "id": "DRV-REQ-002",
+          "title": "Report bus errors",
+          "text": "The driver shall return non-zero on bus errors."
+        }
+      ],
+      "tests": [
+        {
+          "id": "DRV-TC-001",
+          "title": "Reads value",
+          "env": "host",
+          "kind": "unit",
+          "file": "test/run.mjs",
+          "function": "case1",
+          "verifies": [
+            "DRV-REQ-001"
+          ],
+          "setup": "Fake bus returns 0x0866",
+          "checks": [
+            "value == 2150"
+          ],
+          "result": "not-run"
+        },
+        {
+          "id": "DRV-TC-002",
+          "title": "Bus error propagates",
+          "env": "host",
+          "kind": "unit",
+          "file": "test/run.mjs",
+          "verifies": [
+            "DRV-REQ-002"
+          ],
+          "result": "not-run"
+        },
+        {
+          "id": "DRV-TC-003",
+          "title": "Bench reading plausible",
+          "env": "hw:bench",
+          "kind": "hw",
+          "verifies": [
+            "DRV-REQ-001"
+          ],
+          "result": "not-run"
+        }
+      ],
+      "verify": [
+        {
+          "env": "host",
+          "title": "Host tests",
+          "run": "node test/run.mjs",
+          "status": "unverified",
+          "key": "sha256:9a63a5f9b456884548892139383df5d9fce4f941bacc4827e25a26f07f9e089e"
+        },
+        {
+          "env": "hw:bench",
+          "title": "Bench check",
+          "manual": true,
+          "procedure": "test/README.md",
+          "status": "unverified",
+          "key": "sha256:9a63a5f9b456884548892139383df5d9fce4f941bacc4827e25a26f07f9e089e"
+        }
+      ],
+      "status": "unverified",
+      "entries": [
+        {
+          "kind": "api",
+          "id": "sensor_api",
+          "title": "sensor_api",
+          "summary": "Temperature in centi-degrees.",
+          "interface": "plat.drv#sensor_api"
+        }
+      ],
+      "approved": false,
+      "sinceApproval": null,
+      "facets": [
+        {
+          "id": "runtime",
+          "viewpoint": "runtime",
+          "title": "Read flow",
+          "summary": "What sensor_read does.",
+          "derived": false,
+          "direction": "RIGHT",
+          "nodes": [
+            {
+              "id": "grp",
+              "kind": "group",
+              "label": "Measurement",
+              "hash": "5d9f7daec266f202",
+              "review": "new"
+            },
+            {
+              "id": "start",
+              "kind": "start",
+              "label": "sensor_read()",
+              "hash": "8bc1595b9cad1518",
+              "review": "new"
+            },
+            {
+              "id": "cmd",
+              "kind": "step",
+              "label": "Send command",
+              "source": [
+                "src/drv.c"
+              ],
+              "doc": {
+                "path": "plat/drv/facets/runtime.md",
+                "anchor": "cmd",
+                "markdown": "Writes 0x2400."
+              },
+              "hash": "9de6e4b78d1d481d",
+              "review": "new",
+              "group": "grp"
+            },
+            {
+              "id": "bus",
+              "kind": "interface",
+              "label": "i2c_bus",
+              "hash": "fdc026f755acf0e2",
+              "review": "new",
+              "module": "plat.hal"
+            },
+            {
+              "id": "ok",
+              "kind": "decision",
+              "label": "CRC ok?",
+              "hash": "2a12efa0bdf31e51",
+              "review": "new",
+              "group": "grp"
+            },
+            {
+              "id": "icd",
+              "kind": "module",
+              "label": "HAL ICD",
+              "hash": "7a1830c257f39d0b",
+              "review": "new",
+              "module": "plat.hal",
+              "facet": "plat.hal#interfaces",
+              "status": "none"
+            },
+            {
+              "id": "tests",
+              "kind": "doc",
+              "label": "Our tests",
+              "hash": "0eac1303a2bdc5c8",
+              "review": "new",
+              "facet": "plat.drv#tests"
+            },
+            {
+              "id": "done",
+              "kind": "end",
+              "label": "Return value",
+              "hash": "39881f2fb8b938c0",
+              "review": "new"
+            }
+          ],
+          "edges": [
+            {
+              "id": "e1",
+              "from": "start",
+              "to": "cmd",
+              "kind": "flow"
+            },
+            {
+              "id": "e2",
+              "from": "cmd",
+              "to": "bus",
+              "kind": "uses",
+              "label": "write"
+            },
+            {
+              "id": "e3",
+              "from": "cmd",
+              "to": "ok",
+              "kind": "flow"
+            },
+            {
+              "id": "e4",
+              "from": "ok",
+              "to": "done",
+              "kind": "flow",
+              "label": "yes"
+            }
+          ],
+          "layout": {
+            "start": {
+              "x": 0,
+              "y": 0
+            }
+          }
+        },
+        {
+          "id": "overview",
+          "viewpoint": "overview",
+          "title": "Overview",
+          "summary": "Structure and context: child modules and interface wiring (derived).",
+          "derived": true,
+          "direction": "RIGHT",
+          "nodes": [
+            {
+              "id": "self",
+              "kind": "module",
+              "label": "Sensor driver",
+              "detail": "Reads a temperature sensor over I2C.",
+              "status": "unverified",
+              "data": {
+                "kind": "driver",
+                "layer": "platform"
+              },
+              "hash": "459b4ebf337b28fa",
+              "review": "n/a"
+            },
+            {
+              "id": "iface:plat.drv#sensor_api",
+              "kind": "interface",
+              "label": "sensor_api",
+              "detail": "Temperature in centi-degrees.",
+              "tags": [
+                "provided",
+                "api"
+              ],
+              "style": {
+                "icon": "plug"
+              },
+              "data": {
+                "ref": "plat.drv#sensor_api",
+                "operations": [
+                  {
+                    "name": "sensor_read",
+                    "signature": "int sensor_read(int* out)"
+                  }
+                ]
+              },
+              "hash": "a147e50e732061a1",
+              "review": "n/a"
+            },
+            {
+              "id": "iface:plat.hal#i2c_bus",
+              "kind": "interface",
+              "label": "i2c_bus",
+              "detail": "Blocking I2C master.",
+              "module": "plat.hal",
+              "tags": [
+                "required",
+                "external"
+              ],
+              "data": {
+                "ref": "plat.hal#i2c_bus",
+                "operations": [
+                  {
+                    "name": "write",
+                    "signature": "int write(uint8_t addr, const uint8_t* d, size_t n)",
+                    "summary": "Write bytes"
+                  },
+                  {
+                    "name": "read",
+                    "signature": "int read(uint8_t addr, uint8_t* d, size_t n)"
+                  }
+                ],
+                "header": "i2c.h"
+              },
+              "hash": "01f6527dd5e689da",
+              "review": "n/a"
+            }
+          ],
+          "edges": [
+            {
+              "id": "self>iface:plat.drv#sensor_api:provides",
+              "from": "self",
+              "to": "iface:plat.drv#sensor_api",
+              "kind": "provides"
+            },
+            {
+              "id": "self>iface:plat.hal#i2c_bus:uses",
+              "from": "self",
+              "to": "iface:plat.hal#i2c_bus",
+              "kind": "uses",
+              "label": "bus"
+            }
+          ]
+        },
+        {
+          "id": "interfaces",
+          "viewpoint": "interfaces",
+          "title": "Interfaces (ICD)",
+          "summary": "Interfaces provided, required and implemented, with operations (derived).",
+          "derived": true,
+          "direction": "RIGHT",
+          "nodes": [
+            {
+              "id": "self",
+              "kind": "module",
+              "label": "Sensor driver",
+              "detail": "Reads a temperature sensor over I2C.",
+              "status": "unverified",
+              "data": {
+                "kind": "driver",
+                "layer": "platform"
+              },
+              "hash": "459b4ebf337b28fa",
+              "review": "n/a"
+            },
+            {
+              "id": "iface:plat.drv#sensor_api",
+              "kind": "interface",
+              "label": "sensor_api",
+              "detail": "Temperature in centi-degrees.\n\n- `int sensor_read(int* out)`",
+              "tags": [
+                "provided",
+                "api"
+              ],
+              "style": {
+                "icon": "plug"
+              },
+              "data": {
+                "ref": "plat.drv#sensor_api",
+                "operations": [
+                  {
+                    "name": "sensor_read",
+                    "signature": "int sensor_read(int* out)"
+                  }
+                ]
+              },
+              "hash": "3b71a33d8959a201",
+              "review": "n/a"
+            },
+            {
+              "id": "iface:plat.hal#i2c_bus",
+              "kind": "interface",
+              "label": "i2c_bus",
+              "detail": "Bus the sensor sits on\n\nBlocking I2C master.\n\nHeader: `i2c.h`\n\n- `int write(uint8_t addr, const uint8_t* d, size_t n)` — Write bytes\n- `int read(uint8_t addr, uint8_t* d, size_t n)`",
+              "module": "plat.hal",
+              "tags": [
+                "required",
+                "external"
+              ],
+              "data": {
+                "ref": "plat.hal#i2c_bus",
+                "operations": [
+                  {
+                    "name": "write",
+                    "signature": "int write(uint8_t addr, const uint8_t* d, size_t n)",
+                    "summary": "Write bytes"
+                  },
+                  {
+                    "name": "read",
+                    "signature": "int read(uint8_t addr, uint8_t* d, size_t n)"
+                  }
+                ],
+                "header": "i2c.h"
+              },
+              "hash": "27a3f81c7518b4aa",
+              "review": "n/a"
+            }
+          ],
+          "edges": [
+            {
+              "id": "self>iface:plat.drv#sensor_api:provides",
+              "from": "self",
+              "to": "iface:plat.drv#sensor_api",
+              "kind": "provides"
+            },
+            {
+              "id": "self>iface:plat.hal#i2c_bus:uses",
+              "from": "self",
+              "to": "iface:plat.hal#i2c_bus",
+              "kind": "uses",
+              "label": "bus"
+            }
+          ]
+        },
+        {
+          "id": "requirements",
+          "viewpoint": "requirements",
+          "title": "Requirements & traceability",
+          "summary": "Requirements, their parents and the tests that verify them (derived).",
+          "derived": true,
+          "direction": "DOWN",
+          "nodes": [
+            {
+              "id": "req:DRV-REQ-001",
+              "kind": "requirement",
+              "label": "DRV-REQ-001: Read temperature",
+              "detail": "The driver shall return temperature in centi-degrees.",
+              "data": {
+                "text": "The driver shall return temperature in centi-degrees.",
+                "parent": "APP-REQ-001",
+                "module": "plat.drv"
+              },
+              "hash": "8c0f0c977cc67a30",
+              "review": "n/a"
+            },
+            {
+              "id": "req:DRV-REQ-002",
+              "kind": "requirement",
+              "label": "DRV-REQ-002: Report bus errors",
+              "detail": "The driver shall return non-zero on bus errors.",
+              "data": {
+                "text": "The driver shall return non-zero on bus errors.",
+                "module": "plat.drv"
+              },
+              "hash": "69c577daba20f738",
+              "review": "n/a"
+            },
+            {
+              "id": "req:APP-REQ-001",
+              "kind": "requirement",
+              "label": "APP-REQ-001: Show temperature",
+              "detail": "The product shall show the current temperature.",
+              "module": "prod",
+              "tags": [
+                "external"
+              ],
+              "data": {
+                "text": "The product shall show the current temperature.",
+                "module": "prod"
+              },
+              "hash": "42568eefa80ce7a7",
+              "review": "n/a"
+            },
+            {
+              "id": "tc:DRV-TC-001",
+              "kind": "test",
+              "label": "DRV-TC-001: Reads value",
+              "detail": "Fake bus returns 0x0866",
+              "status": "not-run",
+              "source": [
+                "test/run.mjs"
+              ],
+              "data": {
+                "env": "host",
+                "kind": "unit",
+                "file": "test/run.mjs",
+                "function": "case1",
+                "setup": "Fake bus returns 0x0866",
+                "checks": [
+                  "value == 2150"
+                ],
+                "verifies": [
+                  "DRV-REQ-001"
+                ],
+                "result": "not-run"
+              },
+              "hash": "e86e65b4a653988f",
+              "review": "n/a"
+            },
+            {
+              "id": "tc:DRV-TC-002",
+              "kind": "test",
+              "label": "DRV-TC-002: Bus error propagates",
+              "status": "not-run",
+              "source": [
+                "test/run.mjs"
+              ],
+              "data": {
+                "env": "host",
+                "kind": "unit",
+                "file": "test/run.mjs",
+                "verifies": [
+                  "DRV-REQ-002"
+                ],
+                "result": "not-run"
+              },
+              "hash": "32866a12b854d39d",
+              "review": "n/a"
+            },
+            {
+              "id": "tc:DRV-TC-003",
+              "kind": "test",
+              "label": "DRV-TC-003: Bench reading plausible",
+              "status": "not-run",
+              "data": {
+                "env": "hw:bench",
+                "kind": "hw",
+                "verifies": [
+                  "DRV-REQ-001"
+                ],
+                "result": "not-run"
+              },
+              "hash": "9317ce3aa7dafbcc",
+              "review": "n/a"
+            }
+          ],
+          "edges": [
+            {
+              "id": "req:DRV-REQ-001>req:APP-REQ-001:traces",
+              "from": "req:DRV-REQ-001",
+              "to": "req:APP-REQ-001",
+              "kind": "traces"
+            },
+            {
+              "id": "tc:DRV-TC-001>req:DRV-REQ-001:verifies",
+              "from": "tc:DRV-TC-001",
+              "to": "req:DRV-REQ-001",
+              "kind": "verifies"
+            },
+            {
+              "id": "tc:DRV-TC-002>req:DRV-REQ-002:verifies",
+              "from": "tc:DRV-TC-002",
+              "to": "req:DRV-REQ-002",
+              "kind": "verifies"
+            },
+            {
+              "id": "tc:DRV-TC-003>req:DRV-REQ-001:verifies",
+              "from": "tc:DRV-TC-003",
+              "to": "req:DRV-REQ-001",
+              "kind": "verifies"
+            }
+          ]
+        },
+        {
+          "id": "tests",
+          "viewpoint": "tests",
+          "title": "Tests & verification",
+          "summary": "Test cases per verification environment with current results (derived).",
+          "derived": true,
+          "direction": "RIGHT",
+          "nodes": [
+            {
+              "id": "env:host",
+              "kind": "group",
+              "label": "Host tests",
+              "status": "unverified",
+              "detail": "`node test/run.mjs`",
+              "data": {
+                "env": "host",
+                "manual": false,
+                "run": "node test/run.mjs",
+                "status": "unverified"
+              },
+              "hash": "71476414a181b19e",
+              "review": "n/a"
+            },
+            {
+              "id": "env:hw:bench",
+              "kind": "group",
+              "label": "Bench check",
+              "status": "unverified",
+              "detail": "Manual procedure: test/README.md",
+              "data": {
+                "env": "hw:bench",
+                "manual": true,
+                "procedure": "test/README.md",
+                "status": "unverified"
+              },
+              "hash": "87a3ce2102cb3676",
+              "review": "n/a"
+            },
+            {
+              "id": "tc:DRV-TC-001",
+              "kind": "test",
+              "label": "DRV-TC-001: Reads value",
+              "detail": "Fake bus returns 0x0866",
+              "status": "not-run",
+              "group": "env:host",
+              "source": [
+                "test/run.mjs"
+              ],
+              "data": {
+                "env": "host",
+                "kind": "unit",
+                "file": "test/run.mjs",
+                "function": "case1",
+                "setup": "Fake bus returns 0x0866",
+                "checks": [
+                  "value == 2150"
+                ],
+                "verifies": [
+                  "DRV-REQ-001"
+                ],
+                "result": "not-run"
+              },
+              "hash": "949372ece93ca31d",
+              "review": "n/a"
+            },
+            {
+              "id": "req:DRV-REQ-001",
+              "kind": "requirement",
+              "label": "DRV-REQ-001: Read temperature",
+              "detail": "The driver shall return temperature in centi-degrees.",
+              "data": {
+                "text": "The driver shall return temperature in centi-degrees.",
+                "parent": "APP-REQ-001",
+                "module": "plat.drv"
+              },
+              "hash": "f44535d8e6dbd8a8",
+              "review": "n/a"
+            },
+            {
+              "id": "tc:DRV-TC-002",
+              "kind": "test",
+              "label": "DRV-TC-002: Bus error propagates",
+              "status": "not-run",
+              "group": "env:host",
+              "source": [
+                "test/run.mjs"
+              ],
+              "data": {
+                "env": "host",
+                "kind": "unit",
+                "file": "test/run.mjs",
+                "verifies": [
+                  "DRV-REQ-002"
+                ],
+                "result": "not-run"
+              },
+              "hash": "a0dadeaab67699c7",
+              "review": "n/a"
+            },
+            {
+              "id": "req:DRV-REQ-002",
+              "kind": "requirement",
+              "label": "DRV-REQ-002: Report bus errors",
+              "detail": "The driver shall return non-zero on bus errors.",
+              "data": {
+                "text": "The driver shall return non-zero on bus errors.",
+                "module": "plat.drv"
+              },
+              "hash": "69c577daba20f738",
+              "review": "n/a"
+            },
+            {
+              "id": "tc:DRV-TC-003",
+              "kind": "test",
+              "label": "DRV-TC-003: Bench reading plausible",
+              "status": "not-run",
+              "group": "env:hw:bench",
+              "data": {
+                "env": "hw:bench",
+                "kind": "hw",
+                "verifies": [
+                  "DRV-REQ-001"
+                ],
+                "result": "not-run"
+              },
+              "hash": "9b0adf7c7867ba11",
+              "review": "n/a"
+            }
+          ],
+          "edges": [
+            {
+              "id": "tc:DRV-TC-001>req:DRV-REQ-001:verifies",
+              "from": "tc:DRV-TC-001",
+              "to": "req:DRV-REQ-001",
+              "kind": "verifies"
+            },
+            {
+              "id": "tc:DRV-TC-002>req:DRV-REQ-002:verifies",
+              "from": "tc:DRV-TC-002",
+              "to": "req:DRV-REQ-002",
+              "kind": "verifies"
+            },
+            {
+              "id": "tc:DRV-TC-003>req:DRV-REQ-001:verifies",
+              "from": "tc:DRV-TC-003",
+              "to": "req:DRV-REQ-001",
+              "kind": "verifies"
+            }
+          ]
+        },
+        {
+          "id": "anatomy",
+          "viewpoint": "anatomy",
+          "title": "Anatomy (files)",
+          "summary": "Artifact files by role with content hashes (derived).",
+          "derived": true,
+          "direction": "DOWN",
+          "nodes": [
+            {
+              "id": "role:manifest",
+              "kind": "group",
+              "label": "manifest",
+              "hash": "e8bde0cbcea5de22",
+              "review": "n/a"
+            },
+            {
+              "id": "role:source",
+              "kind": "group",
+              "label": "source",
+              "hash": "1a161338b7eb2ee9",
+              "review": "n/a"
+            },
+            {
+              "id": "role:include",
+              "kind": "group",
+              "label": "include",
+              "hash": "d3ff15c4032fc74a",
+              "review": "n/a"
+            },
+            {
+              "id": "role:requirements",
+              "kind": "group",
+              "label": "requirements",
+              "hash": "c6e3a7bb8c757731",
+              "review": "n/a"
+            },
+            {
+              "id": "role:testplan",
+              "kind": "group",
+              "label": "testplan",
+              "hash": "753c03daf16958c1",
+              "review": "n/a"
+            },
+            {
+              "id": "role:tests",
+              "kind": "group",
+              "label": "tests",
+              "hash": "aef5f9ea7febd3b2",
+              "review": "n/a"
+            },
+            {
+              "id": "role:facets",
+              "kind": "group",
+              "label": "facets",
+              "hash": "790130449f81cb1a",
+              "review": "n/a"
+            },
+            {
+              "id": "file:facets/runtime.facet.yaml",
+              "kind": "artifact",
+              "label": "facets/runtime.facet.yaml",
+              "group": "role:facets",
+              "source": [
+                "facets/runtime.facet.yaml"
+              ],
+              "data": {
+                "role": "facets",
+                "sha256": "be2560bb331c7d87a7e01b49948ec936af652248fbd8e80ce967e88cf4249859",
+                "path": "facets/runtime.facet.yaml"
+              },
+              "hash": "a268ee952d7442c9",
+              "review": "n/a"
+            },
+            {
+              "id": "file:facets/runtime.md",
+              "kind": "artifact",
+              "label": "facets/runtime.md",
+              "group": "role:facets",
+              "source": [
+                "facets/runtime.md"
+              ],
+              "data": {
+                "role": "facets",
+                "sha256": "d812b9c3e4e410e5e3a898667a67e498bf0faa62ac1d43669289c4726a883f1a",
+                "path": "facets/runtime.md"
+              },
+              "hash": "b82fe40d0f4721b4",
+              "review": "n/a"
+            },
+            {
+              "id": "file:include/drv.h",
+              "kind": "artifact",
+              "label": "include/drv.h",
+              "group": "role:include",
+              "source": [
+                "include/drv.h"
+              ],
+              "data": {
+                "role": "include",
+                "sha256": "157b5600e8df37a2b21f56096577f34e85bef5e6547b1b16ad9e04ed7cef6007",
+                "path": "include/drv.h"
+              },
+              "hash": "c35ca5e69b667bc0",
+              "review": "n/a"
+            },
+            {
+              "id": "file:module.yaml",
+              "kind": "artifact",
+              "label": "module.yaml",
+              "group": "role:manifest",
+              "source": [
+                "module.yaml"
+              ],
+              "data": {
+                "role": "manifest",
+                "sha256": "5f6900c3fc06968393e08c01e9f8328e8290bd315081f215ec5cf0d78e9a4569",
+                "path": "module.yaml"
+              },
+              "hash": "65fd968672e8a3fc",
+              "review": "n/a"
+            },
+            {
+              "id": "file:requirements.yaml",
+              "kind": "artifact",
+              "label": "requirements.yaml",
+              "group": "role:requirements",
+              "source": [
+                "requirements.yaml"
+              ],
+              "data": {
+                "role": "requirements",
+                "sha256": "08a0940ac0f809c4bea7fa13d77ee0704e3a53c6a0ec4f40ec5e1a56c74b2519",
+                "path": "requirements.yaml"
+              },
+              "hash": "75fcf2ec574d8503",
+              "review": "n/a"
+            },
+            {
+              "id": "file:src/drv.c",
+              "kind": "artifact",
+              "label": "src/drv.c",
+              "group": "role:source",
+              "source": [
+                "src/drv.c"
+              ],
+              "data": {
+                "role": "source",
+                "sha256": "eb293c4b32e346802daa585c58ac8a6a966b5b0f0b8e1286a8c7c7ed290c652a",
+                "path": "src/drv.c"
+              },
+              "hash": "f37a6abc97ffaffc",
+              "review": "n/a"
+            },
+            {
+              "id": "file:test/README.md",
+              "kind": "artifact",
+              "label": "test/README.md",
+              "group": "role:tests",
+              "source": [
+                "test/README.md"
+              ],
+              "data": {
+                "role": "tests",
+                "sha256": "686da958c2f302cdca54bc702b1fa9307a9d8702381e9e5b339ac14fc7217469",
+                "path": "test/README.md"
+              },
+              "hash": "5fad8610271c1b01",
+              "review": "n/a"
+            },
+            {
+              "id": "file:test/run.mjs",
+              "kind": "artifact",
+              "label": "test/run.mjs",
+              "group": "role:tests",
+              "source": [
+                "test/run.mjs"
+              ],
+              "data": {
+                "role": "tests",
+                "sha256": "05a0b37ba9903fe81fbcd793d24b7ae11b43353c239e7e8f55190995d358d8a5",
+                "path": "test/run.mjs"
+              },
+              "hash": "603de945360beaa1",
+              "review": "n/a"
+            },
+            {
+              "id": "file:testplan.yaml",
+              "kind": "artifact",
+              "label": "testplan.yaml",
+              "group": "role:testplan",
+              "source": [
+                "testplan.yaml"
+              ],
+              "data": {
+                "role": "testplan",
+                "sha256": "fd8579aef9d0a49b3ab9f3d16c1130a761df5dc518ddef44e0a9191911d9194c",
+                "path": "testplan.yaml"
+              },
+              "hash": "e70a2acf1974442c",
+              "review": "n/a"
+            },
+            {
+              "id": "role:records",
+              "kind": "group",
+              "label": "engine records",
+              "hash": "c59386ff6698a57b",
+              "review": "n/a"
+            },
+            {
+              "id": "file:module.lock.json",
+              "kind": "artifact",
+              "label": "module.lock.json",
+              "group": "role:records",
+              "tags": [
+                "record"
+              ],
+              "data": {
+                "role": "lock",
+                "sha256": "sha256:022aa7958329812ff5a5c8e033b391fa6feb55affaafcf89908ce53e1bb05571",
+                "path": "module.lock.json"
+              },
+              "hash": "9f755b4a524432b8",
+              "review": "n/a"
+            }
+          ],
+          "edges": []
+        }
+      ],
+      "defaultFacet": "runtime"
+    },
+    "plat.hal": {
+      "id": "plat.hal",
+      "title": "HAL interfaces",
+      "kind": "interface",
+      "layer": "platform",
+      "summary": "Abstract bus interfaces.",
+      "repo": "plat",
+      "origin": "content",
+      "path": "plat/hal",
+      "parent": "plat",
+      "children": [],
+      "provides": [
+        {
+          "id": "i2c_bus",
+          "title": "I2C bus",
+          "header": "i2c.h",
+          "summary": "Blocking I2C master.",
+          "operations": [
+            {
+              "name": "write",
+              "signature": "int write(uint8_t addr, const uint8_t* d, size_t n)",
+              "summary": "Write bytes"
+            },
+            {
+              "name": "read",
+              "signature": "int read(uint8_t addr, uint8_t* d, size_t n)"
+            }
+          ]
+        }
+      ],
+      "requires": [],
+      "implements": [],
+      "artifacts": [
+        {
+          "role": "include",
+          "path": "i2c.h",
+          "sha256": "a3dd840bd1ea6f65f08093372ecfe26cb78c92cc08835eae944d49635446abb2"
+        },
+        {
+          "role": "manifest",
+          "path": "module.yaml",
+          "sha256": "6c6d5f3aa5c1c0ca63878d7158c4cc393515de48708697f55c334c67e7c8bfe7"
+        }
+      ],
+      "hash": "sha256:2c00542bde2dcc425282f2407c401af02295fe082c15f3318729da3c45b205a9",
+      "closure": "sha256:ac500c37d408eb15d56acf2a84d10a96f64bff092807a4fc1471b0612255b32a",
+      "requirements": [],
+      "tests": [],
+      "verify": [],
+      "status": "none",
+      "entries": [
+        {
+          "kind": "api",
+          "id": "i2c_bus",
+          "title": "I2C bus",
+          "summary": "Blocking I2C master.",
+          "interface": "plat.hal#i2c_bus"
+        }
+      ],
+      "approved": false,
+      "sinceApproval": null,
+      "facets": [
+        {
+          "id": "overview",
+          "viewpoint": "overview",
+          "title": "Overview",
+          "summary": "Structure and context: child modules and interface wiring (derived).",
+          "derived": true,
+          "direction": "RIGHT",
+          "nodes": [
+            {
+              "id": "self",
+              "kind": "module",
+              "label": "HAL interfaces",
+              "detail": "Abstract bus interfaces.",
+              "status": "none",
+              "data": {
+                "kind": "interface",
+                "layer": "platform"
+              },
+              "hash": "17538333d317a808",
+              "review": "n/a"
+            },
+            {
+              "id": "iface:plat.hal#i2c_bus",
+              "kind": "interface",
+              "label": "i2c_bus",
+              "detail": "Blocking I2C master.",
+              "tags": [
+                "provided",
+                "api"
+              ],
+              "style": {
+                "icon": "plug"
+              },
+              "data": {
+                "ref": "plat.hal#i2c_bus",
+                "operations": [
+                  {
+                    "name": "write",
+                    "signature": "int write(uint8_t addr, const uint8_t* d, size_t n)",
+                    "summary": "Write bytes"
+                  },
+                  {
+                    "name": "read",
+                    "signature": "int read(uint8_t addr, uint8_t* d, size_t n)"
+                  }
+                ],
+                "header": "i2c.h"
+              },
+              "hash": "9ec2d023b639b123",
+              "review": "n/a"
+            }
+          ],
+          "edges": [
+            {
+              "id": "self>iface:plat.hal#i2c_bus:provides",
+              "from": "self",
+              "to": "iface:plat.hal#i2c_bus",
+              "kind": "provides"
+            }
+          ]
+        },
+        {
+          "id": "interfaces",
+          "viewpoint": "interfaces",
+          "title": "Interfaces (ICD)",
+          "summary": "Interfaces provided, required and implemented, with operations (derived).",
+          "derived": true,
+          "direction": "RIGHT",
+          "nodes": [
+            {
+              "id": "self",
+              "kind": "module",
+              "label": "HAL interfaces",
+              "detail": "Abstract bus interfaces.",
+              "status": "none",
+              "data": {
+                "kind": "interface",
+                "layer": "platform"
+              },
+              "hash": "17538333d317a808",
+              "review": "n/a"
+            },
+            {
+              "id": "iface:plat.hal#i2c_bus",
+              "kind": "interface",
+              "label": "i2c_bus",
+              "detail": "Blocking I2C master.\n\nHeader: `i2c.h`\n\n- `int write(uint8_t addr, const uint8_t* d, size_t n)` — Write bytes\n- `int read(uint8_t addr, uint8_t* d, size_t n)`",
+              "tags": [
+                "provided",
+                "api"
+              ],
+              "style": {
+                "icon": "plug"
+              },
+              "data": {
+                "ref": "plat.hal#i2c_bus",
+                "operations": [
+                  {
+                    "name": "write",
+                    "signature": "int write(uint8_t addr, const uint8_t* d, size_t n)",
+                    "summary": "Write bytes"
+                  },
+                  {
+                    "name": "read",
+                    "signature": "int read(uint8_t addr, uint8_t* d, size_t n)"
+                  }
+                ],
+                "header": "i2c.h"
+              },
+              "hash": "ea1883a1d43d8648",
+              "review": "n/a"
+            }
+          ],
+          "edges": [
+            {
+              "id": "self>iface:plat.hal#i2c_bus:provides",
+              "from": "self",
+              "to": "iface:plat.hal#i2c_bus",
+              "kind": "provides"
+            }
+          ]
+        },
+        {
+          "id": "anatomy",
+          "viewpoint": "anatomy",
+          "title": "Anatomy (files)",
+          "summary": "Artifact files by role with content hashes (derived).",
+          "derived": true,
+          "direction": "DOWN",
+          "nodes": [
+            {
+              "id": "role:manifest",
+              "kind": "group",
+              "label": "manifest",
+              "hash": "e8bde0cbcea5de22",
+              "review": "n/a"
+            },
+            {
+              "id": "role:include",
+              "kind": "group",
+              "label": "include",
+              "hash": "d3ff15c4032fc74a",
+              "review": "n/a"
+            },
+            {
+              "id": "file:i2c.h",
+              "kind": "artifact",
+              "label": "i2c.h",
+              "group": "role:include",
+              "source": [
+                "i2c.h"
+              ],
+              "data": {
+                "role": "include",
+                "sha256": "a3dd840bd1ea6f65f08093372ecfe26cb78c92cc08835eae944d49635446abb2",
+                "path": "i2c.h"
+              },
+              "hash": "3cb77685f5a7c841",
+              "review": "n/a"
+            },
+            {
+              "id": "file:module.yaml",
+              "kind": "artifact",
+              "label": "module.yaml",
+              "group": "role:manifest",
+              "source": [
+                "module.yaml"
+              ],
+              "data": {
+                "role": "manifest",
+                "sha256": "6c6d5f3aa5c1c0ca63878d7158c4cc393515de48708697f55c334c67e7c8bfe7",
+                "path": "module.yaml"
+              },
+              "hash": "65fd968672e8a3fc",
+              "review": "n/a"
+            },
+            {
+              "id": "role:records",
+              "kind": "group",
+              "label": "engine records",
+              "hash": "c59386ff6698a57b",
+              "review": "n/a"
+            },
+            {
+              "id": "file:module.lock.json",
+              "kind": "artifact",
+              "label": "module.lock.json",
+              "group": "role:records",
+              "tags": [
+                "record"
+              ],
+              "data": {
+                "role": "lock",
+                "sha256": "sha256:2c00542bde2dcc425282f2407c401af02295fe082c15f3318729da3c45b205a9",
+                "path": "module.lock.json"
+              },
+              "hash": "9f755b4a524432b8",
+              "review": "n/a"
+            }
+          ],
+          "edges": []
+        }
+      ],
+      "defaultFacet": "overview"
+    },
+    "plat.port": {
+      "id": "plat.port",
+      "title": "Host port",
+      "kind": "port",
+      "layer": "platform",
+      "summary": "Implements the HAL on the host (fake bus).",
+      "repo": "plat",
+      "origin": "content",
+      "path": "plat/port",
+      "parent": "plat",
+      "children": [],
+      "provides": [],
+      "requires": [],
+      "implements": [
+        "plat.hal#i2c_bus"
+      ],
+      "artifacts": [
+        {
+          "role": "manifest",
+          "path": "module.yaml",
+          "sha256": "b0b1e9689469932d4caace7b6d789af233aaa2628c5b8b79dca7d76f5f693550"
+        },
+        {
+          "role": "source",
+          "path": "src/fake_i2c.c",
+          "sha256": "bf2aaac72dea9b390d9892de9e2e9d80a4e155e42b6740da446a7e8872665fe6"
+        }
+      ],
+      "hash": "sha256:95a20d498f9d16b90dc562648dae7bb634eb46a11091a7c240b5a198aaa114c1",
+      "closure": "sha256:19c9bc25e891a419c07bb059328e22088775ee7569fc0b23bb35644c15c049c2",
+      "requirements": [],
+      "tests": [],
+      "verify": [],
+      "status": "none",
+      "entries": [],
+      "approved": false,
+      "sinceApproval": null,
+      "facets": [
+        {
+          "id": "overview",
+          "viewpoint": "overview",
+          "title": "Overview",
+          "summary": "Structure and context: child modules and interface wiring (derived).",
+          "derived": true,
+          "direction": "RIGHT",
+          "nodes": [
+            {
+              "id": "self",
+              "kind": "module",
+              "label": "Host port",
+              "detail": "Implements the HAL on the host (fake bus).",
+              "status": "none",
+              "data": {
+                "kind": "port",
+                "layer": "platform"
+              },
+              "hash": "79000a34d12c29b3",
+              "review": "n/a"
+            },
+            {
+              "id": "iface:plat.hal#i2c_bus",
+              "kind": "interface",
+              "label": "i2c_bus",
+              "detail": "Blocking I2C master.",
+              "module": "plat.hal",
+              "tags": [
+                "implemented",
+                "external"
+              ],
+              "data": {
+                "ref": "plat.hal#i2c_bus",
+                "operations": [
+                  {
+                    "name": "write",
+                    "signature": "int write(uint8_t addr, const uint8_t* d, size_t n)",
+                    "summary": "Write bytes"
+                  },
+                  {
+                    "name": "read",
+                    "signature": "int read(uint8_t addr, uint8_t* d, size_t n)"
+                  }
+                ],
+                "header": "i2c.h"
+              },
+              "hash": "01f6527dd5e689da",
+              "review": "n/a"
+            }
+          ],
+          "edges": [
+            {
+              "id": "self>iface:plat.hal#i2c_bus:provides",
+              "from": "self",
+              "to": "iface:plat.hal#i2c_bus",
+              "kind": "provides",
+              "label": "implements"
+            }
+          ]
+        },
+        {
+          "id": "interfaces",
+          "viewpoint": "interfaces",
+          "title": "Interfaces (ICD)",
+          "summary": "Interfaces provided, required and implemented, with operations (derived).",
+          "derived": true,
+          "direction": "RIGHT",
+          "nodes": [
+            {
+              "id": "self",
+              "kind": "module",
+              "label": "Host port",
+              "detail": "Implements the HAL on the host (fake bus).",
+              "status": "none",
+              "data": {
+                "kind": "port",
+                "layer": "platform"
+              },
+              "hash": "79000a34d12c29b3",
+              "review": "n/a"
+            },
+            {
+              "id": "iface:plat.hal#i2c_bus",
+              "kind": "interface",
+              "label": "i2c_bus",
+              "detail": "Blocking I2C master.\n\nHeader: `i2c.h`\n\n- `int write(uint8_t addr, const uint8_t* d, size_t n)` — Write bytes\n- `int read(uint8_t addr, uint8_t* d, size_t n)`",
+              "module": "plat.hal",
+              "tags": [
+                "implemented",
+                "external"
+              ],
+              "data": {
+                "ref": "plat.hal#i2c_bus",
+                "operations": [
+                  {
+                    "name": "write",
+                    "signature": "int write(uint8_t addr, const uint8_t* d, size_t n)",
+                    "summary": "Write bytes"
+                  },
+                  {
+                    "name": "read",
+                    "signature": "int read(uint8_t addr, uint8_t* d, size_t n)"
+                  }
+                ],
+                "header": "i2c.h"
+              },
+              "hash": "374ec54afe227383",
+              "review": "n/a"
+            }
+          ],
+          "edges": [
+            {
+              "id": "self>iface:plat.hal#i2c_bus:provides",
+              "from": "self",
+              "to": "iface:plat.hal#i2c_bus",
+              "kind": "provides",
+              "label": "implements"
+            }
+          ]
+        },
+        {
+          "id": "anatomy",
+          "viewpoint": "anatomy",
+          "title": "Anatomy (files)",
+          "summary": "Artifact files by role with content hashes (derived).",
+          "derived": true,
+          "direction": "DOWN",
+          "nodes": [
+            {
+              "id": "role:manifest",
+              "kind": "group",
+              "label": "manifest",
+              "hash": "e8bde0cbcea5de22",
+              "review": "n/a"
+            },
+            {
+              "id": "role:source",
+              "kind": "group",
+              "label": "source",
+              "hash": "1a161338b7eb2ee9",
+              "review": "n/a"
+            },
+            {
+              "id": "file:module.yaml",
+              "kind": "artifact",
+              "label": "module.yaml",
+              "group": "role:manifest",
+              "source": [
+                "module.yaml"
+              ],
+              "data": {
+                "role": "manifest",
+                "sha256": "b0b1e9689469932d4caace7b6d789af233aaa2628c5b8b79dca7d76f5f693550",
+                "path": "module.yaml"
+              },
+              "hash": "65fd968672e8a3fc",
+              "review": "n/a"
+            },
+            {
+              "id": "file:src/fake_i2c.c",
+              "kind": "artifact",
+              "label": "src/fake_i2c.c",
+              "group": "role:source",
+              "source": [
+                "src/fake_i2c.c"
+              ],
+              "data": {
+                "role": "source",
+                "sha256": "bf2aaac72dea9b390d9892de9e2e9d80a4e155e42b6740da446a7e8872665fe6",
+                "path": "src/fake_i2c.c"
+              },
+              "hash": "88600761dcb462e0",
+              "review": "n/a"
+            },
+            {
+              "id": "role:records",
+              "kind": "group",
+              "label": "engine records",
+              "hash": "c59386ff6698a57b",
+              "review": "n/a"
+            },
+            {
+              "id": "file:module.lock.json",
+              "kind": "artifact",
+              "label": "module.lock.json",
+              "group": "role:records",
+              "tags": [
+                "record"
+              ],
+              "data": {
+                "role": "lock",
+                "sha256": "sha256:95a20d498f9d16b90dc562648dae7bb634eb46a11091a7c240b5a198aaa114c1",
+                "path": "module.lock.json"
+              },
+              "hash": "9f755b4a524432b8",
+              "review": "n/a"
+            }
+          ],
+          "edges": []
+        }
+      ],
+      "defaultFacet": "overview"
+    },
+    "prod": {
+      "id": "prod",
+      "title": "Mini product",
+      "kind": "repo",
+      "layer": "product",
+      "summary": "Composes the platform into a product.",
+      "repo": "prod",
+      "origin": "content",
+      "path": "prod",
+      "parent": "workspace",
+      "children": [
+        "prod.app"
+      ],
+      "provides": [],
+      "requires": [],
+      "implements": [],
+      "artifacts": [
+        {
+          "role": "manifest",
+          "path": "module.yaml",
+          "sha256": "2f1036f3171ab558412677df1f3a054aee578a6b89bdaced2437b753622c1cc0"
+        },
+        {
+          "role": "requirements",
+          "path": "requirements.yaml",
+          "sha256": "bd3b269df64c9488ff0275ac712bba1987267e6885b767625c5eb024ced00c96"
+        }
+      ],
+      "hash": "sha256:b3494fe1331712476ee6abff14313dac410291cd09a3cd7e89245cfa398ca61c",
+      "closure": "sha256:ebc48c5ae0e31626ec8756726b7bf4b9ed3c4b6021c734a5deba724a204aff62",
+      "requirements": [
+        {
+          "id": "APP-REQ-001",
+          "title": "Show temperature",
+          "text": "The product shall show the current temperature."
+        }
+      ],
+      "tests": [],
+      "verify": [],
+      "status": "none",
+      "entries": [],
+      "approved": false,
+      "sinceApproval": null,
+      "facets": [
+        {
+          "id": "overview",
+          "viewpoint": "overview",
+          "title": "Overview",
+          "summary": "Structure and context: child modules and interface wiring (derived).",
+          "derived": true,
+          "direction": "RIGHT",
+          "nodes": [
+            {
+              "id": "mod:prod.app",
+              "kind": "module",
+              "label": "App",
+              "detail": "Composition root: wires the driver to the host bus.",
+              "module": "prod.app",
+              "status": "none",
+              "data": {
+                "kind": "app",
+                "layer": "product"
+              },
+              "hash": "d5028ca5b251d1e4",
+              "review": "n/a"
+            },
+            {
+              "id": "iface:plat.drv#sensor_api",
+              "kind": "interface",
+              "label": "sensor_api",
+              "detail": "Temperature in centi-degrees.",
+              "module": "plat.drv",
+              "tags": [
+                "external"
+              ],
+              "data": {
+                "ref": "plat.drv#sensor_api",
+                "operations": [
+                  {
+                    "name": "sensor_read",
+                    "signature": "int sensor_read(int* out)"
+                  }
+                ]
+              },
+              "hash": "da3399bf0e143847",
+              "review": "n/a"
+            }
+          ],
+          "edges": [
+            {
+              "id": "mod:prod.app>iface:plat.drv#sensor_api:uses",
+              "from": "mod:prod.app",
+              "to": "iface:plat.drv#sensor_api",
+              "kind": "uses",
+              "label": "sensor"
+            }
+          ]
+        },
+        {
+          "id": "requirements",
+          "viewpoint": "requirements",
+          "title": "Requirements & traceability",
+          "summary": "Requirements, their parents and the tests that verify them (derived).",
+          "derived": true,
+          "direction": "DOWN",
+          "nodes": [
+            {
+              "id": "req:APP-REQ-001",
+              "kind": "requirement",
+              "label": "APP-REQ-001: Show temperature",
+              "detail": "The product shall show the current temperature.",
+              "data": {
+                "text": "The product shall show the current temperature.",
+                "module": "prod"
+              },
+              "hash": "e20ff3fc0663af69",
+              "review": "n/a"
+            },
+            {
+              "id": "req:DRV-REQ-001",
+              "kind": "requirement",
+              "label": "DRV-REQ-001: Read temperature",
+              "detail": "The driver shall return temperature in centi-degrees.",
+              "module": "plat.drv",
+              "tags": [
+                "external"
+              ],
+              "data": {
+                "text": "The driver shall return temperature in centi-degrees.",
+                "parent": "APP-REQ-001",
+                "module": "plat.drv"
+              },
+              "hash": "78b245ab8ba9de3d",
+              "review": "n/a"
+            }
+          ],
+          "edges": [
+            {
+              "id": "req:DRV-REQ-001>req:APP-REQ-001:traces",
+              "from": "req:DRV-REQ-001",
+              "to": "req:APP-REQ-001",
+              "kind": "traces"
+            }
+          ]
+        },
+        {
+          "id": "anatomy",
+          "viewpoint": "anatomy",
+          "title": "Anatomy (files)",
+          "summary": "Artifact files by role with content hashes (derived).",
+          "derived": true,
+          "direction": "DOWN",
+          "nodes": [
+            {
+              "id": "role:manifest",
+              "kind": "group",
+              "label": "manifest",
+              "hash": "e8bde0cbcea5de22",
+              "review": "n/a"
+            },
+            {
+              "id": "role:requirements",
+              "kind": "group",
+              "label": "requirements",
+              "hash": "c6e3a7bb8c757731",
+              "review": "n/a"
+            },
+            {
+              "id": "file:module.yaml",
+              "kind": "artifact",
+              "label": "module.yaml",
+              "group": "role:manifest",
+              "source": [
+                "module.yaml"
+              ],
+              "data": {
+                "role": "manifest",
+                "sha256": "2f1036f3171ab558412677df1f3a054aee578a6b89bdaced2437b753622c1cc0",
+                "path": "module.yaml"
+              },
+              "hash": "65fd968672e8a3fc",
+              "review": "n/a"
+            },
+            {
+              "id": "file:requirements.yaml",
+              "kind": "artifact",
+              "label": "requirements.yaml",
+              "group": "role:requirements",
+              "source": [
+                "requirements.yaml"
+              ],
+              "data": {
+                "role": "requirements",
+                "sha256": "bd3b269df64c9488ff0275ac712bba1987267e6885b767625c5eb024ced00c96",
+                "path": "requirements.yaml"
+              },
+              "hash": "75fcf2ec574d8503",
+              "review": "n/a"
+            },
+            {
+              "id": "role:records",
+              "kind": "group",
+              "label": "engine records",
+              "hash": "c59386ff6698a57b",
+              "review": "n/a"
+            },
+            {
+              "id": "file:module.lock.json",
+              "kind": "artifact",
+              "label": "module.lock.json",
+              "group": "role:records",
+              "tags": [
+                "record"
+              ],
+              "data": {
+                "role": "lock",
+                "sha256": "sha256:b3494fe1331712476ee6abff14313dac410291cd09a3cd7e89245cfa398ca61c",
+                "path": "module.lock.json"
+              },
+              "hash": "9f755b4a524432b8",
+              "review": "n/a"
+            }
+          ],
+          "edges": []
+        },
+        {
+          "id": "deliverables",
+          "viewpoint": "deliverables",
+          "title": "Deliverables & records",
+          "summary": "What this repo ships (artifacts with role deliverable) and its record trail: releases, versions, reports, approvals, travelers (derived).",
+          "derived": true,
+          "direction": "RIGHT",
+          "nodes": [
+            {
+              "id": "ships",
+              "kind": "group",
+              "label": "Ships",
+              "detail": "Artifacts with role `deliverable` in this repo's modules.",
+              "hash": "c93aafd05879471f",
+              "review": "n/a"
+            },
+            {
+              "id": "records",
+              "kind": "group",
+              "label": "Records",
+              "hash": "25a9a49ce30e239d",
+              "review": "n/a"
+            },
+            {
+              "id": "approvals",
+              "kind": "data",
+              "label": "approvals: 0 of 2 modules",
+              "group": "records",
+              "style": {
+                "icon": "shield"
+              },
+              "detail": "No module approved yet.",
+              "data": {
+                "approved": []
+              },
+              "hash": "ea8b5f8560a4f7e6",
+              "review": "n/a"
+            },
+            {
+              "id": "travelers",
+              "kind": "data",
+              "label": "travelers: 0 of 2 modules",
+              "group": "records",
+              "style": {
+                "icon": "file"
+              },
+              "detail": "No verification records yet.",
+              "data": {
+                "modules": []
+              },
+              "hash": "50b38a98463f2726",
+              "review": "n/a"
+            }
+          ],
+          "edges": []
+        }
+      ],
+      "defaultFacet": "overview"
+    },
+    "prod.app": {
+      "id": "prod.app",
+      "title": "App",
+      "kind": "app",
+      "layer": "product",
+      "summary": "Composition root: wires the driver to the host bus.",
+      "repo": "prod",
+      "origin": "content",
+      "path": "prod/app",
+      "parent": "prod",
+      "children": [],
+      "provides": [],
+      "requires": [
+        {
+          "interface": "plat.drv#sensor_api",
+          "as": "sensor",
+          "resolved": true
+        }
+      ],
+      "implements": [],
+      "artifacts": [
+        {
+          "role": "facets",
+          "path": "facets/main.facet.yaml",
+          "sha256": "0ece5fc22c5810fc5d079085daffe1de3fd60d448f294fdc3fc4b88be4f3973e"
+        },
+        {
+          "role": "manifest",
+          "path": "module.yaml",
+          "sha256": "839ea4a59a6fd98e99f8a7662020a10ed98332e14deb9f46aba5fbc23d6627e6"
+        },
+        {
+          "role": "source",
+          "path": "src/main.c",
+          "sha256": "2ad75d95660563887d8d3f1d0ae1dcf18c2379cbd83a5c72f5ab276351ee6949"
+        }
+      ],
+      "hash": "sha256:fc97063fa21c91b34dca768ce8003ae2ab100ec1d3574ccd6a133b99597dd231",
+      "closure": "sha256:6ae597206283379d03bbabf7fe60fb8af48e65d595c1ff5c459bde766fed45bc",
+      "requirements": [],
+      "tests": [],
+      "verify": [],
+      "status": "none",
+      "entries": [],
+      "approved": false,
+      "sinceApproval": null,
+      "facets": [
+        {
+          "id": "main",
+          "viewpoint": "runtime",
+          "title": "Main loop",
+          "derived": false,
+          "direction": "RIGHT",
+          "nodes": [
+            {
+              "id": "boot",
+              "kind": "start",
+              "label": "Boot",
+              "hash": "c80a07789bbf7619",
+              "review": "new"
+            },
+            {
+              "id": "drv",
+              "kind": "module",
+              "label": "Sensor driver",
+              "hash": "e84f173ab9a7e3bf",
+              "review": "new",
+              "module": "plat.drv",
+              "status": "unverified"
+            },
+            {
+              "id": "show",
+              "kind": "step",
+              "label": "Show value",
+              "hash": "ae9fbb77e7b98707",
+              "review": "new"
+            }
+          ],
+          "edges": [
+            {
+              "id": "e1",
+              "from": "boot",
+              "to": "drv",
+              "kind": "flow"
+            },
+            {
+              "id": "e2",
+              "from": "drv",
+              "to": "show",
+              "kind": "data",
+              "label": "centi-degrees"
+            }
+          ]
+        },
+        {
+          "id": "overview",
+          "viewpoint": "overview",
+          "title": "Overview",
+          "summary": "Structure and context: child modules and interface wiring (derived).",
+          "derived": true,
+          "direction": "RIGHT",
+          "nodes": [
+            {
+              "id": "self",
+              "kind": "module",
+              "label": "App",
+              "detail": "Composition root: wires the driver to the host bus.",
+              "status": "none",
+              "data": {
+                "kind": "app",
+                "layer": "product"
+              },
+              "hash": "75e8d063e9dea767",
+              "review": "n/a"
+            },
+            {
+              "id": "iface:plat.drv#sensor_api",
+              "kind": "interface",
+              "label": "sensor_api",
+              "detail": "Temperature in centi-degrees.",
+              "module": "plat.drv",
+              "tags": [
+                "required",
+                "external"
+              ],
+              "data": {
+                "ref": "plat.drv#sensor_api",
+                "operations": [
+                  {
+                    "name": "sensor_read",
+                    "signature": "int sensor_read(int* out)"
+                  }
+                ]
+              },
+              "hash": "da3399bf0e143847",
+              "review": "n/a"
+            }
+          ],
+          "edges": [
+            {
+              "id": "self>iface:plat.drv#sensor_api:uses",
+              "from": "self",
+              "to": "iface:plat.drv#sensor_api",
+              "kind": "uses",
+              "label": "sensor"
+            }
+          ]
+        },
+        {
+          "id": "interfaces",
+          "viewpoint": "interfaces",
+          "title": "Interfaces (ICD)",
+          "summary": "Interfaces provided, required and implemented, with operations (derived).",
+          "derived": true,
+          "direction": "RIGHT",
+          "nodes": [
+            {
+              "id": "self",
+              "kind": "module",
+              "label": "App",
+              "detail": "Composition root: wires the driver to the host bus.",
+              "status": "none",
+              "data": {
+                "kind": "app",
+                "layer": "product"
+              },
+              "hash": "75e8d063e9dea767",
+              "review": "n/a"
+            },
+            {
+              "id": "iface:plat.drv#sensor_api",
+              "kind": "interface",
+              "label": "sensor_api",
+              "detail": "Temperature in centi-degrees.\n\n- `int sensor_read(int* out)`",
+              "module": "plat.drv",
+              "tags": [
+                "required",
+                "external"
+              ],
+              "data": {
+                "ref": "plat.drv#sensor_api",
+                "operations": [
+                  {
+                    "name": "sensor_read",
+                    "signature": "int sensor_read(int* out)"
+                  }
+                ]
+              },
+              "hash": "38be84a7dc7ee68f",
+              "review": "n/a"
+            }
+          ],
+          "edges": [
+            {
+              "id": "self>iface:plat.drv#sensor_api:uses",
+              "from": "self",
+              "to": "iface:plat.drv#sensor_api",
+              "kind": "uses",
+              "label": "sensor"
+            }
+          ]
+        },
+        {
+          "id": "anatomy",
+          "viewpoint": "anatomy",
+          "title": "Anatomy (files)",
+          "summary": "Artifact files by role with content hashes (derived).",
+          "derived": true,
+          "direction": "DOWN",
+          "nodes": [
+            {
+              "id": "role:manifest",
+              "kind": "group",
+              "label": "manifest",
+              "hash": "e8bde0cbcea5de22",
+              "review": "n/a"
+            },
+            {
+              "id": "role:source",
+              "kind": "group",
+              "label": "source",
+              "hash": "1a161338b7eb2ee9",
+              "review": "n/a"
+            },
+            {
+              "id": "role:facets",
+              "kind": "group",
+              "label": "facets",
+              "hash": "790130449f81cb1a",
+              "review": "n/a"
+            },
+            {
+              "id": "file:facets/main.facet.yaml",
+              "kind": "artifact",
+              "label": "facets/main.facet.yaml",
+              "group": "role:facets",
+              "source": [
+                "facets/main.facet.yaml"
+              ],
+              "data": {
+                "role": "facets",
+                "sha256": "0ece5fc22c5810fc5d079085daffe1de3fd60d448f294fdc3fc4b88be4f3973e",
+                "path": "facets/main.facet.yaml"
+              },
+              "hash": "5fbc555fb1e19b3c",
+              "review": "n/a"
+            },
+            {
+              "id": "file:module.yaml",
+              "kind": "artifact",
+              "label": "module.yaml",
+              "group": "role:manifest",
+              "source": [
+                "module.yaml"
+              ],
+              "data": {
+                "role": "manifest",
+                "sha256": "839ea4a59a6fd98e99f8a7662020a10ed98332e14deb9f46aba5fbc23d6627e6",
+                "path": "module.yaml"
+              },
+              "hash": "65fd968672e8a3fc",
+              "review": "n/a"
+            },
+            {
+              "id": "file:src/main.c",
+              "kind": "artifact",
+              "label": "src/main.c",
+              "group": "role:source",
+              "source": [
+                "src/main.c"
+              ],
+              "data": {
+                "role": "source",
+                "sha256": "2ad75d95660563887d8d3f1d0ae1dcf18c2379cbd83a5c72f5ab276351ee6949",
+                "path": "src/main.c"
+              },
+              "hash": "ebe6e3cf17b79838",
+              "review": "n/a"
+            },
+            {
+              "id": "role:records",
+              "kind": "group",
+              "label": "engine records",
+              "hash": "c59386ff6698a57b",
+              "review": "n/a"
+            },
+            {
+              "id": "file:module.lock.json",
+              "kind": "artifact",
+              "label": "module.lock.json",
+              "group": "role:records",
+              "tags": [
+                "record"
+              ],
+              "data": {
+                "role": "lock",
+                "sha256": "sha256:fc97063fa21c91b34dca768ce8003ae2ab100ec1d3574ccd6a133b99597dd231",
+                "path": "module.lock.json"
+              },
+              "hash": "9f755b4a524432b8",
+              "review": "n/a"
+            }
+          ],
+          "edges": []
+        }
+      ],
+      "defaultFacet": "main"
+    },
+    "workspace": {
+      "id": "workspace",
+      "title": "Mini fixture workspace",
+      "kind": "workspace",
+      "layer": "workspace",
+      "summary": "Two repos, a HAL interface, a driver, a port and a product app.",
+      "repo": null,
+      "origin": "workspace",
+      "path": "",
+      "parent": null,
+      "children": [
+        "plat",
+        "prod"
+      ],
+      "provides": [],
+      "requires": [],
+      "implements": [],
+      "artifacts": [
+        {
+          "role": "manifest",
+          "path": "devkit.workspace.yaml",
+          "sha256": "890cce293ed2d1a1a6545e29a37d1801ec5e6625da72ff26e33069fa154229cf"
+        },
+        {
+          "role": "facets",
+          "path": "facets/context.facet.yaml",
+          "sha256": "3094300cc84fce9e4d9ad12de899325bcd8a21173da9674f3ee04be7169f74f2"
+        }
+      ],
+      "hash": "sha256:dbb385aa89518f3df355ca70b399a3af7b77048cd37b6b08ee7962d8f22a042a",
+      "closure": "sha256:5be541ec96900fc0aad352d71c348081bdf08b82f49a7f9de9771675b897d059",
+      "requirements": [],
+      "tests": [],
+      "verify": [],
+      "status": "none",
+      "entries": [],
+      "approved": false,
+      "sinceApproval": null,
+      "facets": [
+        {
+          "id": "context",
+          "viewpoint": "overview",
+          "title": "System context",
+          "derived": false,
+          "direction": "RIGHT",
+          "nodes": [
+            {
+              "id": "user",
+              "kind": "actor",
+              "label": "Operator",
+              "hash": "ab24cad81c424131",
+              "review": "new"
+            },
+            {
+              "id": "prod",
+              "kind": "module",
+              "label": "Product",
+              "hash": "0f7aec90a982a8cf",
+              "review": "new",
+              "module": "prod",
+              "status": "none"
+            }
+          ],
+          "edges": [
+            {
+              "id": "e1",
+              "from": "user",
+              "to": "prod",
+              "kind": "uses"
+            }
+          ]
+        },
+        {
+          "id": "overview",
+          "viewpoint": "overview",
+          "title": "Overview",
+          "summary": "Structure and context: child modules and interface wiring (derived).",
+          "derived": true,
+          "direction": "RIGHT",
+          "nodes": [
+            {
+              "id": "mod:plat",
+              "kind": "module",
+              "label": "Mini platform",
+              "detail": "Shared HAL, drivers and ports.",
+              "module": "plat",
+              "status": "none",
+              "data": {
+                "kind": "repo",
+                "layer": "platform"
+              },
+              "hash": "f9f2d233b13ae459",
+              "review": "n/a"
+            },
+            {
+              "id": "mod:prod",
+              "kind": "module",
+              "label": "Mini product",
+              "detail": "Composes the platform into a product.",
+              "module": "prod",
+              "status": "none",
+              "data": {
+                "kind": "repo",
+                "layer": "product"
+              },
+              "hash": "a6a14d7bbc330c6b",
+              "review": "n/a"
+            }
+          ],
+          "edges": [
+            {
+              "id": "mod:prod>mod:plat:uses",
+              "from": "mod:prod",
+              "to": "mod:plat",
+              "kind": "uses",
+              "label": "sensor_api"
+            }
+          ]
+        },
+        {
+          "id": "anatomy",
+          "viewpoint": "anatomy",
+          "title": "Anatomy (files)",
+          "summary": "Artifact files by role with content hashes (derived).",
+          "derived": true,
+          "direction": "DOWN",
+          "nodes": [
+            {
+              "id": "role:manifest",
+              "kind": "group",
+              "label": "manifest",
+              "hash": "e8bde0cbcea5de22",
+              "review": "n/a"
+            },
+            {
+              "id": "role:facets",
+              "kind": "group",
+              "label": "facets",
+              "hash": "790130449f81cb1a",
+              "review": "n/a"
+            },
+            {
+              "id": "file:devkit.workspace.yaml",
+              "kind": "artifact",
+              "label": "devkit.workspace.yaml",
+              "group": "role:manifest",
+              "source": [
+                "devkit.workspace.yaml"
+              ],
+              "data": {
+                "role": "manifest",
+                "sha256": "890cce293ed2d1a1a6545e29a37d1801ec5e6625da72ff26e33069fa154229cf",
+                "path": "devkit.workspace.yaml"
+              },
+              "hash": "eb3bcc3ce156993e",
+              "review": "n/a"
+            },
+            {
+              "id": "file:facets/context.facet.yaml",
+              "kind": "artifact",
+              "label": "facets/context.facet.yaml",
+              "group": "role:facets",
+              "source": [
+                "facets/context.facet.yaml"
+              ],
+              "data": {
+                "role": "facets",
+                "sha256": "3094300cc84fce9e4d9ad12de899325bcd8a21173da9674f3ee04be7169f74f2",
+                "path": "facets/context.facet.yaml"
+              },
+              "hash": "835da5a56354cac8",
+              "review": "n/a"
+            }
+          ],
+          "edges": []
+        },
+        {
+          "id": "system",
+          "viewpoint": "system",
+          "title": "System",
+          "summary": "The whole workspace on one canvas: repos, their containers and modules, wired by the interfaces they use (derived).",
+          "derived": true,
+          "direction": "RIGHT",
+          "nodes": [
+            {
+              "id": "box:plat",
+              "kind": "group",
+              "label": "Mini platform",
+              "module": "plat",
+              "status": "none",
+              "data": {
+                "kind": "repo",
+                "layer": "platform",
+                "repo": true,
+                "provides": [],
+                "requires": [],
+                "implements": [],
+                "tests": {
+                  "pass": 0,
+                  "total": 0
+                }
+              },
+              "hash": "b6db6f896820f4de",
+              "review": "n/a"
+            },
+            {
+              "id": "mod:plat.drv",
+              "kind": "module",
+              "detail": "Reads a temperature sensor over I2C.",
+              "label": "Sensor driver",
+              "module": "plat.drv",
+              "status": "unverified",
+              "group": "box:plat",
+              "data": {
+                "kind": "driver",
+                "layer": "platform",
+                "provides": [
+                  "sensor_api"
+                ],
+                "requires": [
+                  "plat.hal#i2c_bus"
+                ],
+                "implements": [],
+                "tests": {
+                  "pass": 0,
+                  "total": 3
+                }
+              },
+              "hash": "04a4d9c40a85ab15",
+              "review": "n/a"
+            },
+            {
+              "id": "mod:plat.hal",
+              "kind": "module",
+              "detail": "Abstract bus interfaces.",
+              "label": "HAL interfaces",
+              "module": "plat.hal",
+              "status": "none",
+              "group": "box:plat",
+              "data": {
+                "kind": "interface",
+                "layer": "platform",
+                "provides": [
+                  "i2c_bus"
+                ],
+                "requires": [],
+                "implements": [],
+                "tests": {
+                  "pass": 0,
+                  "total": 0
+                }
+              },
+              "hash": "28df6e0d966b3e9c",
+              "review": "n/a"
+            },
+            {
+              "id": "mod:plat.port",
+              "kind": "module",
+              "detail": "Implements the HAL on the host (fake bus).",
+              "label": "Host port",
+              "module": "plat.port",
+              "status": "none",
+              "group": "box:plat",
+              "data": {
+                "kind": "port",
+                "layer": "platform",
+                "provides": [],
+                "requires": [],
+                "implements": [
+                  "plat.hal#i2c_bus"
+                ],
+                "tests": {
+                  "pass": 0,
+                  "total": 0
+                }
+              },
+              "hash": "c05bdac1196b1f31",
+              "review": "n/a"
+            },
+            {
+              "id": "box:prod",
+              "kind": "group",
+              "label": "Mini product",
+              "module": "prod",
+              "status": "none",
+              "data": {
+                "kind": "repo",
+                "layer": "product",
+                "repo": true,
+                "provides": [],
+                "requires": [],
+                "implements": [],
+                "tests": {
+                  "pass": 0,
+                  "total": 0
+                }
+              },
+              "hash": "dadbcf5c7df9e4aa",
+              "review": "n/a"
+            },
+            {
+              "id": "mod:prod.app",
+              "kind": "module",
+              "detail": "Composition root: wires the driver to the host bus.",
+              "label": "App",
+              "module": "prod.app",
+              "status": "none",
+              "group": "box:prod",
+              "data": {
+                "kind": "app",
+                "layer": "product",
+                "provides": [],
+                "requires": [
+                  "plat.drv#sensor_api"
+                ],
+                "implements": [],
+                "tests": {
+                  "pass": 0,
+                  "total": 0
+                }
+              },
+              "hash": "a4bef22dbab5ef98",
+              "review": "n/a"
+            }
+          ],
+          "edges": [
+            {
+              "id": "mod:plat.drv>mod:plat.port:uses",
+              "from": "mod:plat.drv",
+              "to": "mod:plat.port",
+              "kind": "uses",
+              "label": "i2c_bus"
+            },
+            {
+              "id": "mod:prod.app>mod:plat.drv:uses",
+              "from": "mod:prod.app",
+              "to": "mod:plat.drv",
+              "kind": "uses",
+              "label": "sensor_api"
+            }
+          ]
+        },
+        {
+          "id": "work",
+          "viewpoint": "work",
+          "title": "Work & releases",
+          "summary": "Releases, their work items and the modules they touch (derived).",
+          "derived": true,
+          "direction": "RIGHT",
+          "nodes": [
+            {
+              "id": "rel:R-0.1.0",
+              "kind": "release",
+              "label": "R-0.1.0: First release",
+              "detail": "Reliable readings.",
+              "status": "locked",
+              "data": {
+                "id": "R-0.1.0",
+                "title": "First release",
+                "status": "locked",
+                "locked_at": "2026-12-09T00:00:00Z",
+                "items": [
+                  "WI-0001",
+                  "WI-0002"
+                ],
+                "scope_hash": "sha256:e3d62055e3cc871d3c34577ce7fe6a5c4f406e9c733fa5f8c3dba12f7cf39b4f",
+                "goal": "Reliable readings.",
+                "repo": null
+              },
+              "hash": "5be6833e5ac53b19",
+              "review": "n/a"
+            },
+            {
+              "id": "wi:WI-0001",
+              "kind": "workitem",
+              "label": "WI-0001: Add CRC check",
+              "detail": "Validate CRC on reads.",
+              "status": "in_progress",
+              "data": {
+                "id": "WI-0001",
+                "title": "Add CRC check",
+                "type": "feature",
+                "status": "in_progress",
+                "release": "R-0.1.0",
+                "touches": [
+                  "plat.drv"
+                ],
+                "owner": "agent:worker",
+                "summary": "Validate CRC on reads.",
+                "thread": [
+                  {
+                    "at": "2026-12-10T10:00:00Z",
+                    "from": "orchestrator",
+                    "kind": "note",
+                    "text": "Please add CRC."
+                  },
+                  {
+                    "at": "2026-12-10T11:00:00Z",
+                    "from": "agent:worker",
+                    "kind": "question",
+                    "open": true,
+                    "text": "CRC-8 poly 0x31?"
+                  }
+                ],
+                "repo": null
+              },
+              "hash": "b0a0603d212131d5",
+              "review": "n/a"
+            },
+            {
+              "id": "wi:WI-0002",
+              "kind": "workitem",
+              "label": "WI-0002: Document bench setup",
+              "status": "planned",
+              "data": {
+                "id": "WI-0002",
+                "title": "Document bench setup",
+                "type": "chore",
+                "status": "planned",
+                "release": "R-0.1.0",
+                "touches": [
+                  "plat.drv",
+                  "prod.app"
+                ],
+                "repo": null
+              },
+              "hash": "9eb2dc76731f22bf",
+              "review": "n/a"
+            },
+            {
+              "id": "mod:plat.drv",
+              "kind": "module",
+              "label": "Sensor driver",
+              "detail": "Reads a temperature sensor over I2C.",
+              "module": "plat.drv",
+              "status": "unverified",
+              "data": {
+                "kind": "driver",
+                "layer": "platform"
+              },
+              "hash": "185768c612f2552f",
+              "review": "n/a"
+            },
+            {
+              "id": "mod:prod.app",
+              "kind": "module",
+              "label": "App",
+              "detail": "Composition root: wires the driver to the host bus.",
+              "module": "prod.app",
+              "status": "none",
+              "data": {
+                "kind": "app",
+                "layer": "product"
+              },
+              "hash": "fc981e8437218b91",
+              "review": "n/a"
+            }
+          ],
+          "edges": [
+            {
+              "id": "rel:R-0.1.0>wi:WI-0001:contains",
+              "from": "rel:R-0.1.0",
+              "to": "wi:WI-0001",
+              "kind": "contains"
+            },
+            {
+              "id": "rel:R-0.1.0>wi:WI-0002:contains",
+              "from": "rel:R-0.1.0",
+              "to": "wi:WI-0002",
+              "kind": "contains"
+            },
+            {
+              "id": "wi:WI-0001>mod:plat.drv:traces",
+              "from": "wi:WI-0001",
+              "to": "mod:plat.drv",
+              "kind": "traces",
+              "label": "touches"
+            },
+            {
+              "id": "wi:WI-0002>mod:plat.drv:traces",
+              "from": "wi:WI-0002",
+              "to": "mod:plat.drv",
+              "kind": "traces",
+              "label": "touches"
+            },
+            {
+              "id": "wi:WI-0002>mod:prod.app:traces",
+              "from": "wi:WI-0002",
+              "to": "mod:prod.app",
+              "kind": "traces",
+              "label": "touches"
+            }
+          ]
+        }
+      ],
+      "defaultFacet": "context"
+    }
+  },
+  "work": {
+    "items": [
+      {
+        "id": "WI-0001",
+        "title": "Add CRC check",
+        "type": "feature",
+        "status": "in_progress",
+        "release": "R-0.1.0",
+        "touches": [
+          "plat.drv"
+        ],
+        "owner": "agent:worker",
+        "summary": "Validate CRC on reads.",
+        "thread": [
+          {
+            "at": "2026-12-10T10:00:00Z",
+            "from": "orchestrator",
+            "kind": "note",
+            "text": "Please add CRC."
+          },
+          {
+            "at": "2026-12-10T11:00:00Z",
+            "from": "agent:worker",
+            "kind": "question",
+            "open": true,
+            "text": "CRC-8 poly 0x31?"
+          }
+        ],
+        "repo": null
+      },
+      {
+        "id": "WI-0002",
+        "title": "Document bench setup",
+        "type": "chore",
+        "status": "planned",
+        "release": "R-0.1.0",
+        "touches": [
+          "plat.drv",
+          "prod.app"
+        ],
+        "repo": null
+      }
+    ],
+    "releases": [
+      {
+        "id": "R-0.1.0",
+        "title": "First release",
+        "status": "locked",
+        "locked_at": "2026-12-09T00:00:00Z",
+        "items": [
+          "WI-0001",
+          "WI-0002"
+        ],
+        "scope_hash": "sha256:e3d62055e3cc871d3c34577ce7fe6a5c4f406e9c733fa5f8c3dba12f7cf39b4f",
+        "goal": "Reliable readings.",
+        "repo": null
+      }
+    ]
+  },
+  "diagnostics": [
+    {
+      "level": "info",
+      "code": "requirement-unverified",
+      "message": "APP-REQ-001 has no test verifying it",
+      "module": "prod"
+    }
+  ],
+  "feedback": []
+}

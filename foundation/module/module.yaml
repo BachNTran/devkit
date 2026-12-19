@@ -1,0 +1,10 @@
+devkit: 1
+id: foundation.module
+title: Module development philosophy
+kind: standard
+layer: foundation
+summary: What a module is, what it contains, how it is developed, and why an unchanged module is never re-tested.
+default_facet: workflow
+artifacts:
+  docs: [README.md]
+  facets: [facets/*]

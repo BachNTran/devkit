@@ -1,0 +1,12 @@
+id: WI-0001
+title: Add CRC check
+type: feature
+status: in_progress
+release: R-0.1.0
+touches: [plat.drv]
+owner: "agent:worker"
+summary: Validate CRC on reads.
+thread:
+  # the focused conversation
+  - { at: "2026-12-10T10:00:00Z", from: orchestrator, kind: note, text: "Please add CRC." }
+  - { at: "2026-12-10T11:00:00Z", from: "agent:worker", kind: question, open: true, text: "CRC-8 poly 0x31?" }

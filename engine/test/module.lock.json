@@ -1,0 +1,148 @@
+{
+  "devkit": 1,
+  "module": "engine.fixtures",
+  "hash": "sha256:dacfe337372b66dec1315507c43a0e8d8e087633bcc2da504a62b415d88d9fa6",
+  "closure": "sha256:0b11b82e116443a408f769b5638900f68ce3ea366add53184e1d6b58b88badd7",
+  "files": [
+    {
+      "path": "fixtures/mini.model.json",
+      "role": "fixtures",
+      "sha256": "01eac9eb8f821660fe9667031b1a93dfcbddcda836ec204f65c758b0cfaac5a8"
+    },
+    {
+      "path": "fixtures/mini/facets/context.facet.yaml",
+      "role": "fixtures",
+      "sha256": "97b46789e544259e8c0b035a5236fa53353b66565d9219977548970cc6288988"
+    },
+    {
+      "path": "fixtures/mini/plat/README.md",
+      "role": "fixtures",
+      "sha256": "ebf122e1f62bb6d64fd7cf2f455aea67a99c22aaf1ff96c4d3a1ae8838498618"
+    },
+    {
+      "path": "fixtures/mini/plat/drv/facets/runtime.facet.yaml",
+      "role": "fixtures",
+      "sha256": "335ad8b76ccae46a505f1fa2845bd2a68a7fae3077664e88afd72fa987410c96"
+    },
+    {
+      "path": "fixtures/mini/plat/drv/facets/runtime.md",
+      "role": "fixtures",
+      "sha256": "d812b9c3e4e410e5e3a898667a67e498bf0faa62ac1d43669289c4726a883f1a"
+    },
+    {
+      "path": "fixtures/mini/plat/drv/include/drv.h",
+      "role": "fixtures",
+      "sha256": "157b5600e8df37a2b21f56096577f34e85bef5e6547b1b16ad9e04ed7cef6007"
+    },
+    {
+      "path": "fixtures/mini/plat/drv/module.yaml",
+      "role": "fixtures",
+      "sha256": "141c56790a429262f5e37df40ff4796ae424656c8f09dc0f42db06096906b49f"
+    },
+    {
+      "path": "fixtures/mini/plat/drv/requirements.yaml",
+      "role": "fixtures",
+      "sha256": "08a0940ac0f809c4bea7fa13d77ee0704e3a53c6a0ec4f40ec5e1a56c74b2519"
+    },
+    {
+      "path": "fixtures/mini/plat/drv/src/drv.c",
+      "role": "fixtures",
+      "sha256": "eb293c4b32e346802daa585c58ac8a6a966b5b0f0b8e1286a8c7c7ed290c652a"
+    },
+    {
+      "path": "fixtures/mini/plat/drv/test/README.md",
+      "role": "fixtures",
+      "sha256": "686da958c2f302cdca54bc702b1fa9307a9d8702381e9e5b339ac14fc7217469"
+    },
+    {
+      "path": "fixtures/mini/plat/drv/test/run.mjs",
+      "role": "fixtures",
+      "sha256": "6056eab3ddb3aae898391ee51d457ba10cc173526012ffae8ea48f148ef5c812"
+    },
+    {
+      "path": "fixtures/mini/plat/drv/testplan.yaml",
+      "role": "fixtures",
+      "sha256": "fd8579aef9d0a49b3ab9f3d16c1130a761df5dc518ddef44e0a9191911d9194c"
+    },
+    {
+      "path": "fixtures/mini/plat/hal/i2c.h",
+      "role": "fixtures",
+      "sha256": "a3dd840bd1ea6f65f08093372ecfe26cb78c92cc08835eae944d49635446abb2"
+    },
+    {
+      "path": "fixtures/mini/plat/hal/module.yaml",
+      "role": "fixtures",
+      "sha256": "e80bc45cb406e6b50c9bee461821d40ae05082bae7a7f9fcc053eb1f4acd6800"
+    },
+    {
+      "path": "fixtures/mini/plat/module.yaml",
+      "role": "fixtures",
+      "sha256": "a5367adc2f00c5e7f76e9962e05b7f193ad41e84ebc155c45acfc8c4f063e389"
+    },
+    {
+      "path": "fixtures/mini/plat/port/module.yaml",
+      "role": "fixtures",
+      "sha256": "0e0c120dd31d3b0d33a15e47bcce2891b6079b008bb3ad9b4cebafb0d14ce4c0"
+    },
+    {
+      "path": "fixtures/mini/plat/port/src/fake_i2c.c",
+      "role": "fixtures",
+      "sha256": "bf2aaac72dea9b390d9892de9e2e9d80a4e155e42b6740da446a7e8872665fe6"
+    },
+    {
+      "path": "fixtures/mini/prod/app/facets/main.facet.yaml",
+      "role": "fixtures",
+      "sha256": "ae6d2e42603e317682c8674029003e4bd1d38024842915759293393b91d86ff4"
+    },
+    {
+      "path": "fixtures/mini/prod/app/module.yaml",
+      "role": "fixtures",
+      "sha256": "6fa9e0b75699f8ef43d78d38b889fda2a49c8e2d66b1bb5aab050ccc1731b36c"
+    },
+    {
+      "path": "fixtures/mini/prod/app/src/main.c",
+      "role": "fixtures",
+      "sha256": "2ad75d95660563887d8d3f1d0ae1dcf18c2379cbd83a5c72f5ab276351ee6949"
+    },
+    {
+      "path": "fixtures/mini/prod/module.yaml",
+      "role": "fixtures",
+      "sha256": "c38b2d5ebcf1759dc3ecbd6e263161e7c41252fc80c65c28c0d5b4489dd77314"
+    },
+    {
+      "path": "fixtures/mini/prod/requirements.yaml",
+      "role": "fixtures",
+      "sha256": "bd3b269df64c9488ff0275ac712bba1987267e6885b767625c5eb024ced00c96"
+    },
+    {
+      "path": "fixtures/mini/devkit.workspace.yaml",
+      "role": "fixtures",
+      "sha256": "bd08a7d58c34820db8586bbc59645bf0764c7af6f76b3ffafdc8cd99f81ecbf4"
+    },
+    {
+      "path": "fixtures/mini/work/items/WI-0001.yaml",
+      "role": "fixtures",
+      "sha256": "8bcbe58b33523a382ffdcde9124995369216f5ea85ac922369d3d3e4fe2fb46d"
+    },
+    {
+      "path": "fixtures/mini/work/items/WI-0002.yaml",
+      "role": "fixtures",
+      "sha256": "e9b8dc4a769d5d83270b7a0fd56835509a4115b8f4a520c832e2b66f39bf36f1"
+    },
+    {
+      "path": "fixtures/mini/work/releases/R-0.1.0.yaml",
+      "role": "fixtures",
+      "sha256": "1cfaa0b07207ba6aa00dbdc4aeba2c57591ab6c2fc80eed781b0e6ba72b71252"
+    },
+    {
+      "path": "helpers.ts",
+      "role": "source",
+      "sha256": "195b9513189cd607dd9f3b81ac2b308073496f4ed64a0234e7f2eed81ccf9f75"
+    },
+    {
+      "path": "module.yaml",
+      "role": "manifest",
+      "sha256": "5a77f4ccc55bd6f2e1e77d71010deff36db0cd9aafd8183d1c495bed6b06cccf"
+    }
+  ]
+}

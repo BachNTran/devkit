@@ -1,0 +1,41 @@
+devkit: 1
+id: engine.api
+title: HTTP API
+kind: service
+layer: platform
+summary: JSON API, change events and static viewer hosting on node:http.
+language: typescript
+provides:
+  - id: http_api
+    title: Dev Kit HTTP API (own origin only, SPEC §4.3)
+    operations:
+      - { name: "GET /api/model", summary: The whole model }
+      - { name: "GET /api/modules/:id", summary: One ModuleView }
+      - { name: "GET /api/diagnostics", summary: Diagnostics only }
+      - { name: "GET /api/work/:id", summary: One work item with thread }
+      - { name: "GET /api/events", summary: "Server-Sent Events: `changed` after file changes (debounced 300 ms)" }
+      - { name: "POST /api/approve", signature: "{ module, scope?, by }", summary: Record an approval }
+      - { name: "POST /api/work/:id/thread", signature: "{ from, kind, text, open?, answers? }", summary: Append to a thread }
+      - { name: "PUT /api/modules/:id/facets/:facetId", signature: "FacetFile | FacetView (+ layout)", summary: Validate and write a facet }
+      - { name: "GET /api/file", signature: "?module=<id>&path=<artifact path>", summary: "One artifact, read-only, confined to the module's artifacts (SPEC §5.2)" }
+      - { name: "GET /api/editor", summary: "Where \"Open in editor\" goes: {configured, url?, root?, token?} (SPEC §5.3)" }
+      - { name: "GET /api/agents", summary: "Live agent status feed: {at, agents, releases} (SPEC §4.5); SSE event `agents` on change" }
+      - { name: "POST /api/agents", signature: "{ id, role?, item?, release?, doing?, state? }", summary: "Post an agent's status (SPEC §4.5)" }
+      - { name: "GET /api/chat", summary: "Chat threads with unread counts (SPEC §4.6); SSE event `chat` on change" }
+      - { name: "GET /api/chat/:agent", signature: "?since=<id>", summary: "One chat thread" }
+      - { name: "POST /api/chat/:agent", signature: "{ text, item? }", summary: "The owner writes to an agent" }
+      - { name: "POST /api/chat/:agent/read", summary: "Mark the thread read for the owner" }
+      - { name: "POST /api/import", signature: "{ url, id?, path?, branch? }", summary: "Clone a repo (main + submodules) into the workspace and add it (SPEC §1.3)" }
+requires:
+  - { interface: "engine.core#model_api", as: core }
+  - { interface: "engine.write#write_api", as: write }
+  - { interface: "engine.fixtures#mini_workspace", as: fixtures, summary: "Test-time only" }
+artifacts:
+  source: ["*.ts"]
+  requirements: [requirements.yaml]
+  testplan: [testplan.yaml]
+  tests: ["test/**/*"]
+verify:
+  - env: host
+    title: Vitest on the host (real sockets on 127.0.0.1)
+    run: node ../../scripts/devkit-tc.mjs .

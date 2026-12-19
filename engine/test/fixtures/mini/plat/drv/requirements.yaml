@@ -1,0 +1,8 @@
+requirements:
+  - id: DRV-REQ-001
+    title: Read temperature
+    text: The driver shall return temperature in centi-degrees.
+    parent: APP-REQ-001
+  - id: DRV-REQ-002
+    title: Report bus errors
+    text: The driver shall return non-zero on bus errors.

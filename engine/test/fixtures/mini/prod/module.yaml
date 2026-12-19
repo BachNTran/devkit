@@ -1,0 +1,8 @@
+devkit: 1
+id: prod
+title: Mini product
+kind: repo
+layer: product
+summary: Composes the platform into a product.
+artifacts:
+  requirements: [requirements.yaml]

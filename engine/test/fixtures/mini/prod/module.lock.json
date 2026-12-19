@@ -1,0 +1,18 @@
+{
+  "devkit": 1,
+  "module": "prod",
+  "hash": "sha256:b3494fe1331712476ee6abff14313dac410291cd09a3cd7e89245cfa398ca61c",
+  "closure": "sha256:ebc48c5ae0e31626ec8756726b7bf4b9ed3c4b6021c734a5deba724a204aff62",
+  "files": [
+    {
+      "path": "module.yaml",
+      "role": "manifest",
+      "sha256": "2f1036f3171ab558412677df1f3a054aee578a6b89bdaced2437b753622c1cc0"
+    },
+    {
+      "path": "requirements.yaml",
+      "role": "requirements",
+      "sha256": "bd3b269df64c9488ff0275ac712bba1987267e6885b767625c5eb024ced00c96"
+    }
+  ]
+}

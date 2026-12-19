@@ -1,0 +1,8 @@
+devkit: 1
+id: plat
+title: Mini platform
+kind: repo
+layer: platform
+summary: Shared HAL, drivers and ports.
+artifacts:
+  docs: [README.md]

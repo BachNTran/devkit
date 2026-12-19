@@ -1,0 +1,28 @@
+devkit: 1
+id: viewer
+title: Viewer
+kind: subsystem
+layer: platform
+summary: Infinite-canvas, drill-down, multi-facet diagram explorer that reads model.json.
+description: |
+  React + React Flow canvas. Everything is a module; every module has facets
+  (views); a block opens into the same kind of diagram one level deeper.
+
+  Reads **only** the engine's `model.json` (SPEC §5): baked into a single
+  self-contained `dist/index.html` (static build) or fetched from
+  `GET /api/model` with SSE refresh (live build).
+language: typescript
+default_facet: ui
+requires:
+  - { interface: "engine.core#model_api", as: model, summary: "reads model.json / GET /api/model" }
+artifacts:
+  source: [src/**/*.ts, src/**/*.tsx, src/**/*.css]
+  build: [package.json, package-lock.json, vite.config.ts, tsconfig.json, tsconfig.node.json, tailwind.config.js, postcss.config.js, index.html]
+  tests: [tools/shoot.py]
+  fakes: [tools/make_fixture.py]
+  docs: [README.md, NOTES.md]
+  facets: [facets/*]
+verify:
+  - env: browser
+    title: Headless Chrome screenshots + behaviour assertions
+    run: "DEVKIT_FIXTURE=1 npm run build && DEVKIT_DIST=dist-check python3 tools/shoot.py --checks"

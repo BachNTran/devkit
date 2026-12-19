@@ -1,0 +1,10 @@
+devkit: 1
+id: foundation.layers
+title: Layers and composition
+kind: standard
+layer: foundation
+summary: Foundation, platform, product — what may depend on what, and how the product's composition root injects interfaces.
+default_facet: layers
+artifacts:
+  docs: [README.md, tiers.svg, tiers.drawio]
+  facets: [facets/*]

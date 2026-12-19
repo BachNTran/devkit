@@ -1,0 +1,30 @@
+devkit: 1
+id: plat.drv
+title: Sensor driver
+kind: driver
+layer: platform
+summary: Reads a temperature sensor over I2C.
+language: c
+default_facet: runtime
+provides:
+  - id: sensor_api
+    summary: Temperature in centi-degrees.
+    operations:
+      - { name: sensor_read, signature: "int sensor_read(int* out)" }
+requires:
+  - { interface: "plat.hal#i2c_bus", as: bus, summary: Bus the sensor sits on }
+artifacts:
+  source: [src/*.c]
+  include: [include/*.h]
+  requirements: [requirements.yaml]
+  testplan: [testplan.yaml]
+  tests: [test/**/*]
+  facets: [facets/*]
+verify:
+  - env: host
+    title: Host tests
+    run: node test/run.mjs
+  - env: "hw:bench"
+    title: Bench check
+    manual: true
+    procedure: test/README.md

@@ -1,0 +1,9 @@
+devkit: 1
+id: context
+viewpoint: overview
+title: System context
+nodes:
+  - { id: user, kind: actor, label: Operator }
+  - { id: prod, kind: module, label: Product, module: prod }
+edges:
+  - { from: user, to: prod, kind: uses }

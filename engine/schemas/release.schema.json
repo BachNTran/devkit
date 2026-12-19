@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://devkit.invalid/schemas/v1/release.schema.json",
+  "title": "Dev Kit release (work/releases/<id>.yaml)",
+  "description": "SPEC §4. scope_hash = sha256 of sorted item ids joined by \"\\n\".",
+  "type": "object",
+  "required": [
+    "id",
+    "title",
+    "status",
+    "items"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._-]+$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "enum": [
+        "planning",
+        "locked",
+        "in_progress",
+        "released"
+      ]
+    },
+    "locked_at": {
+      "type": "string"
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9._-]+$"
+      }
+    },
+    "scope_hash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "goal": {
+      "type": "string"
+    }
+  }
+}

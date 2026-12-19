@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 560" width="1320" height="560" font-family="Inter, -apple-system, 'Segoe UI', system-ui, Roboto, 'Helvetica Neue', Arial, sans-serif">
+<title>Three tiers, each its own repo</title>
+<defs>
+<marker id="ah-read" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#5EEAD4"/></marker>
+<marker id="ah-write" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#D8C79A"/></marker>
+<marker id="ah-other" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#6E7C73"/></marker>
+<marker id="ah-sage" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#9CC5A8"/></marker>
+<marker id="ah-amber" viewBox="0 0 10 10" refX="9.2" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#F2B450"/></marker>
+</defs>
+<rect x="0" y="0" width="1320" height="560" fill="#0B0F0D"/>
+<rect x="30" y="110" width="420" height="410" rx="12" fill="#111613" stroke="#232C27" stroke-width="1.5"/>
+<text x="44" y="129.68" font-size="13" font-weight="700" fill="#8DA295" letter-spacing="0.2">Dev kit  (devkit/)</text>
+<rect x="920" y="110" width="370" height="410" rx="12" fill="#111613" stroke="#232C27" stroke-width="1.5"/>
+<text x="934" y="129.68" font-size="13" font-weight="700" fill="#8DA295" letter-spacing="0.2">Projects  (projects/)</text>
+<text x="30" y="38.4" font-size="24" font-weight="700" fill="#F0F5F1">Three tiers — each becomes its own repository</text>
+<text x="32" y="67.9" font-size="14" font-weight="400" fill="#8DA295">Dependencies point left. Today they are folders of one workspace.</text>
+<rect x="55" y="150" width="370" height="120" rx="10" fill="#1F3731" stroke="#5EEAD4" stroke-width="1.5"/>
+<text x="240" y="197.708" font-size="13" font-weight="700" fill="#F0F5F1" text-anchor="middle">Foundation</text>
+<text x="240" y="216.203" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">How we build: standards, rules, schemas. Owner</text>
+<text x="240" y="231.113" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">instructions land here.</text>
+<rect x="55" y="300" width="370" height="120" rx="10" fill="#28361D" stroke="#A3E635" stroke-width="1.5"/>
+<text x="240" y="347.708" font-size="13" font-weight="700" fill="#F0F5F1" text-anchor="middle">Platform</text>
+<text x="240" y="366.203" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">Engine (CLI, HTTP API, MCP), viewer, dev tools. Applies</text>
+<text x="240" y="381.113" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">the foundation.</text>
+<rect x="55" y="440" width="370" height="60" rx="10" fill="#161C19" stroke="#2B3530" stroke-width="1.5" stroke-dasharray="5 3"/>
+<text x="240" y="464.492" font-size="12" font-weight="700" fill="#F0F5F1" text-anchor="middle">Installed once per computer</text>
+<text x="240" y="483.169" font-size="11" font-weight="400" fill="#8DA295" text-anchor="middle">Claude Code runs off it for every project.</text>
+<rect x="520" y="230" width="330" height="150" rx="10" fill="#28361D" stroke="#A3E635" stroke-width="1.5"/>
+<text x="685" y="285.253" font-size="13" font-weight="700" fill="#F0F5F1" text-anchor="middle">Core  (core/)</text>
+<text x="685" y="303.748" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">A framework for doing a kind of work, e.g. the</text>
+<text x="685" y="318.658" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">firmware HAL, drivers, scheduler, ports. No</text>
+<text x="685" y="333.568" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">mission.</text>
+<rect x="945" y="150" width="320" height="110" rx="10" fill="#333020" stroke="#F2B450" stroke-width="1.5"/>
+<text x="1105" y="192.708" font-size="13" font-weight="700" fill="#F0F5F1" text-anchor="middle">thermo-alarm</text>
+<text x="1105" y="211.203" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">The mission: logic, configuration, composition</text>
+<text x="1105" y="226.113" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">root.</text>
+<rect x="945" y="300" width="320" height="110" rx="10" fill="#333020" stroke="#F2B450" stroke-width="1.5"/>
+<text x="1105" y="350.163" font-size="13" font-weight="700" fill="#F0F5F1" text-anchor="middle">next project</text>
+<text x="1105" y="368.658" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">May share the same core, or use none.</text>
+<path d="M240,270 L240,300" fill="none" stroke="#6E7C73" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-other)"/>
+<path d="M520,305 L450,305" fill="none" stroke="#6E7C73" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-other)"/>
+<path d="M945,205 L894,205 Q885,205 885,214 L885,261 Q885,270 876,270 L850,270" fill="none" stroke="#6E7C73" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-other)"/>
+<path d="M945,355 L892.5,355 Q885,355 885,347.5 L885,347.5 Q885,340 877.5,340 L850,340" fill="none" stroke="#6E7C73" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#ah-other)"/>
+<rect x="202.55" y="275.25" width="74.9" height="19.5" rx="8" fill="#0B0F0D" stroke="#232C27" stroke-width="1"/>
+<text x="240" y="288.45" font-size="10.5" fill="#AEBDB3" text-anchor="middle">applied by</text>
+<rect x="453.64" y="295.25" width="62.72" height="19.5" rx="8" fill="#0B0F0D" stroke="#232C27" stroke-width="1"/>
+<text x="485" y="308.45" font-size="10.5" fill="#AEBDB3" text-anchor="middle">runs off</text>
+<rect x="877.82" y="195.25" width="38.36" height="19.5" rx="8" fill="#0B0F0D" stroke="#232C27" stroke-width="1"/>
+<text x="897" y="208.45" font-size="10.5" fill="#AEBDB3" text-anchor="middle">uses</text>
+<rect x="892.82" y="345.25" width="38.36" height="19.5" rx="8" fill="#0B0F0D" stroke="#232C27" stroke-width="1"/>
+<text x="912" y="358.45" font-size="10.5" fill="#AEBDB3" text-anchor="middle">uses</text>
+</svg>

@@ -1,0 +1,12 @@
+node_modules/
+build/
+dist/
+dist-*/
+shots/
+.devkit/
+model.json
+!viewer/fixtures/model.json
+traveler.json
+*.draft.yaml
+feedback.yaml
+inbox.yaml

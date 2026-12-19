@@ -1,0 +1,11 @@
+devkit: 1
+id: main
+viewpoint: runtime
+title: Main loop
+nodes:
+  - { id: boot, kind: start, label: Boot }
+  - { id: drv, kind: module, label: Sensor driver, module: plat.drv }
+  - { id: show, kind: step, label: Show value }
+edges:
+  - { from: boot, to: drv, kind: flow }
+  - { from: drv, to: show, kind: data, label: centi-degrees }

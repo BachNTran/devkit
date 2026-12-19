@@ -1,0 +1,28 @@
+{
+  "devkit": 1,
+  "module": "foundation.review",
+  "hash": "sha256:fab83e7db5e49d6833d1f6d8a9c2ac80d08caa2bf61cd156e86275c84c91657c",
+  "closure": "sha256:3a63ce326b682edc08f88e0c4b702fb564d5e7e14eebc9aec12d96fe9a1e5bfc",
+  "files": [
+    {
+      "path": "README.md",
+      "role": "docs",
+      "sha256": "b1de56ded209d5b7b4e65cb9318bb6c4b7c5ee39f91135bb24826aa91c45c424"
+    },
+    {
+      "path": "facets/loop.facet.yaml",
+      "role": "facets",
+      "sha256": "47cdb43397b87793020398ead831f00924eba0f8beffd2584e4e58eb8aedaf01"
+    },
+    {
+      "path": "facets/loop.md",
+      "role": "facets",
+      "sha256": "ae827708b5d17add2fcb76f0655ef88e9024cf174370610f3c42e21b65b0fb9d"
+    },
+    {
+      "path": "module.yaml",
+      "role": "manifest",
+      "sha256": "4ee1123ee31cb84d916b9dc167d0065c17b2ab8db9965c7bf010275ee49c1179"
+    }
+  ]
+}

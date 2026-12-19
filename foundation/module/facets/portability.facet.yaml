@@ -1,0 +1,64 @@
+devkit: 1
+id: portability
+viewpoint: workflow
+title: Moving a module to another product
+summary: Copy the directory and its interface modules, wire it in the new composition root, and keep the host verification you already earned.
+direction: RIGHT
+nodes:
+  - id: start
+    kind: start
+    label: New product needs SHT3x
+    doc: facets/portability.md#start
+  - id: copy
+    kind: step
+    label: Copy module directory
+    doc: facets/portability.md#copy
+  - id: prereq
+    kind: step
+    label: Copy required interfaces
+    doc: facets/portability.md#prereq
+  - id: add
+    kind: step
+    label: Add to new workspace
+    doc: facets/portability.md#add
+  - id: wire
+    kind: step
+    label: Composer wires interfaces
+    module: foundation.layers
+    facet: "foundation.layers#injection"
+    doc: facets/portability.md#wire
+  - id: same
+    kind: decision
+    label: Hash comparison
+    doc: facets/portability.md#same
+  - id: host
+    kind: step
+    label: Host verification carries
+    doc: facets/portability.md#host
+  - id: edited
+    kind: step
+    label: Edited — re-verify all
+    doc: facets/portability.md#edited
+  - id: hwnew
+    kind: step
+    label: New hardware env
+    doc: facets/portability.md#hwnew
+  - id: unverified
+    kind: end
+    label: Unverified on new board
+    doc: facets/portability.md#unverified
+  - id: limit
+    kind: note
+    label: Open question
+    doc: facets/portability.md#limit
+edges:
+  - { from: start, to: copy, kind: flow }
+  - { from: copy, to: prereq, kind: flow }
+  - { from: prereq, to: add, kind: flow }
+  - { from: add, to: wire, kind: flow }
+  - { from: wire, to: same, kind: flow }
+  - { from: same, to: host, kind: flow, label: "yes" }
+  - { from: same, to: edited, kind: flow, label: "no" }
+  - { from: host, to: hwnew, kind: flow, label: then }
+  - { from: hwnew, to: unverified, kind: flow }
+  - { from: hwnew, to: limit, kind: uses }
