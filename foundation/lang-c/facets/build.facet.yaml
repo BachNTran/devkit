@@ -24,12 +24,10 @@ nodes:
   - id: req
     kind: step
     label: fw_require(fw.hal.i2c)
-    module: fw.hal.i2c
     doc: facets/build.md#req
   - id: kit
     kind: module
     label: fw.testkit
-    module: fw.testkit
     doc: facets/build.md#kit
   - id: exe
     kind: tool

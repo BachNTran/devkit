@@ -1,38 +1,38 @@
 {
   "devkit": 1,
   "module": "foundation.lang.c",
-  "hash": "sha256:9dd82d52cb1e26d846b86f6595fbe70256b19a20a5587570042974b5391c29ac",
-  "closure": "sha256:af2e1a902084933df4de4a1b004dcdf11c317d5e759a71f26435008852b5276f",
+  "hash": "sha256:ce103711947f567afa53a7ae67a5c85f16fee0d6d4314a9f7c3f78ff74aa78ff",
+  "closure": "sha256:61d8e2f9e0ad3cf3748c275e6ce0bbe626ddfe80bef76f9c1ce2bb9d3b374af3",
   "files": [
     {
       "path": "README.md",
       "role": "docs",
-      "sha256": "7d24d826697d64cfe4bb3be1a55390665e0bfb61f68a0f77f9af7851e2ad1034"
+      "sha256": "bd15423acf994978a9d9a7b089b33e0cbbd33609e6a9df3bdc2b4824e4df2755"
     },
     {
       "path": "facets/build.facet.yaml",
       "role": "facets",
-      "sha256": "7ac471468ddf5be06955a8f7920f32ce57c74f8de11c8b0f12c0e08924ed4d14"
+      "sha256": "22ea190d080a0213f1194dcba6f070c3d9df92c2bbac3e394bcc4fdbd8b5c228"
     },
     {
       "path": "facets/build.md",
       "role": "facets",
-      "sha256": "6949b47e86fecd71d53b3dc545c55ab9f61d7ab0eff36fe1c7a9a6e9dd565d89"
+      "sha256": "15229835d71fb7f5beb97b324a2aa18476cac152875fb8e4f298c155b25b09fb"
     },
     {
       "path": "facets/rules.facet.yaml",
       "role": "facets",
-      "sha256": "6182c07d4b3ad99f333beb6100528140af173df1343f48dc140cd2aeb653331f"
+      "sha256": "71ae4a4304a962258ea60de23fcb0714d2960c4c74621d4ff4e0812a6b871f1a"
     },
     {
       "path": "facets/rules.md",
       "role": "facets",
-      "sha256": "bbd6cfceed43b2956e216314f7128b4e1784fd246af4313d738780749a49e370"
+      "sha256": "e69bea67011ca14fb58a4f871e2cdc7c78b1b9668ec7ffc2bf4768cb587674f2"
     },
     {
       "path": "module.yaml",
       "role": "manifest",
-      "sha256": "992709e9daed86d1ccfddf2efc49e42b88fdcd60752b8d219a8fb5b32499a7ff"
+      "sha256": "e67741815f7b0a8087cb4309ad8d30b16111e4be012b9c6e7bb8802291a55d0d"
     }
   ]
 }

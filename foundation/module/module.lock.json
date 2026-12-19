@@ -1,18 +1,18 @@
 {
   "devkit": 1,
   "module": "foundation.module",
-  "hash": "sha256:cc6eef9e067e692f440fb03f8b90a0965bbd6bec54302fa0baf02e0da463e4f7",
-  "closure": "sha256:96396330b07c8b7d91de15c010d41e9a57c2b0262783980862e168208d4bcc90",
+  "hash": "sha256:c49a2b8c5c731c584a276589b0ea022f64d9b307e03c2d351d1ec873df4e3b9a",
+  "closure": "sha256:63e870403848b4d1c27a3d81d039dbcd70497c73946be487c35bffa44c687d96",
   "files": [
     {
       "path": "README.md",
       "role": "docs",
-      "sha256": "db2b40536df80efe9d9f182d12a2883611abccf0008985f585c4ec1d944c80e4"
+      "sha256": "0a959d8b9ed274d45eba460d9c0afd1ce53bf55fcd145b2cc3b3d1bb26906a2c"
     },
     {
       "path": "facets/portability.facet.yaml",
       "role": "facets",
-      "sha256": "49e2df611d7f070564f2bd4a3205215051beb323d185e6d1b0573f481c6c485b"
+      "sha256": "6ee879027fbee5bbf9604e2b348fdc106da8a2069b505a78e7728364c22e53e1"
     },
     {
       "path": "facets/portability.md",
@@ -22,37 +22,37 @@
     {
       "path": "facets/shape.facet.yaml",
       "role": "facets",
-      "sha256": "a3a67f06395c96d887364b427f51e1b63e6e2fba85276ef561e2574684527600"
+      "sha256": "65850d3e69525e8d41fc252762c854adb1ec08948def60bb63684c509dbc3ad4"
     },
     {
       "path": "facets/shape.md",
       "role": "facets",
-      "sha256": "a626daa6f45ec41da5c98815def910210ba86178308c6dfe06c11a971c67f380"
+      "sha256": "69bece6dfc6039d8a9916f89c7dc3d3bffcdaf6e54b052584222586960c5d6fe"
     },
     {
       "path": "facets/trust.facet.yaml",
       "role": "facets",
-      "sha256": "0171d356ed42ce325da5e61b609faf780f98e679b9bf13f84dcb7ca7be36acab"
+      "sha256": "1df4263fbfe0d55f5119629c51ac23ac38228587466800f4de3bc0dab32f4e1c"
     },
     {
       "path": "facets/trust.md",
       "role": "facets",
-      "sha256": "3640d3d433c33efa3f3044e973657b55926fcd3351d22a2684e12be420c8ff9d"
+      "sha256": "0813ae7d71338187c5d55e93e5ac57efc43d2ddd6480567729d21a083b310b54"
     },
     {
       "path": "facets/workflow.facet.yaml",
       "role": "facets",
-      "sha256": "ca13fcd2d9f826c501529c6d58f0183ba5bb8e67b7a4203c5207ae9893cdda50"
+      "sha256": "2e6dc0d3b9ea3bc9215e182b9e179facc46ba966a55d439e6744024e84db4a01"
     },
     {
       "path": "facets/workflow.md",
       "role": "facets",
-      "sha256": "2e55d2017c800e2ddb774056b0fab7505c052c49205364548653a3de27f71f05"
+      "sha256": "51144eb90262186889f54efb5f45f495f3432ee93d22b1e8b81a71705758f7a1"
     },
     {
       "path": "module.yaml",
       "role": "manifest",
-      "sha256": "472fbca1a67fd02688d53fc432cc7d496ecb08249984e46e7c03eb46b8405d66"
+      "sha256": "25836dbf4fca312f9c3ca2f22edba41f775adee4bb70fde1535afc8d69315caf"
     }
   ]
 }

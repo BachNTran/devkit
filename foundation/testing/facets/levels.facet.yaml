@@ -24,13 +24,11 @@ nodes:
     kind: artifact
     label: Fake i2c_bus
     group: g1
-    module: fw.hal.i2c
     doc: facets/levels.md#fake
   - id: kit
     kind: module
     label: Test kit
     group: g1
-    module: fw.testkit
     doc: facets/levels.md#kit
 
   - id: behave
@@ -42,13 +40,11 @@ nodes:
     kind: module
     label: Behavioural simulation
     group: g2
-    module: thermo.sim
     doc: facets/levels.md#sim
   - id: hostport
     kind: module
     label: Host port
     group: g2
-    module: fw.port.host
     doc: facets/levels.md#hostport
 
   - id: target

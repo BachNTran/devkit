@@ -1,38 +1,38 @@
 {
   "devkit": 1,
   "module": "engine.mcp",
-  "hash": "sha256:74a87f26e01a5587fe68ee527de4e9a8e7d908930194960ed27d219b9b238200",
-  "closure": "sha256:78e4ee65416c8fcf6d6cf7a0e99308c7ab8a7a092d20e52915038d48a1dc377b",
+  "hash": "sha256:3ea34247bda0c84b27a57d6ba13190a40c70fd78b5d069c4fd05c451a3e749b3",
+  "closure": "sha256:416fe7232fe7ec92a036d103c3b3b39f981778d2150c029512466eb1e3049a55",
   "files": [
     {
       "path": "facets/agent-session.facet.yaml",
       "role": "facets",
-      "sha256": "c0dc4294ce12d1ea35d8c3b379797d604ded03a26b3e6b8a488ef8a6893dd38d"
+      "sha256": "77209727033ca9ea8b8511f2916d99840ca47e53821bf873f285417739858249"
     },
     {
       "path": "facets/agent-session.md",
       "role": "facets",
-      "sha256": "b6509be60bab1ef31103a34674b1aab9a6f07985d1ba60eb84757dfb5369ae33"
+      "sha256": "cbc1c9b111556f6559ae1ad0c49a3dab3934bb6269186cd16fcf38bf3262453e"
     },
     {
       "path": "index.ts",
       "role": "source",
-      "sha256": "82a97400cec727073a951ebc460faab2c2a8eb0ec8d555e92b2f9f74739dd28d"
+      "sha256": "493d0523bcaf7d2c4a0306e24f0a70a62f1af5ed01073d032e588dc187fa5412"
     },
     {
       "path": "module.yaml",
       "role": "manifest",
-      "sha256": "6cc99750f5abd07f6c903433038fb9ce78ab9c04dddaa4a0efd1d7bc2fcd2b89"
+      "sha256": "2e06ff7bd546db5ffc1d8e6b2f061abea5d1881b5ebe111bab779dc7f66efd37"
     },
     {
       "path": "requirements.yaml",
       "role": "requirements",
-      "sha256": "2747a2461a621c13edf87c20040ca7ac9fee90e10b2496f8e30934f013b6fd44"
+      "sha256": "07cb339c3018ffe4b3a7eec9fece0f7be34cc09d9f80a32d41275bcd810b516f"
     },
     {
       "path": "test/mcp.test.ts",
       "role": "tests",
-      "sha256": "634a69903b8ab2d84e8c93e887c2d1ec2580f17d02bdf6247bfc3e6944ca0a91"
+      "sha256": "c160e0fa3b18be28dad259cb9d4cfbbadb2003b8b1abdbaa11cf0decc3cc942e"
     },
     {
       "path": "testplan.yaml",

@@ -64,7 +64,6 @@ nodes:
   - id: iface
     kind: module
     label: i2c_bus interface edited
-    module: fw.hal.i2c
     group: g-ripple
     doc: facets/trust.md#iface
   - id: dependants

@@ -1,18 +1,18 @@
 {
   "devkit": 1,
   "module": "foundation.layers",
-  "hash": "sha256:9d2bcfa94ea4760cf1fb8a62da18dda0519e67609b3e8a971385b2ca4b68330f",
-  "closure": "sha256:a96ab15e882843d3dea6617d2f895116f659db0ef4567caeff36604a6a089a1c",
+  "hash": "sha256:cf9cdc4be20c212f7bd0e99e648ded319baeb59412287886530c0538e01a1df0",
+  "closure": "sha256:ff11b0ce9aa10e40989a0b09eaf5072af0dae5bdab8f339dbc745eaa3c89b9af",
   "files": [
     {
       "path": "README.md",
       "role": "docs",
-      "sha256": "5edaa840b010bcc9b5c33b54f63b650ae24226a1a98ba758674d14f3c74fdf6b"
+      "sha256": "d9ce90f327315d43c4ff2958ed3bfb16a1444331ead47f3e0857e49a51108653"
     },
     {
       "path": "facets/injection.facet.yaml",
       "role": "facets",
-      "sha256": "0eb3f7cb9d9410f423d9822a91cc361822c92e6bc0dd9896d477e10427b30cfb"
+      "sha256": "bd13b02397731222a4ddbde23a1478149eda4db6ba70810f7c9b1eaa0fa927a4"
     },
     {
       "path": "facets/injection.md",
@@ -22,7 +22,7 @@
     {
       "path": "facets/layers.facet.yaml",
       "role": "facets",
-      "sha256": "525b76f504cf460dcb93424ec8f96d936096283334d646608412a1e820afbb83"
+      "sha256": "3c3b611a65237a0a5915c3c305b72f99fc47db1b1e00c1cc7bc5124bd615974f"
     },
     {
       "path": "facets/layers.md",
@@ -32,7 +32,7 @@
     {
       "path": "module.yaml",
       "role": "manifest",
-      "sha256": "098d66d04c59768ff0c011568fb7e0ad4374ebd1c352a6a39783721767531848"
+      "sha256": "a6e6ccd825d9c4523b10a6f6ade5ab9f25bdce5f88e851b2349a73e7eb2642a2"
     },
     {
       "path": "tiers.drawio",

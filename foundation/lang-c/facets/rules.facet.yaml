@@ -21,7 +21,6 @@ nodes:
     kind: interface
     label: C-2 Function-pointer interfaces
     group: g-api
-    module: fw.hal.i2c
     doc: facets/rules.md#iface
   - id: noheap
     kind: step
@@ -42,7 +41,6 @@ nodes:
     kind: step
     label: C-11 Vendor headers in ports
     group: g-api
-    module: fw.port.host
     doc: facets/rules.md#vendor
 
   - id: target
@@ -55,7 +53,6 @@ nodes:
     kind: tool
     label: C-7 Find modules by id
     group: g-build
-    module: fw.testkit
     doc: facets/rules.md#lookup
   - id: tests
     kind: test

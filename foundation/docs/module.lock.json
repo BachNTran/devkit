@@ -1,18 +1,18 @@
 {
   "devkit": 1,
   "module": "foundation.docs",
-  "hash": "sha256:de9668bf080970e74dbb023668aadbeb05de3568ec5a5f3c37cfab1d45b27a58",
-  "closure": "sha256:8147f94869808e2222ab78eaac8bdcc865bcc823e21f104838629b69223af53b",
+  "hash": "sha256:8c9bed0c11cc17f70a47957d5bce1cdbb691e360d11df4061962ced6e0adb77a",
+  "closure": "sha256:c757612120f6f6829449ca9bf56373ffe4731d48d9270681eb48e3da98733e55",
   "files": [
     {
       "path": "README.md",
       "role": "docs",
-      "sha256": "e58600d67772b2f7950772c59d700ec1e754dc688abc2812aae27881f87eeddb"
+      "sha256": "18b60a2791841cb28673139dea89ed40800d216447e462463941941cd7007636"
     },
     {
       "path": "facets/scope.facet.yaml",
       "role": "facets",
-      "sha256": "1cd972b5df8501648dd1388aa2afa3e63a030b82f265d2a420c054442d9f1866"
+      "sha256": "0c3fcf48d8e25afb4938b4c77d74b6ec7d4fa8b5bafecc580bb5a6f390348a75"
     },
     {
       "path": "facets/scope.md",
@@ -22,7 +22,7 @@
     {
       "path": "module.yaml",
       "role": "manifest",
-      "sha256": "b38219ede05deb7f3a33f9d8bb5e9f31c37f7f34726979d7e0a4d3b6b9b51090"
+      "sha256": "e93498f28e625985f534f804db4376da26a7cbfa83c9da04bbe890758c31327b"
     }
   ]
 }

@@ -91,7 +91,6 @@ nodes:
   - id: real
     kind: module
     label: Reference example
-    module: fw.drv.sht3x
     doc: facets/shape.md#real
 edges:
   - { from: manifest, to: header, kind: contains, label: provides }

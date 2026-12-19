@@ -1,18 +1,18 @@
 {
   "devkit": 1,
   "module": "engine",
-  "hash": "sha256:efb41c3f9815d9a7832f355ec0f9d8c6ef0102c3cfa033bb36060cf789075785",
-  "closure": "sha256:0ff8d179a11197fea0d031e0078c663fe19579ae0f1739184124145f8ffd9db1",
+  "hash": "sha256:d9db9d0c42da75b0248beb81b58a1da42ea557cff820e9b48750426d583c1354",
+  "closure": "sha256:2a7fc167864afee0b10f68157f3e163ed8ddc1366a3d091b87fb794ddf1361e6",
   "files": [
     {
       "path": "NOTES.md",
       "role": "docs",
-      "sha256": "182d29819f43d650aa33b4e585f1cbeb1dfe717d084b66d3796693ca581d5dba"
+      "sha256": "30d18d2af934c3591a88bf07f368d2337180f77c9067e0fd3cd8a5f13208c259"
     },
     {
       "path": "README.md",
       "role": "docs",
-      "sha256": "9da54c2646d5c4c22a5c953ccd70e49757e34f1e801b05097e5fdb4ba14d1137"
+      "sha256": "bcccc38a47463e8a4a0fc3f8fadd565964c9c72671fc566917f9f5a09d8fd7ef"
     },
     {
       "path": "bin/devkit.mjs",
@@ -22,42 +22,47 @@
     {
       "path": "facets/pipeline.facet.yaml",
       "role": "facets",
-      "sha256": "21997ddad08aeb70b1a6cb7708e486d6c50e798254ddda1cddda54975d2c6b53"
+      "sha256": "ecf9d970af2c826b5b8af9b09029049378de8eac76fd6e9b1fcf943f11b48694"
     },
     {
       "path": "facets/pipeline.md",
       "role": "facets",
-      "sha256": "b1d0db2c20a7c7e67e3f02845c82f2ae84eb2e61bdc5e9ebc5b3f35d4346d76f"
+      "sha256": "4959031d3fb2366857ca5e7bb9abb9b4c51fda87d8bcb93a4fb5eba8e1ab3be4"
     },
     {
       "path": "facets/toolchain.facet.yaml",
       "role": "facets",
-      "sha256": "cdb9bf8cbd48b7da38b95655385a67dc29d68982c4387f57fc8645ad1ca68772"
+      "sha256": "2138d355e351b3fc29339244780690d4f7f09effb5cc3d4722441dc2fbb59509"
     },
     {
       "path": "facets/toolchain.md",
       "role": "facets",
-      "sha256": "23667d3daf26e1ae4271f94ab7ef6aaf5286624995ffbda954f4d0293591bc51"
+      "sha256": "87aa683b183b206373f4a746b41be4feeb30dbd66ee14af2f6462d9c33b6819b"
     },
     {
       "path": "module.yaml",
       "role": "manifest",
-      "sha256": "69c3cb9f174c4dcff2e3ab66040be62b01f00282c7893e133cc5592c80dd6b24"
+      "sha256": "79243571031f4b129810c78cd6cb9ed2fc752230a6b9fd7bb9f0d87d4a568a17"
     },
     {
       "path": "package-lock.json",
       "role": "build",
-      "sha256": "f932c1ec96e960ba99b124738712adace42df9cca7f29df48f3fc15a915cf364"
+      "sha256": "5e2b6aa50ef52e783a68a986ffa63a7993718c313b5f9d6b1a12f119b1218400"
     },
     {
       "path": "package.json",
       "role": "build",
-      "sha256": "25a2fd980ad78ee4f7c43c2a9e9f8937adc8a0bac2d4a833d5219a5ea8abd17f"
+      "sha256": "db02dfa998e5968552c4a970036d1a4137fff24c3cc18bd71373d867b74ddcbe"
     },
     {
       "path": "scripts/check-boundaries.mjs",
       "role": "source",
-      "sha256": "b323ddb38640bac4b41f37bcd16b602fb44dff5788762d842a42fa0477994bb1"
+      "sha256": "508b0a71c5730ddde628a3108af6b4d14ec90d8eb42bae06e019288592738377"
+    },
+    {
+      "path": "scripts/devkit-tc.mjs",
+      "role": "source",
+      "sha256": "ab4ae1788f8c38f1a908b60f09d7d33bf811f4257b11aafa7346020d1e730566"
     },
     {
       "path": "scripts/move-detail-to-md.mjs",
@@ -70,14 +75,9 @@
       "sha256": "a677822cc52e13ea8f45ddbf85000105632bdc932fdaf9e372778aa6cbc3014a"
     },
     {
-      "path": "scripts/devkit-tc.mjs",
-      "role": "source",
-      "sha256": "dd9f6da9dc3dbd36d10c374e354c62c4fcfc5730956b11393e3cebc0c89f73ab"
-    },
-    {
       "path": "scripts/viewer-fixture.mjs",
       "role": "source",
-      "sha256": "e9a8fdef3029e3403612f8b9386e8c79d6790f5ed1e1b4837be2ded05e6ff552"
+      "sha256": "22c49a8afb3024d1a1a8c01bc8dd98a71dd0a8729b0975c42d3ec944e46d5548"
     },
     {
       "path": "tsconfig.build.json",

@@ -1,23 +1,23 @@
 {
   "devkit": 1,
   "module": "engine.write",
-  "hash": "sha256:296c038744a919ac3425a5a53210e5ad4d0713d6587d5dd834caf8d13f011dee",
-  "closure": "sha256:8f1e61657aafb8d899e44c2ff76453539922341d0467dc28f16da5276bec7a46",
+  "hash": "sha256:0964759b41353ae39379c64c0c57a59192e6421e661883a08d15a510944c4638",
+  "closure": "sha256:713f8c98f594fa93fcb81eece507e9e382a54a21e5b9edf692c42ff627d0f000",
   "files": [
     {
       "path": "agents.ts",
       "role": "source",
-      "sha256": "d6086312788197c82d498abc987cebc6b3412968e3d176e988bdd2f2d4161512"
+      "sha256": "bc880e9e697461092961a8ef884c9b0e55685d6985ae90f5f36ceb627da673ca"
     },
     {
       "path": "approve.ts",
       "role": "source",
-      "sha256": "9da1942c9a140171f52fe47a8ada807f78c7d660a1b726a3f40762e33f3c553b"
+      "sha256": "b7fa9d082f07089cbca38288c135fb35dfd87a0f2c54342699d5698163ae19ba"
     },
     {
       "path": "chat.ts",
       "role": "source",
-      "sha256": "410a6a9a374aaacad582b565b9b8ed789536d3d1a35408ee008e9a0f9c41bef9"
+      "sha256": "e27fd1d8ad47b5d37310cf20dda3eefa8c920a389982ad361c5e970f89fe2159"
     },
     {
       "path": "diff.ts",
@@ -27,32 +27,32 @@
     {
       "path": "drafts.ts",
       "role": "source",
-      "sha256": "4bfae77195b78ce622852374c7b2b40981fc0abc295459ad20a7280da5ec257e"
+      "sha256": "3e4559ce9ee46a8ada37642ccc9894394da37b76214ec48f0eafb1e2779ca623"
     },
     {
       "path": "facetfile.ts",
       "role": "source",
-      "sha256": "04482f304ba60cc24b5912afb817b2ea07bdb70e2aaf8e47517b23f6bbfe0340"
+      "sha256": "ff6b37304a75630ccc9c480307373344db577aa63339d1439b053cd9d28701bd"
     },
     {
       "path": "feedback.ts",
       "role": "source",
-      "sha256": "7839444ed98c81d272558f178fe274be30c07d2a295447d721a85b1e6e95da42"
+      "sha256": "7119c57e46f5a761f06fc6b64a6938818cfce2831d56881d02e484c2ee10f51b"
     },
     {
       "path": "files.ts",
       "role": "source",
-      "sha256": "644bbfac54316b1b74448c4216b8ad392def4f788404cfb8a1632aa021ce6eeb"
+      "sha256": "1463c0eb4ca75c929efb8589491572019ee96b28e6365d008ed093299aeefd50"
     },
     {
       "path": "importrepo.ts",
       "role": "source",
-      "sha256": "5fa39d77c9a80daf1cb9e349ba02d605821e8743b36ecba2a9dfdd4f2f7dcfaf"
+      "sha256": "cf769ee21e313e12a175f0a2e351f85711750accb1b8e65e7aa96dd68b6b45be"
     },
     {
       "path": "inbox.ts",
       "role": "source",
-      "sha256": "d780afa91063aacdb153324d60b34635017be20acb58e76aa0985c5a739f0a42"
+      "sha256": "cfed3823f3ab7cd12be1f55608a64044d6c380474be4a8d4d7be581cfaaf6fd1"
     },
     {
       "path": "limits.ts",
@@ -62,27 +62,27 @@
     {
       "path": "lock.ts",
       "role": "source",
-      "sha256": "b583540b5d6f22d04d3cc037cda6c131c6d6cd340641b441ede5e6cb59a57ba8"
+      "sha256": "fe5665d27764b0be27ba90a98c954ad1cc972b9f9975954d6b24c39708b02b57"
     },
     {
       "path": "module.yaml",
       "role": "manifest",
-      "sha256": "de7b053034a6a358dc98821e0a892f6b0e586a1c54b3676a2e2721c9ba0a26f8"
+      "sha256": "c5199e14687632b28dda8e7e559bb0f1580c385ef1d484ddbe7c75be910d15fb"
     },
     {
       "path": "requirements.yaml",
       "role": "requirements",
-      "sha256": "3c7a77597b58268a8a42b8c185fca0dd4f641f948e4e6cac28415c9e647d9162"
+      "sha256": "39ae2e1349fa12590a2cdee0af8cb45474f974c0235e438e763a4506e4a2e269"
     },
     {
       "path": "site.ts",
       "role": "source",
-      "sha256": "6416a5e11f12911f76cdba63e761125a894dde39234f2aa3e99cdffa2928ba4f"
+      "sha256": "ee087a81936462bba8f12d756b58c47bd3e6b3770cc1c29cc253048a6b54fc39"
     },
     {
       "path": "test/write.test.ts",
       "role": "tests",
-      "sha256": "b5e77e934a9fc0e9c5a7f4972bcfd8a92b010622f999a3b1de5ab69d0d01b667"
+      "sha256": "a44f75e8f1ce0b5aa526e7c9dd303dc6ae3680c97fcd85679c68ec4012e40bc1"
     },
     {
       "path": "testplan.yaml",
@@ -92,17 +92,17 @@
     {
       "path": "traveler.ts",
       "role": "source",
-      "sha256": "b822682e414374a5ffdc632ac60ae1fca7c4bb6dd7569ffb5b479ce08b3df5b0"
+      "sha256": "b82affc516d3c31134ab8d92f7e299abd6ed6e615087e62eb1e61f9b0d0c6159"
     },
     {
       "path": "verify.ts",
       "role": "source",
-      "sha256": "800da0e9637ad729c2fbcaaebbd2593ceb1b53a7e69711dbcdf32df6d6e2808d"
+      "sha256": "877e9940d40c0051727a63fe3b86d73c3ce068c47a1a9c9341eb84cedb17b1a1"
     },
     {
       "path": "version.ts",
       "role": "source",
-      "sha256": "bdf8164afa7789f63ee480951d779efab1df775eea407cc3798c1ce658f6a104"
+      "sha256": "19d08f027206ddef7a042ebe834f888a6405bb0fd79e8e56a1092246cb71fdb6"
     },
     {
       "path": "workfile.ts",

@@ -26,44 +26,37 @@ nodes:
     kind: interface
     label: Interfaces
     group: l-plat
-    module: fw.iface.env_sensor
     doc: facets/layers.md#ifaces
   - id: impls
     kind: module
     label: Drivers and services
     group: l-plat
-    module: fw.drv.sht3x
     doc: facets/layers.md#impls
   - id: ports
     kind: module
     label: Ports
     group: l-plat
-    module: fw.port.host
     doc: facets/layers.md#ports
   - id: fw
     kind: module
     label: Firmware platform repo
     group: l-plat
-    module: fw
     doc: facets/layers.md#fw
 
   - id: logic
     kind: module
     label: Business logic
     group: l-prod
-    module: thermo.app.monitor
     doc: facets/layers.md#logic
   - id: root
     kind: module
     label: Composition root
     group: l-prod
-    module: thermo.app.main
     doc: facets/layers.md#root
   - id: thermo
     kind: module
     label: Thermo alarm repo
     group: l-prod
-    module: thermo
     doc: facets/layers.md#thermo
   - id: rule
     kind: note
