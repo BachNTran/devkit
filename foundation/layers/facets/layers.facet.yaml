@@ -1,7 +1,7 @@
 devkit: 1
 id: layers
 viewpoint: overview
-title: Three layers, one direction
+title: Overview
 summary: What lives in each layer and which way dependencies are allowed to point.
 direction: DOWN
 nodes:

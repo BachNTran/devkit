@@ -138,7 +138,7 @@ function blockSource(ix: ModelIndex, node: DNode): { md: string; from: 'draft' |
   const readme = node.kind === 'module' && node.module ? ix.model.modules[node.module]?.readme : undefined;
   if (node.draftText) return { md: node.draftText, from: 'draft', where: 'draft — not formalized yet' };
   if (node.doc?.markdown) return { md: node.doc.markdown, from: 'doc', where: `${node.doc.path}${node.doc.anchor ? `#${node.doc.anchor}` : ''}` };
-  if (readme) return { md: readme, from: 'readme', where: `${ix.model.modules[node.module!]?.path || node.module}/README.md` };
+  if (readme) return { md: readme, from: 'readme', where: `${ix.model.modules[node.module!]?.path || node.module}/${ix.model.modules[node.module!]?.readmeFile ?? 'README.md'}` };
   if (node.detail) return { md: node.detail, from: 'detail', where: 'inline text in the facet — no markdown doc yet' };
   return null;
 }

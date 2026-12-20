@@ -6,5 +6,5 @@ layer: foundation
 summary: Humans approve a module's hash once; agents handle pull requests; review and test cost grow with what changed, not with the codebase.
 default_facet: loop
 artifacts:
-  docs: [README.md]
+  docs: [review.md]
   facets: [facets/*]

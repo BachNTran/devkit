@@ -6,8 +6,11 @@ import path from "node:path";
 import YAML from "yaml";
 import type { Built } from "../core/model.ts";
 import { LIMITS } from "./limits.ts";
-import type { Place, ThreadEntry, WorkItem } from "../core/types.ts";
+import type { ItemSource, Place, ThreadEntry, WorkItem } from "../core/types.ts";
+import { sourceKey } from "../core/work.ts";
+import { readChat } from "./chat.ts";
 import { safeWrite, WriteError, withWriteLock } from "./files.ts";
+import { recordsDir } from "./records.ts";
 
 export interface PostInput {
   from: string; kind: string; text: string; open?: boolean; answers?: number; now?: Date;
@@ -76,18 +79,20 @@ export function checkPlace(built: Built, p: Partial<Place>): Place {
  * planned work item bound to the place, in the work dir of the module's repo (WRK-13), else the
  * workspace's. It joins no release: the director plans it (scopes stay locked).
  */
-function askWorkUnlocked(built: Built, input: { module: string; facet?: string; block?: string; text: string; item?: string; now?: Date }):
-  { item: string; created: boolean; entry: ThreadEntry } {
+function askWorkUnlocked(built: Built, input: AskInput): { item: string; created: boolean; entry: ThreadEntry } {
   const text = typeof input.text === "string" ? input.text.trim() : "";
   if (!text) throw new WriteError("an ask needs `text`");
   if (text.length > LIMITS.text) throw new WriteError(`an ask is over ${LIMITS.text} characters`);
   const place = checkPlace(built, { module: input.module, facet: input.facet || undefined, block: input.block || undefined });
+  const from = input.from === undefined ? [] : checkSources(built, input.from);
   const now = input.now ?? new Date();
   if (input.item) {
     const it = built.model.work.items.find((i) => i.id === input.item);
     if (!it) throw new WriteError(`unknown work item '${input.item}'`);
     if (it.status === "done") throw new WriteError(`${it.id} is done; ask on a new item instead`);
-    return { item: it.id, created: false, entry: postThread(built, it.id, { from: "human", kind: "ask", text, place, now }) };
+    const entry = postThread(built, it.id, { from: "human", kind: "ask", text, place, now });
+    if (from.length) setSourcesUnlocked(built, it.id, from, false);
+    return { item: it.id, created: false, entry };
   }
   let n = Math.max(0, ...built.model.work.items.map((i) => Number(/^WI-(\d+)$/.exec(i.id)?.[1] ?? 0))) + 1;
   // under the write lock: a concurrent writer may have taken the next id since the model was built
@@ -100,7 +105,7 @@ function askWorkUnlocked(built: Built, input: { module: string; facet?: string; 
   const entry: ThreadEntry = { at: now.toISOString(), from: "human", kind: "ask", text, place };
   const item: WorkItem = {
     id, title: text.length > 80 ? `${text.slice(0, 77).trimEnd()}...` : text, type: "feature", status: "planned",
-    touches: [place.module], place, summary: text, thread: [entry],
+    touches: [place.module], place, summary: text, thread: [entry], ...(from.length ? { from } : {}),
   };
   const problems = schemasOf(built).check("workitem", item);
   if (problems.length) throw new WriteError(`invalid work item: ${problems.join("; ")}`);
@@ -116,7 +121,57 @@ export function postThread(built: Built, itemId: string, input: PostInput): Thre
 }
 
 /** askWork under the workspace write lock (D-109, WI-0036). */
-export function askWork(built: Built, input: { module: string; facet?: string; block?: string; text: string; item?: string; now?: Date }):
-  { item: string; created: boolean; entry: ThreadEntry } {
+export function askWork(built: Built, input: AskInput): { item: string; created: boolean; entry: ThreadEntry } {
   return withWriteLock(built.root, () => askWorkUnlocked(built, input));
+}
+
+export interface AskInput { module: string; facet?: string; block?: string; text: string; item?: string; from?: unknown; now?: Date }
+
+const SOURCE_FORMS = '{chat: "<agent>#<message id>"}, {inbox: "IN-<yyyymmdd>-<4 hex>"} or {feedback: "FB-<yyyymmdd>-<4 hex>"}';
+
+/** WRK-20: each source well formed and existing: the chat message in its thread, the inbox note, the feedback entry. */
+export function checkSources(built: Built, from: unknown): ItemSource[] {
+  if (!Array.isArray(from)) throw new WriteError(`\`from\` is a list of ${SOURCE_FORMS}`);
+  if (from.length > LIMITS.targets) throw new WriteError(`more than ${LIMITS.targets} sources`);
+  return from.map((s): ItemSource => {
+    const o = (s && typeof s === "object" && !Array.isArray(s) ? s : {}) as Record<string, unknown>;
+    const [k, v] = Object.entries(o)[0] ?? [];
+    if (Object.keys(o).length !== 1 || typeof v !== "string") throw new WriteError(`a source is one of ${SOURCE_FORMS}`);
+    if (k === "chat") {
+      const m = /^([a-z0-9][a-z0-9._-]{0,63})#([1-9][0-9]{0,8})$/.exec(v);
+      if (!m || !readChat(built, m[1]!).messages.some((x) => x.id === Number(m[2]))) throw new WriteError(`no chat message '${v}'`);
+      return { chat: v };
+    }
+    if (k === "inbox") {
+      if (!/^IN-[0-9]{8}-[0-9a-f]{4}$/.test(v) || !fs.existsSync(path.join(recordsDir(built), "inbox", `${v}.yaml`))) throw new WriteError(`no inbox note '${v}'`);
+      return { inbox: v };
+    }
+    if (k === "feedback") {
+      if (!/^FB-[0-9]{8}-[0-9a-f]{4}$/.test(v) || !built.model.feedback.some((f) => f.id === v)) throw new WriteError(`no feedback entry '${v}'`);
+      return { feedback: v };
+    }
+    throw new WriteError(`a source is one of ${SOURCE_FORMS}`);
+  });
+}
+
+/** Add checked sources to an item's `from` (each once), or set the list with `replace`; the file keeps its comments. */
+function setSourcesUnlocked(built: Built, itemId: string, add: ItemSource[], replace: boolean): ItemSource[] {
+  const item = workItemFile(built, itemId);
+  if (!item) throw new WriteError(`unknown work item '${itemId}'`);
+  const doc = YAML.parseDocument(fs.readFileSync(item.file, "utf8"));
+  if (doc.errors.length) throw new WriteError(`${item.rel} is not valid YAML (${doc.errors[0]!.message.split("\n")[0]!}); nothing written`);
+  const cur = replace ? [] : ((doc.toJS()?.from ?? []) as ItemSource[]);
+  const seen = new Set(cur.map(sourceKey));
+  const next = [...cur, ...add.filter((s) => !seen.has(sourceKey(s)) && seen.add(sourceKey(s)))];
+  if (next.length) doc.set("from", doc.createNode(next));
+  else doc.delete("from");
+  const problems = schemasOf(built).check("workitem", doc.toJS());
+  if (problems.length) throw new WriteError(`invalid work item: ${problems.join("; ")}`);
+  safeWrite(item.dir, item.file, doc.toString({ lineWidth: 0 }));
+  return next;
+}
+
+/** WRK-20: record the sources an item was made from (MCP devkit_work_from), under the write lock. */
+export function setItemSources(built: Built, itemId: string, from: unknown, opts: { replace?: boolean } = {}): ItemSource[] {
+  return withWriteLock(built.root, () => setSourcesUnlocked(built, itemId, checkSources(built, from), opts.replace === true));
 }

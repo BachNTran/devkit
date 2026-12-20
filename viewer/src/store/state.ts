@@ -1,5 +1,5 @@
 // The store's shape (split by concern into slices: navigation, review, feedback, drafts; WI-0039).
-import type { AgentsFeed, ChatFeed, FacetDraft, FacetView, Feedback, Model, ModuleView, NodeView } from '../types';
+import type { AgentsFeed, AttentionFeed, ChatFeed, FacetDraft, FacetView, Feedback, Model, ModuleView, NodeView } from '../types';
 import type { ModelIndex, View } from '../lib/model';
 
 export interface HotState {
@@ -16,7 +16,9 @@ export type Dialog =
   | { kind: 'feedback'; module: string; facet?: string; block?: string; label: string }
   | { kind: 'edit'; module: string; facet: string; node: string }
   | { kind: 'ask'; module: string; facet?: string; block?: string; label: string }
-  | { kind: 'note'; module: string; facet: string; mark: string };
+  | { kind: 'note'; module: string; facet: string; mark: string }
+  /** SPEC §4.10: ask for the approver passcode (create it the first time), then run the approval */
+  | { kind: 'passcode'; setup: boolean; then: () => Promise<void> };
 
 export interface Toast { id: number; text: string; tone?: 'ok' | 'warn' | 'err' }
 
@@ -29,6 +31,8 @@ export interface State {
   selected: string | null;
   /** key -> approved node hash (local, in-memory; in live mode an optimistic overlay) */
   approvals: Record<string, string>;
+  /** live: this tab holds an approver session (the passcode was entered; SPEC §4.10) */
+  approver: boolean;
   /** local thread replies (static preview) keyed by work item id */
   replies: Record<string, { at: string; text: string }[]>;
   palette: boolean;
@@ -65,7 +69,9 @@ export interface State {
   /** DIA-12 sketch tool: 'select' = normal canvas */
   tool: 'select' | 'note' | 'rect' | 'ellipse' | 'arrow' | 'pen';
   /** top-bar panels: progress hub (WI-0012), while you were away (WI-0013) */
-  panel: null | 'progress' | 'away' | 'agents' | 'chat';
+  panel: null | 'progress' | 'away' | 'agents' | 'chat' | 'attention';
+  /** SPEC §4.7 attention queue (live mode only) */
+  attention: AttentionFeed | null;
   /** SPEC §4.6 chat thread summaries (live mode only) */
   chat: ChatFeed | null;
   /** SPEC §4.5 live agent feed (live mode only) */
@@ -73,8 +79,10 @@ export interface State {
   /** live (engine API) or static build — components read the mode here, never from the API module */
   live: boolean;
   /** primary-bar pages that replace the canvas (DIA-15); null = the module canvas */
-  page: null | 'docs' | 'releases' | 'devkit';
+  page: null | 'docs' | 'releases' | 'devkit' | 'backlog' | 'analysis';
   dialog: Dialog | null;
+  /** the doc open on the Docs page (workspace-relative path; SPEC §5.4) */
+  doc: string | null;
 
   setModel: (m: Model) => void;
   setError: (e: string) => void;
@@ -82,8 +90,10 @@ export interface State {
   select: (id: string | null) => void;
   approve: (module: string, facet: string, node: NodeView) => Promise<void>;
   approveModule: (m: ModuleView) => Promise<void>;
-  /** undo an approval given in this browser (the engine has no revoke yet) */
+  /** static: undo an approval given in this browser; live: revoke it in the engine (passcode) */
   unapprove: (module: string, facet: string, node: string) => Promise<void>;
+  /** live: run an approve or revoke as the owner, asking for the passcode first when this tab has no session */
+  asApprover: (run: () => Promise<void>) => Promise<void>;
   reply: (item: string, text: string) => Promise<void>;
   set: (p: Partial<State>) => void;
   fit: () => void;

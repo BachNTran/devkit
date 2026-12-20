@@ -3,10 +3,11 @@ id: engine.schemas
 title: Bundled JSON Schemas
 kind: standard
 layer: platform
-summary: Fallback copy of foundation/schemas, used when a workspace has none.
+summary: Fallback copy of foundation/schemas and foundation/settings.yaml, used when a workspace has none.
 description: |
-  The source of truth is `foundation/schemas/*.schema.json`. `npm run sync-schemas`
-  copies them here; a test asserts the two are identical.
+  The source of truth is `foundation/schemas/*.schema.json` and `foundation/settings.yaml`
+  (the rule setting defaults, SPEC §2.7). `npm run sync-schemas` copies them here; a test
+  asserts the copies are identical.
 provides:
   - id: bundled_schemas
     title: File-format schemas (draft 2020-12)
@@ -23,5 +24,8 @@ provides:
       - { name: workitem.schema.json }
       - { name: release.schema.json }
       - { name: version.schema.json }
+      - { name: settings.schema.json }
+      - { name: settings.yaml, summary: "Rule setting defaults (SPEC §2.7, LAY-13)" }
 artifacts:
   schemas: ["*.schema.json"]
+  settings: [settings.yaml]

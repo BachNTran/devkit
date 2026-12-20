@@ -1,7 +1,7 @@
 devkit: 1
 id: rules
 viewpoint: overview
-title: C rules at a glance
+title: Overview
 summary: Eleven rules that make a C module injectable, testable on the host, and portable as a directory.
 direction: RIGHT
 nodes:

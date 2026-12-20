@@ -132,3 +132,38 @@ tests:
   file: test/server.test.ts
   verifies:
   - ENG-REQ-322
+- id: ENG-TC-323
+  title: Approval needs the hub passcode
+  env: host
+  kind: integration
+  file: test/server.test.ts
+  verifies:
+  - ENG-REQ-323
+- id: ENG-TC-324
+  title: Revoke over the API
+  env: host
+  kind: integration
+  file: test/server.test.ts
+  verifies:
+  - ENG-REQ-324
+- id: ENG-TC-325
+  title: The watcher sees records
+  env: host
+  kind: integration
+  file: test/server.test.ts
+  verifies:
+  - ENG-REQ-325
+- id: ENG-TC-326
+  title: An ask names its source
+  env: host
+  kind: integration
+  file: test/server.test.ts
+  verifies:
+  - ENG-REQ-326
+- id: ENG-TC-327
+  title: Docs tree API
+  env: host
+  kind: integration
+  file: test/server.test.ts
+  verifies:
+  - ENG-REQ-327

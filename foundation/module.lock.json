@@ -1,8 +1,8 @@
 {
   "devkit": 1,
   "module": "foundation",
-  "hash": "sha256:953b3872ac69aacaad14d2141a315bb774e40ccc99d10216ba1ff9c1f1415170",
-  "closure": "sha256:c432fa20602960f6f0187ee7bfb2fd86bd0b62423c515f72ad25759e4cb2b1b1",
+  "hash": "sha256:3897b4cab8730c9d0bf1c3eb89950b10ae9a01e1484f14ab9eccc6793f844275",
+  "closure": "sha256:187bce051adeefcd111d120f5e04b662b25de9bf738f15698a4a18858b93aa7f",
   "files": [
     {
       "path": "NOTES.md",
@@ -10,24 +10,19 @@
       "sha256": "3a0c6325b28995dc05cfcb6994bb8b04a411ea332bde897112b8eb404db93d92"
     },
     {
-      "path": "README.md",
-      "role": "docs",
-      "sha256": "da68072eacea3f38340833630426c996f2b054bb9c590aa5a63f58eed78fa684"
-    },
-    {
       "path": "facets/mechanism.facet.yaml",
       "role": "facets",
-      "sha256": "289c0408cb429f6964bce806ea9fbde13e96fb9bddbfd7a77b6eb3860c6d45fd"
+      "sha256": "f227b7e73d0ea2bbfa410b55cb72d13a344a4b5307ebd98249887b7c05e7a061"
     },
     {
       "path": "facets/mechanism.md",
       "role": "facets",
-      "sha256": "f29f9b43b017930d5c8b918b3f5c5dee2ac97f4c53774e14ed9f37e53e96d9dd"
+      "sha256": "2452849a9fa1325660c7260e29d0b09c2100ce5b73254dd4ab9a9e9e7998f641"
     },
     {
       "path": "facets/principles.facet.yaml",
       "role": "facets",
-      "sha256": "22fa72e11fa0295229952630e2d93718a49b0c08ceb6478b7dc866b100ceb877"
+      "sha256": "bb28ddd49dc72146376cb472f96887975032a97176a3bdad151a8160c48324c0"
     },
     {
       "path": "facets/principles.md",
@@ -35,9 +30,19 @@
       "sha256": "07854f35b800e7c3fb08f5abe4b2d55001dfdfebb905e0f92af4a30768d1c536"
     },
     {
+      "path": "foundation.md",
+      "role": "docs",
+      "sha256": "c2e119ed44e00e66fd0814173322408faab9b9dbe41430903b32269736c7f1b6"
+    },
+    {
       "path": "module.yaml",
       "role": "manifest",
-      "sha256": "805ad3376898ea2d5ed027f04e0da86e2823042be9f406139a8feff29aaab23c"
+      "sha256": "d4ca0037a5b756f050fc7f34f5192a7be13f21f25bdb658ad48c161a88688a27"
+    },
+    {
+      "path": "settings.yaml",
+      "role": "settings",
+      "sha256": "3a6f61308b83fd28aff5df870a873153d63156565bf32afbe6cb6454ac85cbb9"
     }
   ]
 }

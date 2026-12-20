@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://devkit.invalid/schemas/v1/docstree.schema.json",
+  "title": "Dev Kit docs tree (docs.tree.yaml at the workspace root and at a repo root)",
+  "description": "SPEC §5.4, DOC-14. How the owner arranges the docs: groups of any depth, in order, each leaf a markdown file. Written by the hub and by agents through the engine; never hashed.",
+  "type": "object",
+  "required": [
+    "devkit",
+    "items"
+  ],
+  "additionalProperties": false,
+  "patternProperties": {
+    "^x-": {}
+  },
+  "properties": {
+    "devkit": {
+      "const": 1
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "description": "a repo tree: the title of its group (default: the repo module's title)"
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/node"
+      }
+    }
+  },
+  "$defs": {
+    "node": {
+      "description": "One entry: a doc, a group of entries, or (workspace tree only) the place of a repo's own tree.",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "doc"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "doc": {
+              "type": "string",
+              "pattern": "^[^/].*\\.md$",
+              "description": "a markdown file, relative to the dir of this tree file"
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "description": "default: the file's first heading"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "group"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "group": {
+              "type": "string",
+              "minLength": 1,
+              "description": "the group's title"
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]*$",
+              "description": "unique in this file; default: the title as a slug"
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/node"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "repo"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "repo": {
+              "type": "string",
+              "pattern": "^[a-z0-9._-]+$",
+              "description": "a repo id of the workspace file: its own tree goes here"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

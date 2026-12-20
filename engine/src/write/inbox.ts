@@ -1,8 +1,8 @@
 // The director's inbox (SPEC §4.2, WI-0029): a note the owner leaves from the hub about anything on
 // the page (blocks, modules, facets, items, docs, any element), with pasted images. Each entry is one
-// file <workspace work dir>/inbox/<id>.yaml with its images beside it. Never hashed, never a work item:
+// file <records dir>/inbox/<id>.yaml with its images beside it. Never hashed, never a work item:
 // the director reads the inbox, files work items where they belong (WAY-14), and marks the entry filed.
-import { schemasOf, workspaceWorkDir } from "../core/access.ts";
+import { schemasOf } from "../core/access.ts";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
@@ -12,6 +12,8 @@ import type { InboxEntry as InboxEntryFile, InboxTarget as InboxTargetFile } fro
 import { LIMITS } from "./limits.ts";
 import { decodePasted, PASTE_LIMITS } from "./attach.ts";
 import { safeWrite, WriteError, withWriteLock } from "./files.ts";
+import { openRecords, recordsDir } from "./records.ts";
+import { setItemSources } from "./workfile.ts";
 
 // the inbox formats are the generated ones (contract, from inbox.schema.json; WI-0038)
 export type InboxEntry = InboxEntryFile;
@@ -23,7 +25,7 @@ export interface InboxImage { type?: string; data: string } // data: base64 or a
 export const INBOX_LIMITS = { images: PASTE_LIMITS.count, imageBytes: PASTE_LIMITS.bytes, text: LIMITS.text, targets: LIMITS.targets, open: 200 };
 
 export function inboxDir(built: Built): string {
-  return path.join(workspaceWorkDir(built) ?? path.join(built.root, "work"), "inbox");
+  return path.join(recordsDir(built), "inbox");
 }
 
 const decode = (img: InboxImage, i: number) => decodePasted(img, i, { imagesOnly: true });
@@ -68,7 +70,7 @@ function addInboxUnlocked(built: Built, input: { text?: unknown; url?: unknown; 
     targets, ...(images.length ? { images } : {}),
   };
   validate(built, entry);
-  const root = path.dirname(dir);
+  const root = openRecords(built);
   // images first, each atomic; the entry last, so an entry never points at a half-written image
   decoded.forEach((d, i) => safeWrite(root, path.join(dir, images[i]!), d.bytes));
   safeWrite(root, path.join(dir, `${id}.yaml`), YAML.stringify(entry, { lineWidth: 0 }));
@@ -102,6 +104,8 @@ function fileInboxUnlocked(built: Built, input: { id: string; items?: string[]; 
   e.filed = { at: (input.now ?? new Date()).toISOString(), by: input.by ?? "agent", ...(items.length ? { items } : {}), ...(note ? { note } : {}) };
   validate(built, e);
   safeWrite(path.dirname(dir), file, YAML.stringify(e, { lineWidth: 0 }));
+  // WRK-20: each item made from the note names it in `from` (an id that is no item yet is left as written)
+  for (const it of items) if (built.model.work.items.some((x) => x.id === it)) setItemSources(built, it, [{ inbox: e.id }]);
   return e;
 }
 

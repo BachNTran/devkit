@@ -1,7 +1,7 @@
 devkit: 1
 id: navigation
 viewpoint: runtime
-title: Navigation
+title: "Runtime · hook tap"
 summary: From a tap on a block to the next diagram, and how the URL hash keeps up.
 direction: RIGHT
 nodes:

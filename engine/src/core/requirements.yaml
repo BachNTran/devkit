@@ -31,7 +31,7 @@ requirements:
   text: Files shall be validated against the workspace's foundation/schemas, falling back per file to the bundled copy.
 - id: ENG-REQ-011
   title: Block text from markdown
-  text: "A node's text shall come from the markdown section its doc: points at (SPEC \xA73, DOC-7); a module node without doc shall show the target module's README; inline detail shall warn inline-detail; a missing section shall warn doc-missing; the section text shall be part of the node hash."
+  text: "A node's text shall come from the markdown section its doc: points at (SPEC \xA73, DOC-7); a module node without doc shall show the target module's main doc (DOC-12); inline detail shall warn inline-detail; a missing section shall warn doc-missing; the section text shall be part of the node hash."
 - id: ENG-REQ-012
   title: Feedback and drafts in the model
   text: "The model shall carry every module's feedback.yaml items (oldest first) and each authored facet's draft; neither file shall be part of any module hash (SPEC \xA72.5, \xA73.2)."
@@ -80,3 +80,24 @@ requirements:
 - id: ENG-REQ-031
   title: Dev kit or content
   text: "Each module shall carry origin devkit when it lives inside the workspace's dev kit (the dir of the foundation's dev kit when it has its own module.yaml and is not the workspace root, else the foundation dir inside the workspace), content otherwise, and workspace for the root, so the hub can tell the two apart (SPEC \xA75, DIA-18)."
+- id: ENG-REQ-032
+  title: Module doc named after the module
+  text: "The engine shall read a module's main doc from <module-name>.md, the name being the last segment of its id (fw.drv.sht3x: sht3x.md), and carry it as readme with its file as readmeFile; a module with only README.md shall still be read, with the info doc-readme-name; repo and workspace roots shall keep README.md (SPEC \u00a72, DOC-12, WI-0063)."
+- id: ENG-REQ-033
+  title: Work items name their sources
+  text: "The work item schema shall accept an optional `from` list whose entries are {chat: <agent>#<message id>}, {inbox: IN-<yyyymmdd>-<4 hex>} or {feedback: FB-<yyyymmdd>-<4 hex>}, one key each; the model shall carry in work.sources, for every source key (chat:<agent>#<n>, inbox:<id>, feedback:<id>) named by an item, the id and status of each item made from it, in item order (SPEC §4, §5, WRK-20, WI-0064)."
+- id: ENG-REQ-034
+  title: Facet title convention
+  text: "validate shall warn facet-title-convention when an authored facet's title is neither its viewpoint name alone (case and - or _ ignored) nor `<viewpoint> · <task|hook|api> <name>`, and runtime-facet-no-entry when a runtime facet names an entry point its module does not have (the name, or its first word, without a trailing (), matched against the entries of that kind: id, title, runs, and for an api the operations of its interface) or its module has no entry point at all (SPEC §3, DIA-21, MOD-12, WI-0067)."
+- id: ENG-REQ-035
+  title: Docs tree
+  text: "The model shall carry `docs`: the tree of docs.tree.yaml at the workspace root (groups of any depth in file order, each leaf a markdown file relative to its dir), each repo's own docs.tree.yaml nested as a group (id \"\", tree <repo id>) where the workspace tree names it with `repo:`, else after it in repo order, then a group Unsorted (id unsorted, tree null) holding every module doc and `docs` artifact no tree places; a group's id shall be its `id`, else its title as a slug, unique in its file; a leaf shall give its workspace-relative path, title (as placed, else its first heading, else its name), the module that holds it and its text unless it is that module's doc; a leaf that is missing, not markdown or outside its tree's dir shall warn docs-tree-missing and be left out, a doc or repo placed twice docs-tree-duplicate, a repo placed by a repo tree or unknown docs-tree-repo (SPEC §5.4, DOC-14, WI-0069)."
+- id: ENG-REQ-036
+  title: Rule settings
+  text: "The engine shall read the dev kit's rule settings from <foundation>/settings.yaml (else the engine's bundled copy), each a key with a default, an optional list of allowed values, a rule id and a summary; a module's `settings:` (module.yaml) shall override a key for itself and every module below it, the nearest module up the parent chain winning; the model shall give every module `settings`: each key's value, the module that set it (null for the dev kit default) and that file, relative to the workspace root; a key the defaults do not know shall warn setting-unknown and a value outside its allowed list setting-invalid, and neither shall override (SPEC §2.7, LAY-13, WI-0070)."
+- id: ENG-REQ-037
+  title: Doc depth follows the setting
+  text: "validate shall give the info doc-depth, once per authored facet, naming each non-group block whose doc is deeper or shallower than its module's doc_depth setting: a doc is none (no text), line (one paragraph, no list, table, heading or code) or section (anything more); the setting is none, line or section for every block, or standard: section for module, interface and decision blocks, line for every other block (SPEC §2.7, DOC-13, WI-0070)."
+- id: ENG-REQ-038
+  title: Composition views hold no control flow
+  text: "validate shall warn composition-has-control-flow when an authored facet of viewpoint overview or system holds start, decision or end nodes, naming them; the workspace file may declare `entries:` for the root module, read like a module's (SPEC §1, §3, DIA-22, MOD-12, WI-0073)."

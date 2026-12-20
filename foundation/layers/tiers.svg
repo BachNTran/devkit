@@ -15,7 +15,7 @@
 <text x="30" y="38.4" font-size="24" font-weight="700" fill="#F0F5F1">Three tiers — each becomes its own repository</text>
 <text x="32" y="67.9" font-size="14" font-weight="400" fill="#8DA295">Dependencies point left. Today they are folders of one workspace.</text>
 <rect x="55" y="150" width="370" height="120" rx="10" fill="#1F3731" stroke="#5EEAD4" stroke-width="1.5"/>
-<text x="240" y="197.708" font-size="13" font-weight="700" fill="#F0F5F1" text-anchor="middle">Foundation</text>
+<text x="240" y="197.708" font-size="13" font-weight="700" fill="#F0F5F1" text-anchor="middle">Software engineering foundation</text>
 <text x="240" y="216.203" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">How we build: standards, rules, schemas. Owner</text>
 <text x="240" y="231.113" font-size="10.5" font-weight="400" fill="#8DA295" text-anchor="middle">instructions land here.</text>
 <rect x="55" y="300" width="370" height="120" rx="10" fill="#28361D" stroke="#A3E635" stroke-width="1.5"/>

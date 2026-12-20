@@ -1,5 +1,5 @@
 // Live chat with background agents (WI-0018, SPEC §4.6): one thread per agent, kept in
-// <workspace work dir>/chat/<agent>.yaml — runtime data like agent status: never hashed, ignored by git.
+// <records dir>/chat/<agent>.yaml — records like agent status (LAY-12): never hashed, never on main.
 // The owner writes from the hub (HTTP, always as "human"); an agent (a Claude session the director runs)
 // reads and answers through MCP `devkit_chat` or the CLI, always as "agent". No outside service:
 // the file is the channel. Each side has a read mark, so "unread" is exact for both.
@@ -8,11 +8,11 @@
 import fs from "node:fs";
 import path from "node:path";
 import YAML from "yaml";
-import { workspaceWorkDir } from "../core/access.ts";
 import type { Built } from "../core/model.ts";
 import { LIMITS } from "./limits.ts";
 import { decodePasted, PASTE_LIMITS, type Pasted } from "./attach.ts";
 import { readYamlFile, safeRemove, safeWrite, withWriteLock, WriteError } from "./files.ts";
+import { openRecords, recordsDir } from "./records.ts";
 
 export type ChatFrom = "human" | "agent";
 /** A stored attachment: `file` is its name in chat/<agent>/, `name` the sender's (cleaned) file name. */
@@ -30,7 +30,7 @@ const ID = /^[a-z0-9][a-z0-9._-]{0,63}$/;
 const ATTACHMENT_FILE = /^[0-9]{1,9}-[0-9]{1,2}\.[a-z0-9]{1,10}$/;
 
 export function chatDir(built: Built): string {
-  return path.join(workspaceWorkDir(built) ?? path.join(built.root, "work"), "chat");
+  return path.join(recordsDir(built), "chat");
 }
 
 function fileOf(built: Built, agent: string): string {
@@ -64,6 +64,7 @@ export function postChat(built: Built, agent: string, input: { from: ChatFrom; t
   if (input.item !== undefined && !built.model.work.items.some((i) => i.id === input.item)) throw new WriteError(`unknown work item '${input.item}'`);
   const file = fileOf(built, agent);
   return withWriteLock(built.root, () => {
+    openRecords(built);
     const t = load(built, agent);
     const id = (t.messages.at(-1)?.id ?? 0) + 1;
     const dir = path.dirname(file);

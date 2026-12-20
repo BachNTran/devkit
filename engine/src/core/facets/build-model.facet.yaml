@@ -1,7 +1,7 @@
 devkit: 1
 id: build-model
 viewpoint: runtime
-title: Inside buildModel(root)
+title: "Runtime · api buildModel()"
 summary: The steps from a workspace root to a Model. Problems are collected as diagnostics; nothing throws.
 direction: DOWN
 nodes:

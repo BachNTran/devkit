@@ -4,13 +4,13 @@ import path from "node:path";
 import { byId, type Diagnostics } from "./diag.ts";
 import { scopeHash } from "./hash.ts";
 import type { WorkParsed } from "./loader.ts";
-import type { Release, WorkItem } from "./types.ts";
+import type { ItemSource, Release, SourceItem, WorkItem } from "./types.ts";
 
 const ACTIVE = new Set(["in_progress", "review", "done"]);
 
 export function validateWork(
   items: WorkParsed<WorkItem>[], releases: WorkParsed<Release>[], moduleIds: Set<string>, diags: Diagnostics,
-): { items: WorkItem[]; releases: Release[] } {
+): { items: WorkItem[]; releases: Release[]; sources: Record<string, SourceItem[]> } {
   const relById = new Map<string, Release>();
   for (const r of releases) {
     if (relById.has(r.data.id)) diags.error("duplicate-release-id", `${r.rel}: release id '${r.data.id}' already used`);
@@ -52,7 +52,22 @@ export function validateWork(
     for (const m of Array.isArray(it.touches) ? it.touches : [])
       if (!moduleIds.has(m)) diags.error("work-unknown-module", `work item ${it.id} touches unknown module '${m}'`);
   }
-  return { items: [...itemById.values()].sort(byId), releases: [...relById.values()].sort(byId) };
+  const sorted = [...itemById.values()].sort(byId);
+  return { items: sorted, releases: [...relById.values()].sort(byId), sources: sourcesOf(sorted) };
+}
+
+/** WRK-20: the key of a source an item was made from: `chat:<agent>#<n>`, `inbox:<id>`, `feedback:<id>`. */
+export const sourceKey = (s: ItemSource): string => Object.entries(s).map(([k, v]) => `${k}:${String(v)}`)[0] ?? "";
+
+/** Per source key, the id and status of every item made from it (items in the order given). */
+export function sourcesOf(items: WorkItem[]): Record<string, SourceItem[]> {
+  const out: Record<string, SourceItem[]> = {};
+  for (const it of items)
+    for (const s of Array.isArray(it.from) ? it.from : []) {
+      const k = s && typeof s === "object" ? sourceKey(s) : "";
+      if (k && !(out[k] ??= []).some((x) => x.id === it.id)) out[k]!.push({ id: it.id, status: it.status });
+    }
+  return out;
 }
 
 function checkFileName(p: WorkParsed<{ id: string }>, diags: Diagnostics) {

@@ -50,12 +50,12 @@ Edit code/tests in the module dir with normal tools; update a facet with `devkit
 <a id="approve"></a>
 ## Approve (refused)
 
-`devkit_approve` refuses unless `by` starts with `human:`. Ask in the thread instead.
+`devkit_approve` refuses every call. Ask the owner in the thread instead.
 
 <a id="human"></a>
 ## Human reviewer
 
-Approves in the viewer or with `devkit approve`.
+Approves on the hub: a click after entering the passcode (WAY-23).
 
 <a id="core"></a>
 ## Engine core

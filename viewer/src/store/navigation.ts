@@ -9,7 +9,7 @@ let toastId = 0;
 
 export const navigationSlice: Slice<
   'model' | 'ix' | 'error' | 'module' | 'facet' | 'selected' | 'palette' | 'diag' | 'drawer' | 'rail' | 'info' | 'sheet' | 'fitNonce'
-  | 'focus' | 'reviewIdx' | 'details' | 'keys' | 'release' | 'chatAgent' | 'histIdx' | 'legend' | 'nav' | 'toast' | 'menu' | 'hubNote' | 'tool' | 'panel' | 'agents' | 'chat' | 'live' | 'page' | 'dialog'
+  | 'focus' | 'reviewIdx' | 'details' | 'keys' | 'release' | 'chatAgent' | 'histIdx' | 'legend' | 'nav' | 'toast' | 'menu' | 'hubNote' | 'tool' | 'panel' | 'agents' | 'chat' | 'attention' | 'live' | 'page' | 'dialog' | 'doc'
   | 'setModel' | 'setError' | 'navigate' | 'select' | 'set' | 'fit' | 'focusNode' | 'say'
 > = (set, get) => ({
   model: null,
@@ -41,9 +41,11 @@ export const navigationSlice: Slice<
   panel: null,
   agents: null,
   chat: null,
+  attention: null,
   live: LIVE,
   page: null,
   dialog: null,
+  doc: null,
 
   setModel: (m) => {
     const ix = indexModel(m);

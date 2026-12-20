@@ -1,7 +1,7 @@
 devkit: 1
 id: loop
 viewpoint: workflow
-title: From change to merge
+title: Workflow
 summary: Agents carry the pull request; the human approves changed modules by hash, once.
 direction: RIGHT
 nodes:

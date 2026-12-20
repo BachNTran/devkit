@@ -66,7 +66,10 @@ export async function verifyModule(built: Built, moduleId: string, opts: VerifyO
   return out;
 }
 
-/** Record the result of a manual env (e.g. on-target procedure) for the current closure. */
+/**
+ * Record the result of a manual env (e.g. on-target procedure) for the current closure.
+ * Recorded as agent-attested (`agent:<name>`): without the hub passcode nobody can show a human ran it (WAY-23).
+ */
 export function attest(built: Built, moduleId: string, env: string,
   a: { by: string; result: "pass" | "fail"; summary?: string; cases?: Record<string, "pass" | "fail">; now?: Date }): TravelerRecord {
   const v = built.model.modules[moduleId];
@@ -74,10 +77,13 @@ export function attest(built: Built, moduleId: string, env: string,
   if (!v || !m) throw new WriteError(`unknown module '${moduleId}'`);
   const e = v.verify.find((x) => x.env === env);
   if (!e) throw new WriteError(`module ${moduleId} has no verify env '${env}'`);
-  if (!a.by) throw new WriteError("attest needs --by <name>");
+  const name = a.by?.trim();
+  if (!name) throw new WriteError("attest needs --by <name>");
+  if (/^(human|owner)(:|$)/i.test(name))
+    throw new WriteError(`attest records an agent attestation; --by '${name}' claims a human, which only the hub passcode can show (WAY-23)`);
   if (a.result !== "pass" && a.result !== "fail") throw new WriteError("attest needs --result pass|fail");
   const record: TravelerRecord = {
-    env, result: a.result, closure: v.closure, ...keyed(e), at: (a.now ?? new Date()).toISOString(), by: a.by,
+    env, result: a.result, closure: v.closure, ...keyed(e), at: (a.now ?? new Date()).toISOString(), by: name.startsWith("agent:") ? name : `agent:${name}`,
     ...(a.summary ? { summary: a.summary } : {}), ...(a.cases ? { cases: a.cases } : {}),
   };
   updateTraveler(built, m, (t) => t.records!.push(record));

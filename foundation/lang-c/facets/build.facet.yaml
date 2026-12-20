@@ -1,7 +1,7 @@
 devkit: 1
 id: build
 viewpoint: toolchain
-title: How a host test build finds its dependencies
+title: Toolchain
 summary: The SHT3x host tests, from `devkit verify` to result lines. Modules are located by id, so the same build works wherever the directories are copied.
 direction: RIGHT
 nodes:

@@ -51,8 +51,8 @@ The workspace root is `--root <dir>`, or else the nearest ancestor that has a `d
 | `devkit lock <module> \| --all` | (re)write `module.lock.json` |
 | `devkit status` | module, layer, status, short hash, status of each env |
 | `devkit verify <module> \| --all [--env E] [--force] [--verbose]` | run the non-manual verify envs and write a traveler record. An env that is already verified for the current closure prints `skipped (unchanged)` |
-| `devkit verify <module> --attest <env> --by <name> --result pass\|fail [--summary ".."]` | record the result of a manual env |
-| `devkit approve <module> [--node <facet>#<node> \| --all-nodes] --by <name>` | record a human approval |
+| `devkit verify <module> --attest <env> --by <name> --result pass\|fail [--summary ".."]` | record the result of a manual env, as `agent:<name>` (a `--by` claiming a human is refused) |
+| `devkit approve ...` | refused (exit 2): only the owner approves, on the hub with the passcode (WAY-23, SPEC §4.10) |
 | `devkit version [<repo>]` | each repo's version and the modules changed since its manifest |
 | `devkit version <repo> bump patch\|minor\|major` / `set <x.y.z>` | write the repo's `version:` and its version manifest (SPEC §1.1) |
 | `devkit site [<repo> \| --all] [-o <dir>]` | static hub package (index.html + model.json), opens with no server; needs `npm --prefix viewer run build:site` once |
@@ -67,7 +67,8 @@ The workspace root is `--root <dir>`, or else the nearest ancestor that has a `d
 | `devkit mcp` | start the MCP server on stdio |
 
 HTTP: `GET /api/model`, `GET /api/modules/:id`, `GET /api/diagnostics`,
-`GET /api/work/:id`, `GET /api/events` (SSE `changed`), `POST /api/approve`,
+`GET /api/work/:id`, `GET /api/events` (SSE `changed`), `GET /api/approver`,
+`POST /api/approver/setup|login`, `POST /api/approve`, `POST /api/revoke` (hub origin and passcode token only, SPEC §4.10),
 `POST /api/work/:id/thread`, `PUT /api/modules/:id/facets/:facetId`,
 `POST /api/feedback`, `POST /api/feedback/resolve` (SPEC §2.5), `PUT /api/drafts`,
 `DELETE /api/drafts?module=&facet=` (SPEC §3.2), `POST /api/ask` (point and tell, SPEC §4.4), `POST /api/inbox`, `GET /api/inbox` (the hub's
@@ -75,7 +76,7 @@ note to the director, SPEC §4.2; `src/write/inbox.ts`).
 
 MCP tools: `devkit_list_modules`, `devkit_get_module`, `devkit_get_facet`,
 `devkit_status`, `devkit_validate`, `devkit_upsert_facet`, `devkit_verify`,
-`devkit_approve` (only accepts a `by` that starts with `human:`),
+`devkit_approve` (always refuses: agents never approve),
 `devkit_work_list`, `devkit_work_get`, `devkit_work_post`, `devkit_work_report` (progress with files), `devkit_work_open_questions`,
 `devkit_feedback_list`, `devkit_feedback_resolve`, `devkit_drafts_list`, `devkit_draft_get`,
 `devkit_draft_discard`, `devkit_inbox_list`, `devkit_inbox_file` (director only).
@@ -91,7 +92,7 @@ whose name starts with a TC id (for example `it("ENG-TC-003 ...")`) to such a li
 
 ## File formats
 
-[`../SPEC.md`](../SPEC.md) is the contract. Its types are in [`../contract/`](../contract/README.md):
+[`../SPEC.md`](../SPEC.md) is the contract. Its types are in [`../contract/`](../contract/contract.md):
 the model (`model.ts`, SPEC §5) and the file formats with their fixed sets, generated from the schemas
 (`files.generated.ts`); `src/core/types.ts` re-exports them (WI-0038). The JSON Schemas are in
 `foundation/schemas/`, and `npm run sync-schemas` refreshes the bundled copy.

@@ -12,8 +12,10 @@ description: |
   engine is described in its own format.
 language: typescript
 default_facet: pipeline
+entries:                    # MOD-12, DIA-21: what the pipeline facet shows
+  - { kind: hook, id: command, title: devkit command, trigger: "a person, the hub or an agent asks for the model (CLI, HTTP or MCP)", runs: bin/devkit.mjs }
 artifacts:
   build: [package.json, package-lock.json, tsconfig.json, tsconfig.test.json, tsconfig.build.json, vitest.config.ts]
   source: [bin/*, scripts/*]
-  docs: [README.md, NOTES.md]
+  docs: [engine.md, NOTES.md]
   facets: [facets/*]

@@ -20,3 +20,12 @@ requirements:
 - id: ENG-REQ-207
   title: Chat command
   text: "devkit chat [list] shall list the threads with unread counts; devkit chat <agent> [--json] shall show one; devkit chat <agent> post <text> [--item] [--as agent|human] shall post (default as the agent) (SPEC §4.6)."
+- id: ENG-REQ-208
+  title: The CLI never approves
+  text: "devkit approve shall refuse (exit 2) and say that only the owner approves, on the hub with the passcode; devkit verify --attest shall record an agent attestation (by agent:<name>) and refuse a --by that claims a human (WAY-5, WAY-23, WI-0035)."
+- id: ENG-REQ-209
+  title: Records commands
+  text: "devkit records init [<repo>], devkit records commit [<repo>] [-m <message>] and devkit records migrate [--dry-run] shall call initRecords, commitRecords and migrateRecords and print what they did; any other records subcommand is a usage error (exit 2) (SPEC \u00a71.4, WI-0054)."
+- id: ENG-REQ-210
+  title: Autopilot state command and watchdog
+  text: "devkit autopilot state [--json] shall write the autopilot state file and print its one-line summary (with --json, the state); any other autopilot subcommand is a usage error (exit 2). tools/watchdog.sh shall read only that file (after an optional refresh command, skipped with --no-refresh), keep the last state it has seen beside it, and print one line `wake: <reasons> · <summary>` when the owner's latest word is newer than the one seen (answer arrived), an agent finished that had not been seen finished, or the run became stale, and print nothing otherwise; the first check only records what it sees, except a stale run; with --every <minutes> it repeats until a check wakes, then exits 0 (SPEC §4.11, WAY-22, WI-0074)."

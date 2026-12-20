@@ -14,6 +14,7 @@ import { ArtifactError, languageOf, readArtifact, splitSourceRef } from "../arti
 import { staleReasons, verifyKey } from "../identity.ts";
 import { buildReport, renderReport } from "../report.ts";
 import { toolSummary } from "../derive.ts";
+import { docDepth, wantedDepth } from "../settings.ts";
 
 const NOW = new Date("2026-12-18T00:00:00Z");
 const facet = (m: Model, mod: string, id: string) => m.modules[mod].facets.find((f) => f.id === id)!;
@@ -298,7 +299,7 @@ describe("diagnostics", () => {
     ["parse", (r) => write(r, "plat/drv/testplan.yaml", "tests: [\n  - nope: : :"), "error"],
   ];
   it("ENG-TC-007 the fixture is clean (no errors or warnings)", () => {
-    expect(buildModel(MINI).diagnostics).toEqual([
+    expect(buildModel(MINI).diagnostics.filter((d) => d.code !== "doc-depth")).toEqual([ // doc-depth: ENG-TC-037
       { level: "info", code: "requirement-unverified", message: "APP-REQ-001 has no test verifying it", module: "prod" }]);
   });
   for (const [code, mutate, level] of cases) {
@@ -346,13 +347,13 @@ describe("work", () => {
 describe("model", () => {
   it("ENG-TC-009 has the SPEC §5 shape", () => {
     const m = buildModel(MINI, { now: NOW });
-    expect(Object.keys(m).sort()).toEqual(["devkit", "diagnostics", "feedback", "generatedAt", "modules", "work", "workspace"]);
+    expect(Object.keys(m).sort()).toEqual(["diagnostics", "docs", "feedback", "generatedAt", "modules", "devkit", "work", "workspace"]);
     expect(m.generatedAt).toBe("2026-12-18T00:00:00.000Z");
     expect(m.workspace).toEqual({ name: "mini", title: "Mini fixture workspace", summary: "Two repos, a HAL interface, a driver, a port and a product app.", root: "workspace",
       repos: [{ id: "plat", path: "plat", module: "plat", versions: [], work: null }, { id: "prod", path: "prod", module: "prod", versions: [], work: null }],
       devkit: expect.objectContaining({ foundation: "foundation", same: false }) });
     const allowed = new Set(["id", "title", "kind", "layer", "summary", "description", "language", "repo", "origin", "path", "parent", "children",
-      "provides", "requires", "implements", "artifacts", "hash", "closure", "requirements", "tests", "verify", "status", "approved", "sinceApproval", "readme", "facets", "defaultFacet", "entries"]);
+      "provides", "requires", "implements", "artifacts", "hash", "closure", "requirements", "tests", "verify", "status", "approved", "sinceApproval", "readme", "readmeFile", "facets", "defaultFacet", "entries", "settings"]);
     const nodeKeys = new Set(["id", "kind", "label", "detail", "doc", "module", "facet", "source", "group", "tags", "style", "hash", "review", "status", "data"]);
     for (const v of Object.values(m.modules)) {
       for (const k of Object.keys(v)) expect(allowed.has(k), k).toBe(true);
@@ -429,6 +430,21 @@ describe("block text from markdown", () => {
     const drv = buildModel(root).modules["prod.app"].facets.find((f) => f.id === "main")!.nodes.find((n) => n.id === "drv")!;
     expect(drv.doc).toEqual({ path: "plat/drv/README.md", markdown: "# Sensor driver\n\nReads the sensor over I2C." });
     expect(buildModel(root).modules["plat.drv"].readme).toContain("Reads the sensor");
+  });
+  it("ENG-TC-032 a module doc is <module-name>.md; README.md is still read (info doc-readme-name); repo roots keep README.md", () => {
+    const root = tempCopy();
+    write(root, "plat/drv/README.md", "# Old name\n");
+    let b = buildWorkspace(root);
+    expect(b.model.modules["plat.drv"]).toMatchObject({ readme: "# Old name", readmeFile: "README.md" });
+    expect(b.model.diagnostics.filter((d) => d.code === "doc-readme-name").map((d) => [d.level, d.module])).toEqual([["info", "plat.drv"]]);
+    write(root, "plat/drv/drv.md", "# Sensor driver\n");
+    b = buildWorkspace(root);
+    expect(b.model.modules["plat.drv"]).toMatchObject({ readme: "# Sensor driver", readmeFile: "drv.md" });
+    expect(codes(b.model.diagnostics)).not.toContain("doc-readme-name");
+    const drv = b.model.modules["prod.app"].facets.find((f) => f.id === "main")!.nodes.find((n) => n.id === "drv")!;
+    expect(drv.doc?.path).toBe("plat/drv/drv.md");
+    write(root, "plat/plat.md", "# not the repo doc\n");
+    expect(buildModel(root).modules.plat).toMatchObject({ readmeFile: "README.md" }); // a repo root keeps README.md
   });
   it("ENG-TC-011 warns on inline detail and on a missing section; finds heading slugs too", () => {
     expect(codes(diagnosticsAfter((r) => edit(r, "plat/drv/facets/runtime.facet.yaml", "doc: facets/runtime.md#cmd", "detail: inline words")))).toContain("inline-detail");
@@ -823,5 +839,165 @@ describe("loud schemas and artifacts (WI-0037)", () => {
         expect(m.diagnostics).toContainEqual(expect.objectContaining({ code: "artifact-unreadable", level: "error", module: "plat.drv" }));
     } finally { fs.chmodSync(path.join(root2, "plat/drv/src/locked.c"), 0o644); }
     expect(codes(diagnosticsAfter((r) => edit(r, "plat/module.yaml", "artifacts:", "artifacts:\n  requirements: [../prod/requirements.yaml]")))).toContain("artifact-outside-module");
+  });
+});
+
+describe("feedback traceability (WI-0064)", () => {
+  it("ENG-TC-033 items name their sources; the model lists the items made from each source", () => {
+    const root = tempCopy();
+    edit(root, "work/items/WI-0001.yaml", /^id: WI-0001$/m, 'id: WI-0001\nfrom: [{ chat: "director#3" }, { inbox: IN-20261220-ab12 }]');
+    edit(root, "work/items/WI-0002.yaml", /^id: WI-0002$/m, 'id: WI-0002\nfrom: [{ chat: "director#3" }, { feedback: FB-20261220-00ff }]');
+    const m = buildModel(root);
+    expect(m.work.sources).toEqual({
+      "chat:director#3": [{ id: "WI-0001", status: m.work.items[0]!.status }, { id: "WI-0002", status: m.work.items[1]!.status }],
+      "inbox:IN-20261220-ab12": [{ id: "WI-0001", status: m.work.items[0]!.status }],
+      "feedback:FB-20261220-00ff": [{ id: "WI-0002", status: m.work.items[1]!.status }],
+    });
+    expect(m.diagnostics.filter((d) => d.level === "error")).toEqual([]);
+    expect(buildModel(tempCopy()).work.sources).toEqual({});
+    for (const bad of ['[{ chat: "director" }]', '[{ inbox: IN-1 }]', '[{ chat: "a#1", inbox: IN-20261220-ab12 }]', '[{ email: x }]', '{ chat: "a#1" }'])
+      expect(codes(diagnosticsAfter((r) => edit(r, "work/items/WI-0001.yaml", /^id: WI-0001$/m, `id: WI-0001\nfrom: ${bad}`))), bad).toContain("schema");
+  });
+});
+
+describe("facet title convention (WI-0067)", () => {
+  const title = (r: string, file: string, t: string) => write(r, file, read(r, file).replace(/^title: .*$/m, `title: "${t}"`));
+  const warned = (code: string, mutate: (r: string) => void) =>
+    diagnosticsAfter(mutate).filter((d) => d.code === code).map((d) => d.message.split(":")[0]);
+  it("ENG-TC-034 a title is the viewpoint or `<Viewpoint> · <kind> <name>`; a runtime facet names an entry point of its module", () => {
+    const drv = "plat/drv/facets/runtime.facet.yaml";
+    expect(codes(buildModel(MINI).diagnostics).filter((c) => c === "facet-title-convention" || c === "runtime-facet-no-entry")).toEqual([]);
+    for (const ok of ["Runtime", "runtime", "Runtime · api sensor_api", "Runtime · api sensor_read()", "Runtime · api sensor_read() · retry", "Runtime · api Sensor_Read(int* out)"]) {
+      expect(warned("facet-title-convention", (r) => title(r, drv, ok)), ok).toEqual([]);
+      expect(warned("runtime-facet-no-entry", (r) => title(r, drv, ok)), ok).toEqual([]);
+    }
+    for (const bad of ["Read flow", "Overview", "Runtime: api sensor_read()", "Runtime · routine sensor_read()", "Tests · api sensor_read()"])
+      expect(warned("facet-title-convention", (r) => title(r, drv, bad)), bad).toEqual(["plat/drv/facets/runtime.facet.yaml"]);
+    for (const missing of ["Runtime · api sensor_write()", "Runtime · task sensor_read()"])
+      expect(warned("runtime-facet-no-entry", (r) => title(r, drv, missing)), missing).toEqual(["plat/drv/facets/runtime.facet.yaml"]);
+    // tasks and hooks match by id, title or runs; a multi-word title matches whole
+    const entries = (r: string) => edit(r, "plat/drv/module.yaml", "default_facet: runtime",
+      'default_facet: runtime\nentries: [{ kind: task, id: poll, title: Poll loop, period: "1 s", runs: drv_poll }, { kind: hook, id: irq, title: tick ISR, trigger: "1 ms timer" }]');
+    for (const ok of ["Runtime · task poll", "Runtime · task Poll loop", "Runtime · task drv_poll()", "Runtime · hook tick ISR", "Runtime · hook irq"])
+      expect(warned("runtime-facet-no-entry", (r) => { entries(r); title(r, drv, ok); }), ok).toEqual([]);
+    // a runtime facet of a module with no entry point at all, whatever its title; other viewpoints are not checked for entries
+    expect(warned("runtime-facet-no-entry", (r) => edit(r, "prod/app/module.yaml", /^entries:[\s\S]*?(?=^artifacts:)/m, ""))).toEqual(["prod/app/facets/main.facet.yaml"]);
+    expect(warned("runtime-facet-no-entry", (r) => title(r, "facets/context.facet.yaml", "Overview · api nothing"))).toEqual([]);
+    expect(warned("facet-title-convention", (r) => title(r, "facets/context.facet.yaml", "System context"))).toEqual(["facets/context.facet.yaml"]);
+  });
+});
+
+describe("docs tree (DOC-14, WI-0069)", () => {
+  it("ENG-TC-035 merges the workspace and repo trees, unplaced docs in Unsorted; bad entries warn", () => {
+    const root = tempCopy();
+    const hash = buildModel(root).modules.plat.hash;
+    write(root, "plat/drv/drv.md", "# Sensor driver\n\nText.\n");
+    write(root, "plat/guide.md", "# Bring-up guide\n\nSteps.\n");
+    write(root, "prod/p.md", "# P\n");
+    write(root, "plat/docs.tree.yaml", [
+      "devkit: 1", "title: Platform docs", "items:",
+      "  - group: Bring-up", "    items:", "      - { doc: guide.md }", "      - { doc: drv/drv.md, title: Driver }", "      - { doc: ../prod/p.md }",
+      "  - group: Bring-up", "  - { repo: prod }", "  - { doc: guide.md }", ""].join("\n"));
+    write(root, "docs.tree.yaml", [
+      "devkit: 1", "items:",
+      "  - group: Development", "    id: dev", "    items:", "      - group: Test", "        items:", "          - { doc: plat/drv/test/README.md }",
+      "      - { repo: plat }", "  - { doc: nope.md }", "  - { repo: ghost }", ""].join("\n"));
+    const m = buildModel(root);
+    expect(m.docs).toEqual([
+      { kind: "group", id: "dev", title: "Development", tree: "workspace", children: [
+        { kind: "group", id: "test", title: "Test", tree: "workspace", children: [
+          { kind: "doc", path: "plat/drv/test/README.md", title: expect.any(String), module: "plat.drv", tree: "workspace", markdown: expect.any(String) }] },
+        { kind: "group", id: "", title: "Platform docs", tree: "plat", children: [
+          { kind: "group", id: "bring-up", title: "Bring-up", tree: "plat", children: [
+            { kind: "doc", path: "plat/guide.md", title: "Bring-up guide", module: "plat", tree: "plat", markdown: "# Bring-up guide\n\nSteps." },
+            { kind: "doc", path: "plat/drv/drv.md", title: "Driver", module: "plat.drv", tree: "plat" }] }, // the module's doc: its text is the readme
+          { kind: "group", id: "bring-up-2", title: "Bring-up", tree: "plat", children: [] }] }] },
+      { kind: "group", id: "", title: "Mini product", tree: "prod", children: [] }, // not placed: after the workspace tree
+      { kind: "group", id: "unsorted", title: "Unsorted", tree: null, children: [
+        { kind: "doc", path: "plat/README.md", title: expect.any(String), module: "plat", tree: null }] },
+    ]);
+    const warned = m.diagnostics.filter((d) => d.code.startsWith("docs-tree")).map((d) => `${d.code} ${d.message}`);
+    expect(warned).toEqual(expect.arrayContaining([
+      expect.stringMatching(/^docs-tree-missing docs.tree.yaml: doc 'nope.md' file not found/),
+      expect.stringMatching(/^docs-tree-missing plat\/docs.tree.yaml: doc '..\/prod\/p.md' points outside/),
+      expect.stringMatching(/^docs-tree-repo docs.tree.yaml: no repo 'ghost'/),
+      expect.stringMatching(/^docs-tree-repo plat\/docs.tree.yaml: only the workspace tree places repos/),
+      expect.stringMatching(/^docs-tree-duplicate plat\/docs.tree.yaml: doc 'guide.md' is placed twice/),
+    ]));
+    expect(warned).toHaveLength(5);
+    expect(m.modules.plat.hash).toBe(hash); // the tree is structure, never hashed
+    write(root, "docs.tree.yaml", "devkit: 1\nitems:\n  - { group: X, bogus: 1 }\n");
+    expect(codes(buildModel(root).diagnostics)).toContain("schema");
+  });
+});
+
+describe("rule settings (LAY-13, DOC-13, WI-0070)", () => {
+  const settings = (r: string, file: string, yaml: string) => edit(r, file, /^artifacts:/m, `settings: ${yaml}\nartifacts:`);
+  it("ENG-TC-036 dev kit defaults, nearest module override wins, origin shown; unknown keys and values warn", () => {
+    const m0 = buildModel(MINI);
+    const d = m0.modules["plat.drv"].settings.doc_depth;
+    expect(d).toMatchObject({ value: "standard", from: null });
+    expect(d.file).toMatch(/schemas\/settings\.yaml$/); // the bundled copy: the mini workspace has no foundation
+    expect(Object.keys(m0.modules.workspace.settings).sort()).toEqual(["coding_standard", "diagram_style", "doc_depth", "naming", "test_depth"]);
+    const root = tempCopy();
+    settings(root, "plat/module.yaml", "{ doc_depth: line, naming: snake, colour: red }");
+    settings(root, "plat/drv/module.yaml", "{ doc_depth: section, test_depth: deep }");
+    const m = buildModel(root);
+    expect(m.modules["plat.drv"].settings.doc_depth).toEqual({ value: "section", from: "plat.drv", file: "plat/drv/module.yaml" });
+    expect(m.modules["plat.drv"].settings.naming).toEqual({ value: "snake", from: "plat", file: "plat/module.yaml" });
+    expect(m.modules["plat.drv"].settings.test_depth).toMatchObject({ value: "standard", from: null }); // an invalid value never overrides
+    expect(m.modules["plat.hal"].settings.doc_depth).toEqual({ value: "line", from: "plat", file: "plat/module.yaml" });
+    expect(m.modules["prod.app"].settings.doc_depth).toMatchObject({ value: "standard", from: null });
+    expect(m.modules.plat.settings.colour).toBeUndefined();
+    const w = m.diagnostics.filter((x) => x.code.startsWith("setting-")).map((x) => `${x.code} ${x.module}`);
+    expect(w.sort()).toEqual(["setting-invalid plat.drv", "setting-unknown plat"]);
+    // the workspace's foundation holds the defaults when it has them; a bad file is a schema error
+    write(root, "foundation/settings.yaml", "devkit: 1\nsettings:\n  doc_depth: { default: none, values: [none, line], summary: x }\n");
+    const m2 = buildModel(root);
+    expect(m2.modules.prod.settings).toEqual({ doc_depth: { value: "none", from: null, file: "foundation/settings.yaml" } });
+    expect(codes(m2.diagnostics).filter((c) => c === "setting-invalid")).toHaveLength(1); // plat.drv: section is not in this list
+    write(root, "foundation/settings.yaml", "devkit: 1\nsettings:\n  doc_depth: { default: none }\n");
+    expect(codes(buildModel(root).diagnostics)).toContain("schema");
+    // the bundled copy is the dev kit's own file when the engine sits in its workspace
+    const own = path.resolve(ENGINE_DIR, "..", "foundation", "settings.yaml");
+    if (fs.existsSync(own)) expect(fs.readFileSync(own, "utf8")).toBe(fs.readFileSync(path.join(BUNDLED_SCHEMA_DIR, "settings.yaml"), "utf8"));
+  });
+
+  it("ENG-TC-037 doc depth: one info per facet naming blocks deeper or shallower than the setting", () => {
+    expect([docDepth(undefined), docDepth(" "), docDepth("One line,\nwrapped."), docDepth("One.\n\nTwo."), docDepth("- a\n- b"), docDepth("Text\n| a |")])
+      .toEqual(["none", "none", "line", "section", "section", "section"]);
+    expect(["module", "interface", "decision", "step", "start"].map((k) => wantedDepth("standard", k))).toEqual(["section", "section", "section", "line", "line"]);
+    expect(wantedDepth("line", "module")).toBe("line");
+    const info = (mutate: (r: string) => void) =>
+      diagnosticsAfter(mutate).filter((x) => x.code === "doc-depth").map((x) => x.message);
+    const std = info(() => {}).filter((x) => x.startsWith("plat/drv/"));
+    expect(std).toHaveLength(1);
+    expect(std[0]).toContain("set by the dev kit");
+    expect(std[0]).toContain("start none (shallower than line)");
+    expect(std[0]).toContain("ok none (shallower than section)");
+    expect(std[0]).not.toContain("cmd "); // a step with one line: as wanted
+    expect(std[0]).not.toContain("grp"); // groups have no doc
+    const none = info((r) => settings(r, "plat/drv/module.yaml", "{ doc_depth: none }")).filter((x) => x.startsWith("plat/drv/"));
+    expect(none).toEqual([expect.stringContaining("1 block doc off doc depth 'none' set by plat.drv (DOC-13)")]);
+    expect(none[0]).toContain("cmd line (deeper than none)");
+  });
+});
+
+describe("composition views (DIA-22, WI-0073)", () => {
+  it("ENG-TC-038 an overview or system facet with start, decision or end nodes warns; the workspace file may declare entries", () => {
+    const warned = (mutate: (r: string) => void) =>
+      diagnosticsAfter(mutate).filter((x) => x.code === "composition-has-control-flow").map((x) => x.message);
+    expect(warned(() => {})).toEqual([]); // the runtime facet of plat.drv holds start, decision, end: allowed there
+    const flow = warned((r) => edit(r, "facets/context.facet.yaml", "edges:", "  - { id: go, kind: start, label: Go }\n  - { id: q, kind: decision, label: Q? }\nedges:"));
+    expect(flow).toEqual([expect.stringMatching(/^facets\/context\.facet\.yaml: .*go \(start\), q \(decision\)/)]);
+    expect(warned((r) => { edit(r, "facets/context.facet.yaml", "viewpoint: overview", "viewpoint: system"); edit(r, "facets/context.facet.yaml", "title: Overview", "title: System"); edit(r, "facets/context.facet.yaml", "edges:", "  - { id: x, kind: end, label: X }\nedges:"); }))
+      .toHaveLength(1);
+    // the root module's entry points come from the workspace file (MOD-12)
+    const root = tempCopy();
+    fs.appendFileSync(path.join(root, "devkit.workspace.yaml"), "entries:\n  - { kind: hook, id: cmd, title: devkit command, trigger: a person asks }\n");
+    write(root, "facets/run.facet.yaml", "devkit: 1\nid: run\nviewpoint: runtime\ntitle: Runtime · hook devkit command\nnodes:\n  - { id: a, kind: actor, label: A }\nedges: []\n");
+    const m = buildModel(root);
+    expect(m.modules.workspace.entries).toEqual([{ kind: "hook", id: "cmd", title: "devkit command", trigger: "a person asks" }]);
+    expect(codes(m.diagnostics).filter((c) => c === "runtime-facet-no-entry" || c === "schema")).toEqual([]);
   });
 });

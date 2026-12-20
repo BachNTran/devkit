@@ -14,7 +14,11 @@ provides:
       - { name: "GET /api/diagnostics", summary: Diagnostics only }
       - { name: "GET /api/work/:id", summary: One work item with thread }
       - { name: "GET /api/events", summary: "Server-Sent Events: `changed` after file changes (debounced 300 ms)" }
-      - { name: "POST /api/approve", signature: "{ module, scope?, by }", summary: Record an approval }
+      - { name: "GET /api/approver", summary: "Is a passcode set; is the sent token valid: {passcode, session} (SPEC §4.10)" }
+      - { name: "POST /api/approver/setup", signature: "{ passcode, confirm }", summary: "Set the approver passcode once, from the hub's own origin; returns {token, expires}" }
+      - { name: "POST /api/approver/login", signature: "{ passcode }", summary: "A 30-minute approver token; own origin only, rate-limited (SPEC §4.10)" }
+      - { name: "POST /api/approve", signature: "{ module, scope? } + Authorization: Bearer <token>", summary: "Record the owner's approval (by human:owner, set by the server; WAY-23)" }
+      - { name: "POST /api/revoke", signature: "{ module, scope? } + Authorization: Bearer <token>", summary: "Remove a module, all-nodes or block approval (WAY-23)" }
       - { name: "POST /api/work/:id/thread", signature: "{ from, kind, text, open?, answers? }", summary: Append to a thread }
       - { name: "PUT /api/modules/:id/facets/:facetId", signature: "FacetFile | FacetView (+ layout)", summary: Validate and write a facet }
       - { name: "GET /api/file", signature: "?module=<id>&path=<artifact path>", summary: "One artifact, read-only, confined to the module's artifacts (SPEC §5.2)" }
@@ -31,6 +35,7 @@ provides:
       - { name: "GET /api/chat/:agent/files/:file", summary: "One attachment a message names; images inline, other files as downloads" }
       - { name: "POST /api/chat/:agent/read", summary: "Mark the thread read for the owner" }
       - { name: "POST /api/import", signature: "{ url, id?, path?, branch? }", summary: "Clone a repo (main + submodules) into the workspace and add it (SPEC §1.3)" }
+      - { name: "POST /api/docs/tree", signature: "{ op, tree, title?, group?, doc?, parent?, index? }", summary: "One docs tree operation; answers it with the new `docs` (DOC-14, SPEC §5.4)" }
 requires:
   - { interface: "engine.core#model_api", as: core }
   - { interface: "engine.write#write_api", as: write }

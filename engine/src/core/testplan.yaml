@@ -188,3 +188,52 @@ tests:
   file: test/core.test.ts
   verifies:
   - ENG-REQ-031
+- id: ENG-TC-032
+  title: Module doc named after the module
+  env: host
+  kind: unit
+  file: test/core.test.ts
+  verifies:
+  - ENG-REQ-032
+- id: ENG-TC-033
+  title: Work items name their sources
+  env: host
+  kind: unit
+  file: test/core.test.ts
+  verifies:
+  - ENG-REQ-033
+- id: ENG-TC-034
+  title: Facet title convention
+  env: host
+  kind: unit
+  file: test/core.test.ts
+  verifies:
+  - ENG-REQ-034
+- id: ENG-TC-035
+  title: Docs tree
+  env: host
+  kind: unit
+  file: test/core.test.ts
+  verifies:
+  - ENG-REQ-035
+- id: ENG-TC-036
+  title: Rule settings
+  env: host
+  kind: unit
+  file: test/core.test.ts
+  verifies:
+  - ENG-REQ-036
+- id: ENG-TC-037
+  title: Doc depth follows the setting
+  env: host
+  kind: unit
+  file: test/core.test.ts
+  verifies:
+  - ENG-REQ-037
+- id: ENG-TC-038
+  title: Composition views hold no control flow
+  env: host
+  kind: unit
+  file: test/core.test.ts
+  verifies:
+  - ENG-REQ-038

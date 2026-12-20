@@ -7,5 +7,5 @@ summary: Every Dev Kit file type — who writes it, who reads it — with a JSON
 default_facet: formats
 artifacts:
   schemas: ["*.schema.json"]
-  docs: [README.md]
+  docs: [schemas.md]
   facets: [facets/*]

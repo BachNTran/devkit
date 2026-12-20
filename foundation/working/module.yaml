@@ -6,5 +6,5 @@ layer: foundation
 summary: How people and agents work in a Dev Kit workspace — and where an owner's instruction is written down so it lasts.
 default_facet: capture
 artifacts:
-  docs: [README.md]
+  docs: [working.md]
   facets: [facets/*]

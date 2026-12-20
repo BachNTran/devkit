@@ -5,7 +5,8 @@ import { describe, expect, it } from "vitest";
 import { edit, read, tempCopy, write } from "../../../test/helpers.ts";
 import { buildModel, buildWorkspace } from "../../core/model.ts";
 import type { TravelerFile } from "../../core/types.ts";
-import { approve } from "../approve.ts";
+import { approve, revoke } from "../approve.ts";
+import { approverFile, checkPasscode, hasPasscode, setPasscode } from "../passcode.ts";
 import { diffSinceApproval } from "../diff.ts";
 import { upsertFacet } from "../facetfile.ts";
 import { CHAT_KEEP, chatAttachment, listChats, postChat, readChat } from "../chat.ts";
@@ -15,7 +16,7 @@ import { spawn } from "node:child_process";
 import { ENGINE_DIR } from "../../../test/helpers.ts";
 import { lockFor, writeLock } from "../lock.ts";
 import { attest, parseCases, verifyModule } from "../verify.ts";
-import { askWork, postThread } from "../workfile.ts";
+import { askWork, postThread, setItemSources } from "../workfile.ts";
 import { recordVersion } from "../version.ts";
 import { inlineModel, writeSite } from "../site.ts";
 import { checkCloneUrl, idFromUrl, importRepo } from "../importrepo.ts";
@@ -25,8 +26,12 @@ import { addFeedback, resolveFeedback } from "../feedback.ts";
 import { discardDraft, fileDraftWork, putDraft } from "../drafts.ts";
 import { addInbox, fileInbox, inboxDir, listInbox } from "../inbox.ts";
 import { attention, ATTENTION_FORMULA } from "../attention.ts";
+import { autopilotFile, autopilotState, writeAutopilotState } from "../autopilot.ts";
 import { markSeen, reviewBacklog } from "../backlog.ts";
 import { rateFor, usage } from "../usage.ts";
+import { editDocsTree } from "../doctree.ts";
+import { commitRecords, initRecords, migrateRecords, recordsDir, RECORDS_BRANCH } from "../records.ts";
+import { execFileSync } from "node:child_process";
 
 const traveler = (root: string, dir: string): TravelerFile => JSON.parse(read(root, `${dir}/traveler.json`));
 
@@ -86,12 +91,20 @@ describe("verify", () => {
 
   it("ENG-TC-107 attests a manual env; a record without cases applies to that env's tests", () => {
     const root = tempCopy();
-    attest(buildWorkspace(root), "plat.drv", "hw:bench", { by: "human:dev", result: "pass", summary: "bench ok" });
+    attest(buildWorkspace(root), "plat.drv", "hw:bench", { by: "bench-runner", result: "pass", summary: "bench ok" });
     const v = buildModel(root).modules["plat.drv"];
-    expect(v.verify[1]).toMatchObject({ env: "hw:bench", status: "verified", record: { by: "human:dev", summary: "bench ok" } });
+    expect(v.verify[1]).toMatchObject({ env: "hw:bench", status: "verified", record: { by: "agent:bench-runner", summary: "bench ok" } });
     expect(v.tests.find((t) => t.id === "DRV-TC-003")!.result).toBe("pass");
     expect(() => attest(buildWorkspace(root), "plat.drv", "nope", { by: "x", result: "pass" })).toThrow(WriteError);
     expect(() => attest(buildWorkspace(root), "plat.drv", "hw:bench", { by: "", result: "pass" })).toThrow(/by/);
+  });
+
+  it("ENG-TC-135 an attestation is agent-attested; a name claiming a human is refused", () => {
+    const root = tempCopy();
+    expect(attest(buildWorkspace(root), "plat.drv", "hw:bench", { by: "agent:fw", result: "pass" }).by).toBe("agent:fw");
+    expect(attest(buildWorkspace(root), "plat.drv", "hw:bench", { by: "dev", result: "pass" }).by).toBe("agent:dev");
+    for (const by of ["human", "human:dev", "Owner", " HUMAN:x"])
+      expect(() => attest(buildWorkspace(root), "plat.drv", "hw:bench", { by, result: "pass" })).toThrow(/claims a human/);
   });
 });
 
@@ -126,6 +139,46 @@ describe("approve", () => {
     approve(buildWorkspace(root), "plat.drv", { by: "human:dev" });
     expect(buildModel(root).modules["plat.drv"].sinceApproval!.changed).toEqual([]);
     expect(() => approve(buildWorkspace(root), "plat.drv", { by: "" })).toThrow(/by/);
+  });
+
+  it("ENG-TC-134 revokes a module, a block or all blocks; nothing to revoke is an error", () => {
+    const root = tempCopy();
+    const review = () => Object.fromEntries(buildModel(root).modules["plat.drv"].facets[0].nodes.map((n) => [n.id, n.review]));
+    approve(buildWorkspace(root), "plat.drv", { by: "human:owner" });
+    approve(buildWorkspace(root), "plat.drv", { scope: "all-nodes", by: "human:owner" });
+    expect(revoke(buildWorkspace(root), "plat.drv", { scope: "runtime#cmd" }).map((a) => a.scope)).toEqual(["facet:runtime#cmd"]);
+    expect(review()).toMatchObject({ cmd: "new", start: "approved" });
+    expect(() => revoke(buildWorkspace(root), "plat.drv", { scope: "facet:runtime#cmd" })).toThrow(/no approval/);
+    expect(revoke(buildWorkspace(root), "plat.drv", { scope: "module" })).toHaveLength(1);
+    expect(buildModel(root).modules["plat.drv"].approved).toBe(false);
+    expect(revoke(buildWorkspace(root), "plat.drv", { scope: "all-nodes" }).length).toBeGreaterThan(0);
+    expect(Object.values(review()).every((r) => r === "new")).toBe(true);
+    expect(() => revoke(buildWorkspace(root), "plat.drv", { scope: "all-nodes" })).toThrow(/no approval/);
+    expect(() => revoke(buildWorkspace(root), "nope", {})).toThrow(/unknown module/);
+  });
+});
+
+describe("approver passcode", () => {
+  it("ENG-TC-133 stores only a salted scrypt hash, once; checks it in constant time", async () => {
+    const root = tempCopy();
+    expect(hasPasscode(root)).toBe(false);
+    expect(await checkPasscode(root, "anything-long")).toBe(false);
+    await expect(setPasscode(root, "short", "short")).rejects.toThrow(/at least 8/);
+    await expect(setPasscode(root, "correct horse", "correct h0rse")).rejects.toThrow(/do not match/);
+    await setPasscode(root, "correct horse", "correct horse");
+    expect(hasPasscode(root)).toBe(true);
+    const file = approverFile(root);
+    const text = fs.readFileSync(file, "utf8");
+    expect(text).not.toContain("correct horse");
+    expect(JSON.parse(text)).toMatchObject({ devkit: 1, kdf: "scrypt" });
+    expect(fs.statSync(file).mode & 0o077).toBe(0); // owner only
+    expect(await checkPasscode(root, "correct horse")).toBe(true);
+    expect(await checkPasscode(root, "correct horsE")).toBe(false);
+    await expect(setPasscode(root, "another one!", "another one!")).rejects.toThrow(/already set/);
+    // same passcode, other workspace: a different salt, so a different hash
+    const other = tempCopy();
+    await setPasscode(other, "correct horse", "correct horse");
+    expect(JSON.parse(fs.readFileSync(approverFile(other), "utf8")).hash).not.toBe(JSON.parse(text).hash);
   });
 });
 
@@ -268,7 +321,7 @@ describe("work in its repo", () => {
     expect(read(root, "work/items/WI-0002.yaml")).toContain("In the workspace.");
     expect(fs.existsSync(path.join(root, "work/items/WI-0100.yaml"))).toBe(false);
   });
-  it("ENG-TC-113 inbox entries go to <work>/inbox with images beside them; filing needs items or a note; never hashed", () => {
+  it("ENG-TC-113 inbox entries go to <records dir>/inbox with images beside them; filing needs items or a note; never hashed", () => {
     const root = tempCopy();
     const hashes = () => JSON.stringify(Object.values(buildModel(root).modules).map((m) => m.hash));
     const before = hashes();
@@ -416,7 +469,7 @@ describe("verification key in verify", () => {
     out = await verifyModule(buildWorkspace(root), "plat.drv", { env: "host" });
     expect(out[0].outcome).toBe("pass");
     expect(out[0].why![0]).toMatch(/^image: /);
-    const a = attest(buildWorkspace(root), "plat.drv", "hw:bench", { by: "human:dev", result: "pass" });
+    const a = attest(buildWorkspace(root), "plat.drv", "hw:bench", { by: "agent:bench", result: "pass" });
     expect(a.key).toBeUndefined(); // no identity on that env: the closure is the key, as before
   });
 });
@@ -428,7 +481,7 @@ describe("agent status", () => {
     const t0 = new Date("2026-12-19T10:00:00Z");
     const a = postAgent(buildWorkspace(root), { id: "w1", role: "builder", item: "WI-0001", doing: "starting", state: "running", now: t0 });
     expect(a).toMatchObject({ id: "w1", role: "builder", item: "WI-0001", release: "R-0.1.0", state: "running", started: t0.toISOString(), updated: t0.toISOString() });
-    expect(YAML.parse(read(root, "work/agents/w1.yaml")).id).toBe("w1");
+    expect(YAML.parse(read(root, ".devkit/records/agents/w1.yaml")).id).toBe("w1");
     const t1 = new Date(t0.getTime() + 60_000);
     postAgent(buildWorkspace(root), { id: "w1", doing: "waiting for an answer", state: "waiting", now: t1 });
     const b = postAgent(buildWorkspace(root), { id: "w1", doing: "back at it", now: t1 });
@@ -480,14 +533,14 @@ describe("one safe store (WI-0036)", () => {
   it("ENG-TC-124 a corrupt record is an error, never replaced; writes stay inside, through no symlink", () => {
     const root = tempCopy();
     write(root, "plat/drv/traveler.json", "{ not json");
-    expect(() => attest(buildWorkspace(root), "plat.drv", "hw:bench", { by: "human:a", result: "pass" })).toThrow(/not valid JSON/);
+    expect(() => attest(buildWorkspace(root), "plat.drv", "hw:bench", { by: "agent:a", result: "pass" })).toThrow(/not valid JSON/);
     expect(read(root, "plat/drv/traveler.json")).toBe("{ not json"); // untouched
     write(root, "plat/drv/traveler.json", JSON.stringify({ devkit: 1, module: "plat.drv", records: [{ env: "host" }] }));
-    expect(() => attest(buildWorkspace(root), "plat.drv", "hw:bench", { by: "human:a", result: "pass" })).toThrow(/not a valid traveler/);
+    expect(() => attest(buildWorkspace(root), "plat.drv", "hw:bench", { by: "agent:a", result: "pass" })).toThrow(/not a valid traveler/);
     write(root, "plat/drv/traveler.json", JSON.stringify({ devkit: 1, module: "other" }));
-    expect(() => attest(buildWorkspace(root), "plat.drv", "hw:bench", { by: "human:a", result: "pass" })).toThrow(/belongs to 'other'/);
+    expect(() => attest(buildWorkspace(root), "plat.drv", "hw:bench", { by: "agent:a", result: "pass" })).toThrow(/belongs to 'other'/);
     fs.rmSync(path.join(root, "plat/drv/traveler.json"));
-    expect(attest(buildWorkspace(root), "plat.drv", "hw:bench", { by: "human:a", result: "pass" }).result).toBe("pass"); // missing = new
+    expect(attest(buildWorkspace(root), "plat.drv", "hw:bench", { by: "agent:a", result: "pass" }).result).toBe("pass"); // missing = new
     // other record files: reviews.json, feedback.yaml, a work item
     write(root, ".devkit/reviews.json", "garbage");
     expect(() => approve(buildWorkspace(root), "plat.drv", { by: "human:a" })).toThrow(/reviews.json is not valid JSON/);
@@ -525,7 +578,7 @@ describe("one safe store (WI-0036)", () => {
     const root = tempCopy();
     const n = 6;
     const one = () => new Promise<number>((resolve) => {
-      const c = spawn(process.execPath, [path.join(ENGINE_DIR, "bin/devkit.mjs"), "verify", "plat.drv", "--attest", "hw:bench", "--by", "human:a", "--result", "pass", "--root", root], { stdio: "ignore" });
+      const c = spawn(process.execPath, [path.join(ENGINE_DIR, "bin/devkit.mjs"), "verify", "plat.drv", "--attest", "hw:bench", "--by", "worker-a", "--result", "pass", "--root", root], { stdio: "ignore" });
       c.on("close", (code) => resolve(code ?? 1));
     });
     const codes = await Promise.all(Array.from({ length: n }, one));
@@ -575,16 +628,16 @@ describe("chat with agents (WI-0018)", () => {
     t = readChat(buildWorkspace(root), "director", { as: "human", markRead: true });
     expect(t.unread).toEqual({ human: 0, agent: 0 });
     expect(readChat(buildWorkspace(root), "director", { since: 1 }).messages.map((m) => m.id)).toEqual([2]);
-    expect(YAML.parse(read(root, "work/chat/director.yaml")).read).toEqual({ human: 2, agent: 2 });
+    expect(YAML.parse(read(root, ".devkit/records/chat/director.yaml")).read).toEqual({ human: 2, agent: 2 });
     expect(() => postChat(buildWorkspace(root), "../x", { from: "human", text: "x" })).toThrow(/bad agent id/);
     expect(() => postChat(buildWorkspace(root), "w", { from: "human", text: " " })).toThrow(/needs `text`/);
     expect(() => postChat(buildWorkspace(root), "w", { from: "human", text: "x".repeat(20_001) })).toThrow(/over 20000/);
     expect(() => postChat(buildWorkspace(root), "w", { from: "human", text: "x", item: "WI-9" })).toThrow(/unknown work item/);
     expect(() => postChat(buildWorkspace(root), "w", { from: "robot" as "agent", text: "x" })).toThrow(/human or agent/);
     expect(buildModel(root).modules.workspace.hash).toBe(hash0);
-    write(root, "work/chat/broken.yaml", "messages: [unclosed");
+    write(root, ".devkit/records/chat/broken.yaml", "messages: [unclosed");
     expect(() => postChat(buildWorkspace(root), "broken", { from: "human", text: "x" })).toThrow(/not valid YAML/);
-    expect(read(root, "work/chat/broken.yaml")).toBe("messages: [unclosed");
+    expect(read(root, ".devkit/records/chat/broken.yaml")).toBe("messages: [unclosed");
     expect(listChats(buildWorkspace(root)).map((c) => c.agent)).toEqual(["director"]); // the broken one is skipped in the list
   });
 });
@@ -602,8 +655,8 @@ describe("chat attachments (WI-0048)", () => {
       { name: "shot.png", file: "1-1.png", type: "image/png", bytes: 8, image: true },
       { name: "notes _a_.html", file: "1-2.html", type: "text/html", bytes: 18, image: false },
     ]);
-    expect(fs.readFileSync(path.join(root, "work/chat/director/1-1.png"))).toEqual(png);
-    expect(chatAttachment(buildWorkspace(root), "director", "1-2.html")).toMatchObject({ image: false, path: fs.realpathSync(path.join(root, "work/chat/director/1-2.html")) });
+    expect(fs.readFileSync(path.join(root, ".devkit/records/chat/director/1-1.png"))).toEqual(png);
+    expect(chatAttachment(buildWorkspace(root), "director", "1-2.html")).toMatchObject({ image: false, path: fs.realpathSync(path.join(root, ".devkit/records/chat/director/1-2.html")) });
     expect(chatAttachment(buildWorkspace(root), "director", "9-1.png")).toBeUndefined(); // no message names it
     expect(chatAttachment(buildWorkspace(root), "director", "../director.yaml")).toBeUndefined();
     expect(() => chatAttachment(buildWorkspace(root), "../x", "1-1.png")).toThrow(/bad agent id/);
@@ -615,11 +668,11 @@ describe("chat attachments (WI-0048)", () => {
     // the inbox keeps its images-only rule through the same decoder
     expect(() => addInbox(buildWorkspace(root), { text: "x", images: [{ type: "text/html", data: "eA==" }] })).toThrow(/image 1: type 'text\/html' is not png/);
     // a message dropping out of the last CHAT_KEEP takes its files with it
-    const t = YAML.parse(read(root, "work/chat/director.yaml"));
+    const t = YAML.parse(read(root, ".devkit/records/chat/director.yaml"));
     t.messages.push(...Array.from({ length: CHAT_KEEP - 1 }, (_, i) => ({ id: i + 2, at: "2026-12-19T10:00:00.000Z", from: "agent", text: "x" })));
-    write(root, "work/chat/director.yaml", YAML.stringify(t));
+    write(root, ".devkit/records/chat/director.yaml", YAML.stringify(t));
     postChat(buildWorkspace(root), "director", { from: "agent", text: "one more" });
-    expect(fs.existsSync(path.join(root, "work/chat/director/1-1.png"))).toBe(false);
+    expect(fs.existsSync(path.join(root, ".devkit/records/chat/director/1-1.png"))).toBe(false);
     expect(buildModel(root).modules.workspace.hash).toBe(hash0);
   });
 });
@@ -641,7 +694,7 @@ describe("agent activity", () => {
     expect(b.log).toHaveLength(1); // a beat adds no report
     expect(beatAgent(buildWorkspace(root), "fresh", t0)).toMatchObject({ id: "fresh", state: "running" });
     for (let i = 0; i < 210; i++) logAgent(buildWorkspace(root), { id: "dir", text: `n${i}`, now: at(300) });
-    const log = JSON.parse(read(root, "work/agents/dir.log.json"));
+    const log = JSON.parse(read(root, ".devkit/records/agents/dir.log.json"));
     expect(log).toHaveLength(200);
     expect(log.at(-1).text).toBe("n209");
     expect(listAgents(buildWorkspace(root), { now: at(300) }).find((a) => a.id === "dir")!.activity).toHaveLength(20);
@@ -674,7 +727,8 @@ describe("attention queue (WI-0045)", () => {
     const kinds = all.map((e) => `${e.kind}:${e.source.id}`).sort();
     const approvals = Object.values(built.model.modules).filter((m) => m.status === "verified" && !m.approved).map((m) => `approval:${m.id}`);
     expect(kinds).toEqual([...approvals, "blocked:WI-0002", "chat:director", "decision:WI-0003", "feedback:" + built.model.feedback[0]!.id,
-      `inbox:${listInbox(built, "new")[0]!.id}`, "question:WI-0001", "review:WI-0003"].sort()); // the owner's own question and chat are not listed
+      `inbox:${listInbox(built, "new")[0]!.id}`, "question:WI-0001", "review:WI-0003", "unfiled:quiet"].sort());
+    // the owner's own question is not listed; his unanswered chat message with no item is, as unfiled (ENG-REQ-139)
     const question = all.find((e) => e.kind === "question")!;
     expect(question).toMatchObject({ topic: "general", impact: 5, urgency: 2, rank: 10, age: 7 * 86400, link: "/api/work/WI-0001",
       source: { type: "item", id: "WI-0001", entry: 1 } }); // question 4 + 1 for the locked release; 7 days old
@@ -686,6 +740,60 @@ describe("attention queue (WI-0045)", () => {
       expect(g.rank).toBe(Math.max(...g.entries.map((e) => e.rank)));
     }
     expect(q.groups.map((g) => g.rank)).toEqual([...q.groups.map((g) => g.rank)].sort((a, b) => b - a));
+  });
+});
+
+describe("feedback traceability (WI-0064)", () => {
+  it("ENG-TC-138 the engine records the sources an item was made from, and only real ones", () => {
+    const root = tempCopy();
+    const b = () => buildWorkspace(root);
+    postChat(b(), "director", { from: "human", text: "The read needs a timeout" });
+    const fb = addFeedback(b(), { module: "plat.drv", text: "Say what the unit is" });
+    const note = addInbox(b(), { text: "Group these two" });
+    const a = askWork(b(), { module: "plat.drv", text: "Add a read timeout", from: [{ chat: "director#1" }] });
+    const item = () => buildModel(root).work.items.find((i) => i.id === a.item)!;
+    expect(item().from).toEqual([{ chat: "director#1" }]);
+    expect(setItemSources(b(), a.item, [{ feedback: fb.id }, { chat: "director#1" }])).toEqual([{ chat: "director#1" }, { feedback: fb.id }]);
+    askWork(b(), { module: "plat.drv", text: "Also on retry", item: a.item, from: [{ inbox: note.id }] });
+    expect(item().from).toEqual([{ chat: "director#1" }, { feedback: fb.id }, { inbox: note.id }]);
+    expect(buildModel(root).work.sources[`feedback:${fb.id}`]).toEqual([{ id: a.item, status: "planned" }]);
+    // comments in the item file are kept
+    edit(root, "work/items/WI-0001.yaml", /^id: WI-0001$/m, "# keep me\nid: WI-0001");
+    setItemSources(b(), "WI-0001", [{ chat: "director#1" }]);
+    expect(read(root, "work/items/WI-0001.yaml")).toContain("# keep me");
+    expect(setItemSources(b(), "WI-0001", [{ inbox: note.id }], { replace: true })).toEqual([{ inbox: note.id }]);
+    setItemSources(b(), "WI-0001", [], { replace: true });
+    expect(buildModel(root).work.items.find((i) => i.id === "WI-0001")!.from).toBeUndefined();
+    for (const bad of [[{ chat: "director#2" }], [{ chat: "nobody#1" }], [{ inbox: "IN-20990101-0000" }], [{ feedback: "FB-20990101-0000" }],
+      [{ chat: "director" }], [{ chat: "director#1", inbox: note.id }], [{ mail: "x" }], [null], "director#1"])
+      expect(() => setItemSources(b(), "WI-0001", bad), JSON.stringify(bad)).toThrow(WriteError);
+    expect(() => setItemSources(b(), "WI-0404", [{ chat: "director#1" }])).toThrow(WriteError);
+    const before = item().from;
+    expect(() => askWork(b(), { module: "plat.drv", text: "x", item: a.item, from: [{ chat: "director#9" }] })).toThrow(WriteError);
+    expect(item().from).toEqual(before);
+    expect(item().thread).toHaveLength(2); // a bad source writes nothing
+    // filing an inbox note records it on each item that exists
+    const n2 = addInbox(b(), { text: "One more" });
+    fileInbox(b(), { id: n2.id, items: ["WI-0002", "WI-0099"] });
+    expect(buildModel(root).work.items.find((i) => i.id === "WI-0002")!.from).toEqual([{ inbox: n2.id }]);
+    expect(buildModel(root).diagnostics.filter((d) => d.level === "error")).toEqual([]);
+  });
+
+  it("ENG-TC-139 an owner chat message with no item and no answer is listed as unfiled", () => {
+    const root = tempCopy();
+    const b = () => buildWorkspace(root);
+    const now = new Date("2026-12-20T12:00:00Z");
+    postChat(b(), "director", { from: "human", text: "answered later", now });
+    postChat(b(), "director", { from: "agent", text: "on it", now });
+    postChat(b(), "director", { from: "human", text: "made into an item", now });
+    postChat(b(), "director", { from: "human", text: "about WI-0002, nothing yet", item: "WI-0002", now });
+    postChat(b(), "w1", { from: "agent", text: "hello", now });
+    askWork(b(), { module: "plat.drv", text: "the item", from: [{ chat: "director#3" }] });
+    edit(root, "work/items/WI-0002.yaml", "status: planned", "status: planned\ntopic: bench");
+    const unfiled = attention(b(), { now }).groups.flatMap((g) => g.entries).filter((e) => e.kind === "unfiled");
+    expect(unfiled).toHaveLength(1);
+    expect(unfiled[0]).toMatchObject({ title: "No item or answer yet: about WI-0002, nothing yet", topic: "bench", impact: 3, // unfiled 2 + 1 for the locked release
+      source: { type: "chat", id: "director", agent: "director", entry: 4, item: "WI-0002" }, link: "/api/chat/director" });
   });
 });
 
@@ -779,5 +887,177 @@ describe("usage and cost (WI-0047, WI-0055)", () => {
     expect(() => usage(buildWorkspace(root), { logs })).toThrow(/from must be YYYY-MM-DD/);
     fs.rmSync(path.join(root, "work/usage.yaml"));
     expect(usage(buildWorkspace(root), { logs: path.join(logs, "none") })).toMatchObject({ logs: { found: false, files: 0 }, rates: { count: 0 } });
+  });
+});
+
+describe("records layer (WI-0054, LAY-12)", () => {
+  const gitIn = (cwd: string, ...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8", stdio: "pipe" }).trim();
+  const gitRepo = () => {
+    Object.assign(process.env, { GIT_AUTHOR_NAME: "t", GIT_AUTHOR_EMAIL: "t@t", GIT_COMMITTER_NAME: "t", GIT_COMMITTER_EMAIL: "t@t" });
+    const root = tempCopy();
+    gitIn(root, "init", "-q", "-b", "main"); gitIn(root, "add", "."); gitIn(root, "commit", "-q", "-m", "source");
+    return root;
+  };
+  it("ENG-TC-136 records branch and worktree per repo; migrate moves the work-dir stores; commit only on the records branch", () => {
+    const root = gitRepo();
+    const mainHead = gitIn(root, "rev-parse", "main");
+    // today's files in the work dir, and a plain records folder from before (seen marks)
+    write(root, "work/chat/director.yaml", "devkit: 1\nagent: director\nmessages: [{ id: 1, at: '2026-12-19T10:00:00Z', from: human, text: hi }]\nread: { human: 1, agent: 0 }\n");
+    write(root, "work/chat/director/1-1.png", "png");
+    write(root, "work/agents/w1.yaml", "devkit: 1\nid: w1\nstate: done\nstarted: '2026-12-19T10:00:00Z'\nupdated: '2026-12-19T10:00:00Z'\n");
+    write(root, "work/agents/w2.yaml", "old copy\n");
+    write(root, "work/inbox/IN-20261219-a1b2.yaml", "devkit: 1\nid: IN-20261219-a1b2\nat: '2026-12-19T10:00:00Z'\nby: human\nstatus: new\ntext: x\ntargets: []\n");
+    write(root, ".devkit/records/seen/human.json", "{}");
+    write(root, ".devkit/records/agents/w2.yaml", "newer copy\n");
+    const dry = migrateRecords(buildWorkspace(root), { dryRun: true });
+    expect(dry.moved.sort()).toEqual(["work/agents/w1.yaml", "work/chat/director.yaml", "work/chat/director/1-1.png", "work/inbox/IN-20261219-a1b2.yaml"]);
+    expect(dry.kept).toEqual(["work/agents/w2.yaml"]);
+    expect(fs.existsSync(path.join(root, "work/chat/director.yaml")) && !fs.existsSync(path.join(root, ".devkit/records/.git"))).toBe(true);
+
+    const m = migrateRecords(buildWorkspace(root));
+    expect(m.moved).toHaveLength(4);
+    expect(fs.existsSync(path.join(root, ".devkit/records/.git"))).toBe(true); // a worktree
+    expect(gitIn(path.join(root, ".devkit/records"), "symbolic-ref", "--short", "HEAD")).toBe(RECORDS_BRANCH);
+    expect(read(root, ".devkit/records/agents/w2.yaml")).toBe("newer copy\n"); // never overwritten
+    expect(read(root, "work/agents/w2.yaml")).toBe("old copy\n");
+    expect(fs.existsSync(path.join(root, ".devkit/records/seen/human.json"))).toBe(true); // the plain folder moved in
+    expect(fs.existsSync(path.join(root, "work/chat")) || fs.existsSync(path.join(root, "work/inbox"))).toBe(false);
+    const b = buildWorkspace(root);
+    expect(listChats(b).map((c) => c.agent)).toEqual(["director"]);
+    expect(listInbox(b).map((e) => e.id)).toEqual(["IN-20261219-a1b2"]);
+    expect(listAgents(b, { all: true }).map((a) => a.id)).toContain("w1");
+    // main: ignored, nothing committed, no shared history
+    expect(() => gitIn(root, "check-ignore", "-q", ".devkit/records/chat/director.yaml")).not.toThrow();
+    expect(gitIn(root, "status", "--porcelain", "--", ".devkit")).toBe("");
+
+    const c = commitRecords(b, { message: "records: migrate" });
+    expect(c).toMatchObject({ committed: true });
+    expect(c.files).toBeGreaterThanOrEqual(5);
+    expect(gitIn(root, "rev-parse", "main")).toBe(mainHead);
+    expect(gitIn(root, "log", "--format=%s", RECORDS_BRANCH).split("\n")).toEqual(["records: migrate", "devkit records"]);
+    expect(() => gitIn(root, "merge-base", "main", RECORDS_BRANCH)).toThrow();
+    expect(commitRecords(b)).toMatchObject({ committed: false, files: 0 });
+    expect(initRecords(b)).toMatchObject({ created: false });
+
+    // pushed with the repo: a clone checks out origin's records branch
+    const clone = fs.mkdtempSync(path.join(path.dirname(root), "devkit-clone-"));
+    gitIn(clone, "clone", "-q", root, ".");
+    expect(initRecords(buildWorkspace(clone))).toMatchObject({ created: true });
+    expect(read(clone, ".devkit/records/chat/director.yaml")).toContain("agent: director");
+
+    // never on another branch
+    gitIn(path.join(root, ".devkit/records"), "checkout", "-q", "-b", "other");
+    write(root, ".devkit/records/x.txt", "x");
+    expect(() => commitRecords(buildWorkspace(root))).toThrow(/not devkit\/records/);
+    expect(gitIn(root, "rev-parse", "main")).toBe(mainHead);
+  });
+  it("ENG-TC-137 the first record write creates the records worktree; outside git the records stay a plain folder", () => {
+    const root = gitRepo();
+    postAgent(buildWorkspace(root), { id: "w1" });
+    expect(fs.existsSync(path.join(root, ".devkit/records/.git"))).toBe(true);
+    expect(gitIn(root, "branch", "--list", RECORDS_BRANCH)).toContain(RECORDS_BRANCH);
+    expect(gitIn(root, "status", "--porcelain")).toBe("?? .gitignore"); // .devkit/ was not ignored yet: init added it
+    expect(read(root, ".gitignore")).toBe("/.devkit/\n");
+    const plain = tempCopy();
+    postChat(buildWorkspace(plain), "director", { from: "human", text: "hi" });
+    expect(fs.existsSync(path.join(plain, ".devkit/records/chat/director.yaml"))).toBe(true);
+    expect(() => initRecords(buildWorkspace(plain))).toThrow(/not a git repository/);
+    expect(() => commitRecords(buildWorkspace(plain))).toThrow(/records init/);
+    expect(recordsDir(buildWorkspace(plain), "plat")).toBe(path.join(plain, ".devkit/records")); // a repo with no .git of its own
+    expect(() => recordsDir(buildWorkspace(plain), "nope")).toThrow(/unknown repo/);
+  });
+});
+
+describe("docs tree (DOC-14, WI-0069)", () => {
+  it("ENG-TC-140 create, rename, move and remove groups and docs; ids pinned; bad ops refused", () => {
+    const root = tempCopy();
+    write(root, "plat/guide.md", "# Guide\n");
+    write(root, "top.md", "# Top\n");
+    const b = () => buildWorkspace(root);
+    const ws = { tree: "workspace" } as const;
+    expect(editDocsTree(b(), { ...ws, op: "create", title: "Development" })).toEqual({ tree: "workspace", file: "docs.tree.yaml", group: "development" });
+    editDocsTree(b(), { ...ws, op: "create", title: "Test", parent: "development" });
+    editDocsTree(b(), { ...ws, op: "create", title: "Build", parent: "development", index: 0 });
+    editDocsTree(b(), { ...ws, op: "move", doc: "plat/README.md", parent: "test" });
+    editDocsTree(b(), { ...ws, op: "move", doc: "plat/guide.md", parent: "build" });
+    expect(editDocsTree(b(), { ...ws, op: "rename", group: "development", title: "Dev work" }).group).toBe("development");
+    expect(YAML.parse(read(root, "docs.tree.yaml"))).toEqual({ devkit: 1, items: [{ group: "Dev work", id: "development", items: [
+      { group: "Build", id: "build", items: [{ doc: "plat/guide.md" }] }, { group: "Test", id: "test", items: [{ doc: "plat/README.md" }] }] }] });
+    const top = () => b().model.docs;
+    const unsorted = () => (top().at(-1) as { children: { path?: string }[] }).children.map((c) => c.path);
+    expect(unsorted()).not.toContain("plat/README.md");
+    // reorder; a group never moves into itself or its own child
+    editDocsTree(b(), { ...ws, op: "move", group: "test", parent: "development", index: 0 });
+    expect(() => editDocsTree(b(), { ...ws, op: "move", group: "development", parent: "test" })).toThrow(/into itself/);
+    expect(() => editDocsTree(b(), { ...ws, op: "move", group: "development", parent: "development" })).toThrow(/into itself/);
+    // a removed group's entries take its place; a removed doc goes back to Unsorted
+    editDocsTree(b(), { ...ws, op: "remove", group: "build" });
+    expect(top()[0]).toMatchObject({ id: "development", children: [{ id: "test" }, { kind: "doc", path: "plat/guide.md" }] });
+    editDocsTree(b(), { ...ws, op: "remove", doc: "plat/README.md" });
+    expect(unsorted()).toContain("plat/README.md");
+    // a hand-written group without id gets it pinned on the next write, so a rename keeps it
+    write(root, "docs.tree.yaml", "devkit: 1\nitems:\n  - group: Guides\n");
+    editDocsTree(b(), { ...ws, op: "rename", group: "guides", title: "How-to" });
+    expect(YAML.parse(read(root, "docs.tree.yaml")).items).toEqual([{ group: "How-to", id: "guides" }]);
+    expect(editDocsTree(b(), { ...ws, op: "create", title: "How to!" }).group).toBe("how-to");
+    expect(editDocsTree(b(), { ...ws, op: "create", title: "Guides" }).group).toBe("guides-2");
+    // a repo tree: created on first use, holds only that repo's docs, paths relative to the repo
+    expect(editDocsTree(b(), { tree: "plat", op: "move", doc: "plat/guide.md" }).file).toBe("plat/docs.tree.yaml");
+    expect(YAML.parse(read(root, "plat/docs.tree.yaml"))).toEqual({ devkit: 1, items: [{ doc: "guide.md" }] });
+    for (const [op, msg] of [
+      [{ tree: "ghost", op: "create", title: "X" }, /no tree 'ghost'/],
+      [{ tree: "plat", op: "move", doc: "top.md" }, /outside the tree's dir/],
+      [{ ...ws, op: "move", doc: "plat/nope.md" }, /file not found/],
+      [{ ...ws, op: "move", doc: "plat/module.yaml" }, /not a markdown file/],
+      [{ ...ws, op: "move", doc: "/etc/passwd.md" }, /not a workspace-relative path/],
+      [{ ...ws, op: "remove", doc: "top.md" }, /not placed/],
+      [{ ...ws, op: "rename", group: "nope", title: "X" }, /no group 'nope'/],
+      [{ ...ws, op: "create", title: "  " }, /needs a `title`/],
+      [{ ...ws, op: "create", title: "x".repeat(201) }, /over 200/],
+      [{ ...ws, op: "move", group: "guides", doc: "top.md" }, /not both/],
+      [{ ...ws, op: "explode" }, /op must be/],
+    ] as [Parameters<typeof editDocsTree>[1], RegExp][]) expect(() => editDocsTree(b(), op), JSON.stringify(op)).toThrow(msg);
+    write(root, "docs.tree.yaml", "items: [\n");
+    const before = read(root, "docs.tree.yaml");
+    expect(() => editDocsTree(b(), { ...ws, op: "create", title: "X" })).toThrow(/not valid YAML/);
+    expect(read(root, "docs.tree.yaml")).toBe(before); // a broken file is never replaced
+  });
+});
+
+describe("autopilot state (WAY-22, WI-0074)", () => {
+  it("ENG-TC-141 run status, active releases, open questions, owner's latest word, agents; written to the records dir", () => {
+    const root = tempCopy();
+    const at = (t: string) => new Date(`2026-12-20T${t}:00Z`);
+    let b = buildWorkspace(root);
+    let s = autopilotState(b, { now: at("10:00") });
+    expect(s).toMatchObject({ devkit: 1, at: "2026-12-20T10:00:00.000Z", status: "waiting", owner: null, activity: null, finished: [], stale: [] });
+    expect(s.releases).toEqual([{ id: "R-0.1.0", title: "First release", status: "locked", items: 2, done: 0, inProgress: ["WI-0001"], blocked: [] }]);
+    expect(s.questions).toEqual([{ kind: "question", item: "WI-0001", entry: 1, at: "2026-12-10T11:00:00.000Z", text: "WI-0001: CRC-8 poly 0x31?" }]);
+    postAgent(b, { id: "w1", item: "WI-0001", doing: "crc", now: at("09:50") });
+    postAgent(b, { id: "w2", doing: "docs", now: at("09:30") });
+    postAgent(b, { id: "w0", now: at("08:00") });
+    postAgent(b, { id: "w0", state: "done", now: at("09:00") });
+    s = autopilotState(b, { now: at("10:00") });
+    expect(s).toMatchObject({ status: "running", stale: ["w2"], activity: { agent: "w1", at: "2026-12-20T09:50:00.000Z", doing: "crc" },
+      finished: [{ id: "w0", at: "2026-12-20T09:00:00.000Z" }] });
+    postChat(b, "director", { from: "human", text: "go on", now: at("10:10") });
+    postChat(b, "director", { from: "agent", text: "on it", now: at("10:12") });
+    s = autopilotState(b, { now: at("10:30") }); // every unfinished agent silent for 15 minutes
+    expect(s).toMatchObject({ status: "stale", stale: ["w1", "w2"], owner: { at: "2026-12-20T10:10:00.000Z", what: "chat director#1" } });
+    expect(s.summary).toBe("autopilot stale · R-0.1.0 1 in progress, 0 blocked · 1 open question · last: w1 40 min ago · stale: w1, w2");
+    postAgent(b, { id: "w1", state: "done", now: at("10:31") });
+    postAgent(b, { id: "w2", state: "done", now: at("10:32") });
+    edit(root, "work/items/WI-0002.yaml", "status: planned", "status: blocked");
+    edit(root, "work/items/WI-0001.yaml", "open: true", "open: false");
+    b = buildWorkspace(root);
+    s = autopilotState(b, { now: at("11:00") });
+    expect(s).toMatchObject({ status: "waiting", questions: [], finished: [{ id: "w2" }, { id: "w1" }, { id: "w0" }] });
+    expect(s.releases[0]!.blocked).toEqual(["WI-0002"]);
+    edit(root, "work/items/WI-0002.yaml", "status: blocked", "status: planned");
+    const w = writeAutopilotState(buildWorkspace(root), { now: at("11:00") });
+    expect(w.file).toBe(path.join(root, ".devkit", "records", "autopilot", "state.json"));
+    expect(autopilotFile(b)).toBe(w.file);
+    expect(w.state.status).toBe("idle");
+    expect(JSON.parse(read(root, ".devkit/records/autopilot/state.json"))).toEqual(w.state);
   });
 });

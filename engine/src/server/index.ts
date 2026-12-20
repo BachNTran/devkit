@@ -6,7 +6,9 @@ import http from "node:http";
 import path from "node:path";
 import { WORKSPACE_FILE } from "../core/loader.ts";
 import { buildWorkspace, type Built } from "../core/model.ts";
-import { approve } from "../write/approve.ts";
+import { approve, revoke } from "../write/approve.ts";
+import { checkPasscode, hasPasscode, setPasscode } from "../write/passcode.ts";
+import { approverGate, bearer } from "./approver.ts";
 import { diffSinceApproval } from "../write/diff.ts";
 import { upsertFacet } from "../write/facetfile.ts";
 import { WriteError } from "../write/files.ts";
@@ -21,6 +23,7 @@ import { parseRequest, queryOf, REQUESTS } from "./requests.ts";
 import { attention } from "../write/attention.ts";
 import { markSeen, reviewBacklog } from "../write/backlog.ts";
 import { usage } from "../write/usage.ts";
+import { editDocsTree, type DocsTreeOp } from "../write/doctree.ts";
 import { chatAttachment, chatDir, listChats, postChat, readChat } from "../write/chat.ts";
 
 export interface ServeOptions {
@@ -40,7 +43,8 @@ export const BODY_LIMITS = { body: 5_000_000, inbox: 30_000_000 };
 
 class BodyTooLarge extends Error {}
 
-const IGNORED = /(^|[\\/])(build|node_modules|\.git|\.devkit|dist|dist-check|dist-live)([\\/]|$)/;
+// .devkit/ holds the write lock and, without DEVKIT_DATA, the data dir: only its records/ (LAY-12) is watched
+const IGNORED = /(^|[\\/])(build|node_modules|\.git|dist|dist-check|dist-live)([\\/]|$)|(^|[\\/])\.devkit[\\/](?!records([\\/]|$))/;
 const MIME: Record<string, string> = {
   ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css",
   ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon", ".woff2": "font/woff2", ".map": "application/json",
@@ -102,6 +106,9 @@ export function createApp(opts: ServeOptions) {
   };
   const watcher = watchTree(opts.root, changed);
   let importing = false;
+  const gate = approverGate();
+  /** The only identity an approval records: whoever holds the passcode on the hub (WAY-23). */
+  const OWNER = "human:owner";
 
   const hosts = new Set(["localhost", "127.0.0.1", "::1",
     ...(opts.host && opts.host !== "0.0.0.0" && opts.host !== "::" ? [opts.host] : []),
@@ -121,10 +128,18 @@ export function createApp(opts: ServeOptions) {
       res.setHeader("Access-Control-Allow-Origin", origin);
       res.setHeader("Vary", "Origin");
       res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
-      res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+      res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
     }
     if (req.method === "OPTIONS") { res.writeHead(allowed ? 204 : 403).end(); return; }
     if (!allowed && req.method !== "GET" && req.method !== "HEAD") return send(res, 403, { error: `origin ${origin} may not write here` });
+    // approving is a click on the hub (WAY-23): a browser on its own origin only, never curl, an agent or the CLI
+    const fromHub = !!origin && allowed;
+    const who = req.socket.remoteAddress ?? "?";
+    const approverOnly = (): boolean => {
+      if (!fromHub) { send(res, 403, { error: "approving happens on the hub only (WAY-23)" }); return false; }
+      if (!gate.valid(bearer(req.headers.authorization))) { send(res, 401, { error: "approve needs the passcode: log in on the hub" }); return false; }
+      return true;
+    };
     let url = new URL("http://x/");
     try {
       url = new URL(req.url ?? "/", "http://x");
@@ -206,11 +221,41 @@ export function createApp(opts: ServeOptions) {
           req.on("close", () => clients.delete(res));
           return;
         }
+        case "GET /approver":
+          return send(res, 200, { passcode: hasPasscode(opts.root), session: gate.valid(bearer(req.headers.authorization)) });
+        case "POST /approver/:": {
+          // the passcode is set once and logged in with, from the hub only; it is never echoed or logged
+          if (!fromHub) return send(res, 403, { error: "the passcode is entered on the hub only (WAY-23)" });
+          if (parts[2] === "setup") {
+            const b = parseRequest(REQUESTS.passcodeSetup, await body(req, opts.maxBody));
+            if (hasPasscode(opts.root)) return send(res, 409, { error: "a passcode is already set" });
+            await setPasscode(opts.root, b.passcode, b.confirm);
+            return send(res, 200, gate.issue(who));
+          }
+          if (parts[2] !== "login") return send(res, 404, { error: `no route ${req.method} ${url.pathname}` });
+          const wait = gate.wait(who);
+          if (wait) { res.setHeader("Retry-After", String(wait)); return send(res, 429, { error: `too many wrong passcodes; try again in ${wait} s` }); }
+          const b = parseRequest(REQUESTS.passcodeLogin, await body(req, opts.maxBody));
+          if (!hasPasscode(opts.root)) return send(res, 409, { error: "no passcode is set yet: create one on the hub" });
+          if (await checkPasscode(opts.root, b.passcode)) return send(res, 200, gate.issue(who));
+          gate.failed(who);
+          const now = gate.wait(who);
+          if (now) { res.setHeader("Retry-After", String(now)); return send(res, 429, { error: `too many wrong passcodes; try again in ${now} s` }); }
+          return send(res, 401, { error: "wrong passcode" });
+        }
         case "POST /approve": {
+          if (!approverOnly()) return;
           const b = parseRequest(REQUESTS.approve, await body(req, opts.maxBody));
-          const out = approve(built(), b.module, { scope: b.scope, by: b.by });
+          const out = approve(built(), b.module, { scope: b.scope, by: OWNER }); // never a `by` from the body
           changed("reviews"); // marks live outside the watched tree: tell open viewers ourselves
           return send(res, 200, { approvals: out });
+        }
+        case "POST /revoke": {
+          if (!approverOnly()) return;
+          const b = parseRequest(REQUESTS.approve, await body(req, opts.maxBody));
+          const out = revoke(built(), b.module, { scope: b.scope });
+          changed("reviews");
+          return send(res, 200, { revoked: out });
         }
         case "POST /feedback": {
           const b = parseRequest(REQUESTS.feedback, await body(req, opts.maxBody));
@@ -243,7 +288,7 @@ export function createApp(opts: ServeOptions) {
         case "POST /ask": {
           // point and tell (SPEC §4.4): a sentence on a place becomes a work item, or an entry on an open one
           const b = parseRequest(REQUESTS.ask, await body(req, opts.maxBody));
-          const out = askWork(built(), { module: b.module, facet: b.facet, block: b.block, text: b.text, item: b.item });
+          const out = askWork(built(), { module: b.module, facet: b.facet, block: b.block, text: b.text, item: b.item, from: b.from });
           invalidate();
           return send(res, 200, out);
         }
@@ -271,6 +316,14 @@ export function createApp(opts: ServeOptions) {
           const entry = postThread(built(), parts[2] ?? "", b);
           invalidate();
           return send(res, 200, { entry });
+        }
+        case "POST /docs/:": {
+          // DOC-14, SPEC §5.4: arrange the docs tree from the hub (own origin only, as every write above)
+          if (parts[2] !== "tree") return send(res, 404, { error: `no route ${req.method} ${url.pathname}` });
+          const b = parseRequest(REQUESTS.docsTree, await body(req, opts.maxBody));
+          const out = editDocsTree(built(), b as DocsTreeOp);
+          invalidate();
+          return send(res, 200, { ...out, docs: built().model.docs });
         }
         case "PUT /modules/:/facets/:": {
           const out = upsertFacet(built(), parts[2] ?? "", parts[4] ?? "", parseRequest(REQUESTS.facet, await body(req, opts.maxBody)));
@@ -348,7 +401,7 @@ function serveStatic(dir: string | undefined, urlPath: string, res: http.ServerR
   fs.createReadStream(file).on("error", () => res.destroy()).pipe(res);
 }
 
-/** Watch a directory tree (one non-recursive watcher per dir), skipping build/, node_modules/, .git/, dist/. */
+/** Watch a directory tree (one non-recursive watcher per dir), skipping build/, node_modules/, .git/, dist/ and .devkit/ except its records/. */
 export function watchTree(root: string, onChange: (file: string) => void): { close(): void } {
   const watchers = new Map<string, fs.FSWatcher>();
   const add = (dir: string) => {

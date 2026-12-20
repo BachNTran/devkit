@@ -15,7 +15,7 @@ may never see them.
 **WAY-2 — Narrowest valid scope.** A rule for every project
 goes in the dev kit's `foundation/`. A rule for one core or one project goes in
 that repo, as a foundation-layer standard of its own (LAY-8). If no standard
-fits, add one, with a `module.yaml`, a README and a facet.
+fits, add one, with a `module.yaml`, a doc named after it (DOC-12) and a facet.
 
 **WAY-3 — Rule location notice.** After writing a rule, tell the owner the rule
 id and file in one line, so they can check the wording.
@@ -132,7 +132,20 @@ resume, so the director never re-reads its whole context just to find out
 nothing changed. Part of the dev kit, for any project. Owner, 2026-12-20 (hub
 chat): "autopilot comes with a haiku agent check periodically every 30 minutes
 to kick this session back, use least token … while not trigger director whole
-context re-read".
+context re-read". How: `devkit autopilot state` writes the state file
+(`<records dir>/autopilot/state.json`); `tools/watchdog.sh` reads only that
+file and prints `wake: <reason>` when an answer arrived, an agent finished or the
+run went stale. It needs no model at all, which is cheaper still than the
+cheapest one. A session runs `tools/watchdog.sh --every 30` as a
+background task and resumes from the wake line and the state file (SPEC §4.11,
+WI-0074).
+
+
+**WAY-23 — Approval needs the hub and a passcode.** A human approves only by a
+click on the hub after entering a passcode; no agent, MCP tool, CLI or API call
+without that passcode can approve or revoke. The owner sets the passcode once in
+the browser the first time he approves; only its salted hash is kept, in the data
+directory outside the repo. Owner, 2026-12-20: "Hub + login" (answer to Q-16).
 
 ## Facets
 

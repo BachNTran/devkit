@@ -1,20 +1,39 @@
 // The model (SPEC §5): what the engine writes as model.json and the viewer reads. Written once, here;
 // the engine and the viewer import it (WI-0038). File formats come from the schemas (files.generated.ts).
-import type { FacetDraft, FeedbackItem, NodeStyle, Place, ReleaseFile, ThreadEntry, WorkItemFile } from "./files.generated.ts";
-export type { FacetDraft, FeedbackItem, NodeStyle, Place, ThreadEntry };
+import type { DocsTreeFile, DocsTreeNode, FacetDraft, FeedbackItem, ItemSource, NodeStyle, Place, ReleaseFile, ThreadEntry, WorkItemFile } from "./files.generated.ts";
+export type { DocsTreeFile, DocsTreeNode, FacetDraft, FeedbackItem, ItemSource, NodeStyle, Place, ThreadEntry };
 
 export interface Model {
   devkit: 1;
   generatedAt: string;
   workspace: { name: string; title: string; summary?: string; root: "workspace"; repos: RepoView[]; devkit: DevkitView };
   modules: Record<string, ModuleView>;
-  work: { items: WorkItem[]; releases: Release[] };       // as in §4, plus `repo` (SPEC §4.1)
+  work: { items: WorkItem[]; releases: Release[];        // as in §4, plus `repo` (SPEC §4.1)
+          sources: Record<string, SourceItem[]> };       // WRK-20: per source key, the items made from it
   diagnostics: Diagnostic[];
   feedback: (FeedbackItem & { module: string })[];         // SPEC §2.5, from each module's feedback.yaml, oldest first
+  docs: DocsNode[];                 // SPEC §5.4, DOC-14: the workspace's docs tree, repo trees nested in it, then Unsorted
+}
+
+/** SPEC §5.4, DOC-14: a group or a doc of the docs tree. */
+export type DocsNode = DocsGroup | DocsLeaf;
+export interface DocsGroup {
+  kind: "group"; id: string; title: string;
+  tree: string | null;              // the tree file it lives in: "workspace" or a repo id; null = Unsorted (the engine's)
+  children: DocsNode[];             // a repo's own tree is the group with id "" and tree <repo id>
+}
+export interface DocsLeaf {
+  kind: "doc"; path: string;        // relative to the workspace root
+  title: string;                    // as placed, else the file's first heading, else its name
+  module: string;                   // the module whose dir holds the file
+  tree: string | null;              // the tree file that placed it; null in Unsorted
+  markdown?: string;                // the text, unless the file is its module's doc (ModuleView.readme)
 }
 
 /** A work item as in its file (SPEC §4), plus the repo whose work dir holds it (null = the workspace's, §4.1). */
 export type WorkItem = WorkItemFile & { repo?: string | null };
+/** An item made from a source (WRK-20). Source keys: `chat:<agent>#<n>`, `inbox:<IN-id>`, `feedback:<FB-id>`. */
+export interface SourceItem { id: string; status: string }
 /** A release as in its file (SPEC §4), plus its repo. */
 export type Release = ReleaseFile & { repo?: string | null };
 
@@ -62,8 +81,10 @@ export interface ModuleView {
   status: "none" | "verified" | "stale" | "failed" | "partial" | "unverified";
   approved: boolean;                // module-scope approval matches current hash
   entries: EntryView[];             // MOD-12: tasks, hooks, apis
+  settings: Record<string, SettingView>; // LAY-13, SPEC §2.7: each rule setting's value here and where it came from
   sinceApproval: SinceApproval | null; // files changed since the last module approval; null = never approved (or no file record)
-  readme?: string;                  // markdown of the module's README.md
+  readme?: string;                  // markdown of the module's main doc (DOC-12)
+  readmeFile?: string;              // its file, module-relative: <module-name>.md, README.md at repo roots or before the rename
   facets: FacetView[];              // authored first (file-name order), then derived in §3.1 order
   defaultFacet: string;
 }
@@ -99,4 +120,6 @@ export interface EntryView {
   kind: "task" | "hook" | "api"; id: string; title: string; summary?: string;
   period?: string; trigger?: string; runs?: string; interface?: string;   // interface: "<module>#<id>" for an api
 }
+/** A rule setting as it applies to a module (LAY-13): the module whose manifest set it (null = dev kit default) and that file. */
+export interface SettingView { value: string; from: string | null; file: string }
 export interface SinceApproval { at: string; by: string; changed: { path: string; change: "added" | "modified" | "removed" }[] }

@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://devkit.invalid/schemas/v1/settings.schema.json",
+  "title": "Dev Kit rule settings (<foundation>/settings.yaml)",
+  "description": "SPEC §2.7, LAY-13. The dev kit's default for every rule that is a choice; a core or project overrides a key with `settings:` in a module.yaml, for that module and every module below it.",
+  "type": "object",
+  "required": [
+    "devkit",
+    "settings"
+  ],
+  "additionalProperties": false,
+  "patternProperties": {
+    "^x-": {}
+  },
+  "properties": {
+    "devkit": {
+      "const": 1
+    },
+    "settings": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9_]*$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "default",
+          "summary"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "default": {
+            "type": "string",
+            "minLength": 1
+          },
+          "values": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "the allowed values; without it any non-empty string is allowed"
+          },
+          "rule": {
+            "type": "string",
+            "description": "the rule the setting chooses for (DOC-13, C-1, ...)"
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

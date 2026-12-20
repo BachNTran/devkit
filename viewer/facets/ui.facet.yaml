@@ -1,7 +1,7 @@
 devkit: 1
 id: ui
 viewpoint: overview
-title: UI regions
+title: Overview
 summary: The regions of the viewer and the one store they share.
 direction: RIGHT
 nodes:

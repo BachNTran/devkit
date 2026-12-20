@@ -1,7 +1,7 @@
 devkit: 1
 id: runtime
 viewpoint: runtime
-title: Read flow
+title: "Runtime · api sensor_read()"
 summary: What sensor_read does.
 direction: RIGHT
 nodes:

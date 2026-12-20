@@ -5,6 +5,9 @@ kind: standard
 layer: foundation
 summary: Work items with one thread each, grouped into releases whose scope is locked before work starts; an orchestrator routes questions so the human never juggles contexts.
 default_facet: flow
+entries:                    # MOD-12, DIA-21: the routines the routing and release-routine facets show
+  - { kind: hook, id: post, title: post, trigger: "someone writes about a work item", runs: "the item's thread" }
+  - { kind: task, id: release-routine, title: release routine, period: "once per release", runs: "devkit report <release>" }
 artifacts:
-  docs: [README.md]
+  docs: [work.md]
   facets: [facets/*]

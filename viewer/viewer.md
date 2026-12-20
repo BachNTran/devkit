@@ -26,7 +26,7 @@ from disk (`file://…/dist/index.html`) or host it anywhere.
 | mode | source | approvals / replies | feedback (SPEC §2.5) | drafts (SPEC §3.2) |
 |---|---|---|---|---|
 | static (default) | baked in at build time: `viewer/model.json` if it exists, else `viewer/fixtures/model.json` | in memory; the UI says "preview — not saved" | browser local storage; the UI says "this browser only" | browser local storage |
-| live (`VITE_DEVKIT_LIVE=1`) | `GET /api/model` at start; refetch on SSE `GET /api/events` event `changed` | `POST /api/approve {module, scope, by:"human:viewer"}` (scope `module` or `facet:<facetId>#<nodeId>`); `POST /api/work/:id/thread` | `POST /api/feedback {module, facet?, block?, text}` | `PUT /api/drafts {module, facet, draft}` (debounced 600 ms; empty deletes), `DELETE /api/drafts?module=&facet=` |
+| live (`VITE_DEVKIT_LIVE=1`) | `GET /api/model` at start; refetch on SSE `GET /api/events` event `changed` | `POST /api/approve` / `POST /api/revoke {module, scope}` (scope `module` or `facet:<facetId>#<nodeId>`) with the passcode session token (SPEC §4.10); `POST /api/work/:id/thread` | `POST /api/feedback {module, facet?, block?, text}` | `PUT /api/drafts {module, facet, draft}` (debounced 600 ms; empty deletes), `DELETE /api/drafts?module=&facet=` |
 
 To show the real workspace: drop the engine output at `viewer/model.json` and
 run `npm run build`. That's all. (The resolution is done by the small
@@ -103,7 +103,7 @@ or serve `dist/` from the engine so `/api/*` is same-origin.
 - **Note** (top bar, WI-0029) is feedback on the hub itself, for the director: click it, then
   click one or several things on the page (blocks, tree rows, facet pills, docs, threads, any
   element; click again to drop), **Write note**, paste or add images, **Send**. Live: `POST
-  /api/inbox` into `work/inbox/` (SPEC §4.2); static: kept in local storage, says "not sent".
+  /api/inbox` into `.devkit/records/inbox/` (SPEC §4.2); static: kept in local storage, says "not sent".
   While picking, clicks pick instead of acting; `Esc` leaves.
 - **Sketch** (DIA-12, any view, derived too): the tool column beside the zoom buttons (one pen
   button on phones) draws sticky notes, boxes, ellipses, arrows and pen strokes over the blocks,

@@ -1,7 +1,7 @@
 devkit: 1
 id: review
 viewpoint: workflow
-title: Approve the block
+title: Workflow
 summary: The developer reviews blocks, not diffs. An agent's edit re-opens exactly the blocks it touched; only a human closes them.
 direction: RIGHT
 nodes:

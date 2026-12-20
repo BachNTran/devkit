@@ -73,6 +73,8 @@ export function HintBar() {
   const page = useStore((s) => s.page);
   const selected = useStore((s) => s.selected);
   const cmds = useCommands();
+  const live = useStore((s) => s.live);
+  const approver = useStore((s) => s.approver);
   if (phone || page) return null;
   const pick = selected ? ['open', 'approve', 'unapprove', 'request', 'feedback', 'next', 'menu'] : ['next', 'request', 'note', 'search'];
   const list = pick.map((id) => cmds.find((c) => c.id === id)).filter(Boolean) as Command[];
@@ -89,6 +91,9 @@ export function HintBar() {
             <Kbd>{c.keys![0]}</Kbd>{short[c.id]}
           </button>
         ))}
+        {live && !approver && list.some((c) => c.id === 'approve' || c.id === 'unapprove') && (
+          <span data-hint="passcode" className="flex shrink-0 items-center px-2 text-2xs text-dim">approve needs passcode</span>
+        )}
         <button onClick={() => useStore.getState().set({ keys: true })} data-hint="keys" title="Show all keys" className="flex shrink-0 items-center gap-1.5 px-2 text-xs text-mute">
           <Kbd>?</Kbd>All keys
         </button>

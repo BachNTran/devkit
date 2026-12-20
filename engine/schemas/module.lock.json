@@ -1,9 +1,14 @@
 {
   "devkit": 1,
   "module": "engine.schemas",
-  "hash": "sha256:d5bfe226157ed4f2825af1553c8cd6421cb10891d172ceeefc2396e0f6470cb1",
-  "closure": "sha256:f38a06e02fab197ac471982ebb5f74b115180ab70263cb6117a54df1ec92242b",
+  "hash": "sha256:4d0f6615155e04afa67df4a75c6937565ebacba39ff2721b707f50b244d3aca2",
+  "closure": "sha256:4f9c717894d2d8505e5a09cc7f80e7de357853e95455815c9dead111a391580a",
   "files": [
+    {
+      "path": "docstree.schema.json",
+      "role": "schemas",
+      "sha256": "983e2bffb29274cfffd797e38335b26ce83f0036998bb19a31e3b131d69a690c"
+    },
     {
       "path": "draft.schema.json",
       "role": "schemas",
@@ -22,7 +27,7 @@
     {
       "path": "inbox.schema.json",
       "role": "schemas",
-      "sha256": "499eb5142dcaa50fad2e14661bb6f56f35f9c60a2bac1a32734da031c3d06fd9"
+      "sha256": "33a8318dd29ffbfa12a334779d9c143d1a59ac345aec86c25c3ac4baa5c19bd0"
     },
     {
       "path": "layout.schema.json",
@@ -37,12 +42,12 @@
     {
       "path": "module.schema.json",
       "role": "schemas",
-      "sha256": "98af94573ea4f46539eff65eaf70f648895b0c8515788d06a4019dc4a5d2b26b"
+      "sha256": "9739f85481f9e60240807c585d82e587c7b6c42d38b073bf97cacb8568a95c0f"
     },
     {
       "path": "module.yaml",
       "role": "manifest",
-      "sha256": "b98827875b7916529d06ca1a1445b79973d2f054ab4de3e593e93bbf70e1bb5d"
+      "sha256": "039aa15390f7c2a0a718b7bcb1929941bc24af685003ef5c5b5a43dbbe1cd5f1"
     },
     {
       "path": "release.schema.json",
@@ -53,6 +58,16 @@
       "path": "requirements.schema.json",
       "role": "schemas",
       "sha256": "d8eb3b24d02ba49748f094e73001c4a7fca0d44158a3c179ae45c8407113a102"
+    },
+    {
+      "path": "settings.schema.json",
+      "role": "schemas",
+      "sha256": "936f707f998d1f524d1b3493b4991ba27723d0092273ec5f0cb797dea11b894e"
+    },
+    {
+      "path": "settings.yaml",
+      "role": "settings",
+      "sha256": "3a6f61308b83fd28aff5df870a873153d63156565bf32afbe6cb6454ac85cbb9"
     },
     {
       "path": "testplan.schema.json",
@@ -72,12 +87,12 @@
     {
       "path": "workitem.schema.json",
       "role": "schemas",
-      "sha256": "a60177831a52c5295350f411eaabd61ebee73fc19f38d0984c9ad16e9eaa81fc"
+      "sha256": "740c6ec730d0b149b24d213b80fb1433c54554533606edcc529e6d9aa9e490c9"
     },
     {
       "path": "workspace.schema.json",
       "role": "schemas",
-      "sha256": "c9b6b2cbcd4ea16f61d884b0d62a5e5fac242ff89e9f5085f758b91c04d32efc"
+      "sha256": "05fccd740fb85f118f4e3a0fef7ef9ff2dba378e4d187694fe3733292e74736f"
     }
   ]
 }

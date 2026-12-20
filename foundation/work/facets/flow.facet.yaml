@@ -1,7 +1,7 @@
 devkit: 1
 id: flow
 viewpoint: workflow
-title: Items, releases and the lock
+title: Workflow
 summary: Scope is decided once, before work starts. Everything after the lock is execution; anything new waits for the next release.
 direction: RIGHT
 nodes:

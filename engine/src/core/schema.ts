@@ -10,7 +10,7 @@ import type { ErrorObject, ValidateFunction } from "ajv";
 
 export const SCHEMA_NAMES = [
   "workspace", "module", "requirements", "testplan", "facet", "layout", "lock", "traveler", "workitem", "release",
-  "feedback", "draft", "version", "inbox",
+  "feedback", "draft", "version", "inbox", "docstree", "settings",
 ] as const;
 export type SchemaName = (typeof SCHEMA_NAMES)[number];
 

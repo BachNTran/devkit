@@ -6,5 +6,5 @@ layer: foundation
 summary: Three levels of verification that live inside each module — host with fakes, host with simulation, on target — and when re-testing is required.
 default_facet: levels
 artifacts:
-  docs: [README.md]
+  docs: [testing.md]
   facets: [facets/*]

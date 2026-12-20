@@ -6,6 +6,7 @@ import path from "node:path";
 import type { Built } from "../core/model.ts";
 import type { Model } from "../core/types.ts";
 import { ENGINE_DEVKIT_DIR } from "../core/versions.ts";
+import { sourcesOf } from "../core/work.ts";
 import { json, safeWrite, WriteError } from "./files.ts";
 
 /** The viewer's static template: built with `npm run build:site` in viewer (no model bundled). */
@@ -39,7 +40,7 @@ export function repoModel(model: Model, repoId: string): Model {
     ...model,
     workspace: { ...model.workspace, title: root?.title ?? repo.id, ...(root?.summary ? { summary: root.summary } : {}), repos: [repo] },
     modules,
-    work: { items, releases },
+    work: { items, releases, sources: sourcesOf(items) },
     diagnostics: model.diagnostics.filter((d) => d.module && keep.has(d.module)),
     feedback: model.feedback.filter((f) => keep.has(f.module)),
   };

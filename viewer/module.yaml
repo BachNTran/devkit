@@ -15,12 +15,14 @@ language: typescript
 default_facet: ui
 requires:
   - { interface: "engine.core#model_api", as: model, summary: "reads model.json / GET /api/model" }
+entries:                    # MOD-12, DIA-21: what the navigation facet shows
+  - { kind: hook, id: tap, title: tap or URL change, trigger: "the owner taps a block, or the URL hash changes", runs: src/store/navigation.ts }
 artifacts:
   source: [src/**/*.ts, src/**/*.tsx, src/**/*.css]
   build: [package.json, package-lock.json, vite.config.ts, tsconfig.json, tsconfig.node.json, tailwind.config.js, postcss.config.js, index.html]
   tests: [tools/shoot.py]
   fakes: [tools/make_fixture.py]
-  docs: [README.md, NOTES.md]
+  docs: [viewer.md, NOTES.md]
   facets: [facets/*]
 verify:
   - env: browser

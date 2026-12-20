@@ -7,5 +7,5 @@ summary: Directory layout, naming, interface structs, no heap, one CMake target 
 language: c
 default_facet: rules
 artifacts:
-  docs: [README.md]
+  docs: [c.md]
   facets: [facets/*]

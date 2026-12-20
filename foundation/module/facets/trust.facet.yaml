@@ -1,7 +1,7 @@
 devkit: 1
 id: trust
 viewpoint: workflow
-title: Hash, traveler, no re-test
+title: "Workflow · hook verify"
 summary: How the engine decides whether a module is still verified — and how one changed interface ripples to everything built on it.
 direction: RIGHT
 nodes:

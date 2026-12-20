@@ -101,15 +101,18 @@ AGENTS_PUSH = dict(AGENTS, agents=[dict(AGENTS['agents'][0], doing='pushed over 
 
 
 # SPEC §4.6 chat: one director thread; the SSE stream adds an agent reply and pushes `chat`
-CHAT = {'messages': [], 'read': {'human': 0, 'agent': 0}, 'posts': [], 'reads': 0}
+CHAT = {'messages': [], 'read': {'human': 0, 'agent': 0}, 'posts': [], 'reads': 0, 'files': {}}
 # 'storm': the SSE stream says `changed` every 300 ms for 4 s, as when agents edit files while the owner types
 SSE = {'mode': 'normal', 'model_gets': 0}
+# SPEC §4.10 approvals: the fake keeps a test passcode in memory (a fake, never a real one) and its tokens;
+# every approve/revoke post is kept with its Origin and Authorization headers
+APPROVER = {'passcode': None, 'tokens': set(), 'posts': [], 'logins': 0}
 def chat_reset():
     CHAT['messages'] = [
         {'id': 1, 'at': '2026-12-19T11:00:00Z', 'from': 'human', 'text': 'Where are we on the CRC work?'},
         {'id': 2, 'at': '2026-12-19T11:05:00Z', 'from': 'agent', 'text': 'CRC check is **in**; tests next.', 'item': 'WI-0001'},
     ]
-    CHAT['read'] = {'human': 1, 'agent': 1}; CHAT['posts'] = []; CHAT['reads'] = 0
+    CHAT['read'] = {'human': 1, 'agent': 1}; CHAT['posts'] = []; CHAT['reads'] = 0; CHAT['files'] = {}
 def chat_summary():
     ms = CHAT['messages']
     unread = {'human': sum(1 for m in ms if m['from'] == 'agent' and m['id'] > CHAT['read']['human']),
@@ -117,20 +120,117 @@ def chat_summary():
     return {'at': '2026-12-19T12:00:00Z', 'threads': [{'agent': 'director', 'messages': len(ms), 'last': ms[-1] if ms else None, 'unread': unread}]}
 chat_reset()
 
+# SPEC §4.7 attention: four topics' worth of entries; WI-0001's question carries answer options (recommended second)
+THREAD_POSTS = []
+def attention_feed():
+    E = lambda kind, title, topic, rank, src, at='2026-12-19T09:00:00Z': {'kind': kind, 'title': title, 'topic': topic, 'rank': rank, 'impact': 4, 'urgency': rank / 4,
+        'at': at, 'age': 3600, 'source': src, 'link': '/api/x'}
+    groups = [
+        {'topic': 'sensor-reads', 'entries': [
+            E('question', 'Should a CRC failure on the humidity word discard the temperature too?', 'sensor-reads', 10.5, {'type': 'item', 'id': 'WI-0001', 'item': 'WI-0001', 'entry': 2}),
+            E('review', 'Show sensor-fault indication after three failures', 'sensor-reads', 4.2, {'type': 'item', 'id': 'WI-0003', 'item': 'WI-0003'})]},
+        {'topic': 'hub', 'entries': [
+            E('decision', 'Keep the retry count at three', 'hub', 8.0, {'type': 'item', 'id': 'WI-0010', 'item': 'WI-0010', 'entry': 0}),
+            E('chat', 'director: 1 unread message', 'hub', 3.1, {'type': 'chat', 'id': 'director', 'agent': 'director'})]},
+        {'topic': 'general', 'entries': [
+            E('approval', 'SHT3x driver is verified, not approved', 'general', 3.0, {'type': 'module', 'id': 'fw.drv.sht3x', 'module': 'fw.drv.sht3x'})]},
+    ]
+    for g in groups:
+        g['rank'] = g['entries'][0]['rank']; g['count'] = len(g['entries'])
+    return {'at': '2026-12-19T12:00:00Z', 'formula': 'rank = impact × urgency', 'total': 5, 'groups': groups}
+# SPEC §4.8 backlog: an item, a module with changed files, a doc; POST /api/seen drops what it marks
+BACKLOG = {'entries': [], 'seen': []}
+def backlog_reset():
+    BACKLOG['seen'] = []
+    BACKLOG['entries'] = [
+        {'kind': 'item', 'id': 'WI-0002', 'title': 'RGB LED blink patterns', 'change': 'new', 'seen': None,
+         'links': {'modules': ['fw.drv.rgbled'], 'docs': [], 'facets': [], 'files': ['core/drivers/sht3x/src/sht3x.c']}, 'link': '/api/work/WI-0002'},
+        {'kind': 'module', 'id': 'fw.drv.sht3x', 'title': 'SHT3x driver', 'change': 'changed', 'seen': '2026-12-18T10:00:00Z',
+         'changed': ['core/drivers/sht3x/src/sht3x.c', 'core/drivers/sht3x/src/sht3x_crc.c', 'core/drivers/sht3x/include/sht3x.h', 'core/drivers/sht3x/module.yaml'],
+         'links': {'modules': ['fw.drv.sht3x'], 'docs': ['core/drivers/sht3x/sht3x.md'], 'facets': ['fw.drv.sht3x#runtime'], 'files': []}, 'link': '/api/modules/fw.drv.sht3x'},
+        {'kind': 'doc', 'id': 'core/sched/README.md', 'title': 'Scheduler README', 'change': 'new', 'seen': None,
+         'links': {'modules': ['fw.sched'], 'docs': ['core/sched/README.md'], 'facets': [], 'files': []}, 'link': '/api/file'}]
+backlog_reset()
+def backlog_feed():
+    return {'at': '2026-12-19T12:00:00Z', 'owner': 'human', 'total': len(BACKLOG['entries']), 'entries': BACKLOG['entries']}
+
+# SPEC §4.9 usage: WI-0001 priced, WI-0006 unpriced (no rate for its model), split director vs agents
+def T(msgs, i, o, cw, cr, cost, unpriced=0):
+    return {'messages': msgs, 'tokens': {'input': i, 'output': o, 'cache_write': cw, 'cache_read': cr}, 'cost': cost, 'unpriced': unpriced}
+USAGE_Q = []
+def usage_feed(q):
+    USAGE_Q.append(q)
+    return {'at': '2026-12-19T12:00:00Z', 'filter': {}, 'logs': {'found': True, 'files': 3}, 'rates': {'file': 'work/usage.yaml', 'count': 1},
+        'total': T(60, 120000, 48000, 900000, 3400000, 12.5, 20), 'byRole': {'director': T(30, 70000, 20000, 500000, 2000000, 7.25, 10), 'agent': T(30, 50000, 28000, 400000, 1400000, 5.25, 10)},
+        'byItem': [{'item': 'WI-0001', 'release': 'R-0.2.0', 'agents': ['fw-worker'], 'director': T(10, 20000, 8000, 100000, 600000, 3.0), 'agent': T(20, 40000, 20000, 300000, 900000, 6.5), 'total': T(30, 60000, 28000, 400000, 1500000, 9.5)},
+                   {'item': 'WI-0006', 'release': 'R-0.2.0', 'agents': ['viewer'], 'director': T(5, 5000, 1000, 0, 10000, 0, 5), 'agent': T(15, 10000, 4000, 0, 20000, 0, 15), 'total': T(20, 15000, 5000, 0, 30000, 0, 20)}],
+        'byRelease': [{'release': 'R-0.2.0', 'director': T(15, 25000, 9000, 100000, 610000, 3.0, 5), 'agent': T(35, 50000, 24000, 300000, 920000, 6.5, 15), 'total': T(50, 75000, 33000, 400000, 1530000, 9.5, 20)}],
+        'byModel': [], 'bySession': [], 'unattributed': T(10, 45000, 15000, 500000, 1870000, 3.0), 'unpricedModels': ['model-b-1']}
+
+# SPEC §5.4 docs tree: the fake applies create, rename, move and remove to its copy of the fixture tree
+DOCS_LIVE = {'docs': None, 'posts': []}
+
+
+def docs_apply(op):
+    import copy
+    docs = DOCS_LIVE['docs'] = DOCS_LIVE['docs'] or copy.deepcopy(json.load(open(FIXTURE))['docs'])
+    groups = lambda ns: [g for n in ns if n['kind'] == 'group' for g in [n] + groups(n['children'])]
+    find = lambda tree, gid: next((g for g in groups(docs) if g['tree'] == tree and g['id'] == gid), None)
+    target = lambda: docs if op['tree'] == 'workspace' and not op.get('parent') else (find(op['tree'], op.get('parent') or '') or {'children': None})['children']
+    if op['op'] == 'create':
+        gid = re.sub(r'[^a-z0-9]+', '-', op['title'].lower()).strip('-')
+        lst = target()
+        lst.insert(op.get('index', len(lst)), {'kind': 'group', 'id': gid, 'title': op['title'], 'tree': op['tree'], 'children': []})
+        return {'group': gid}
+    if op['op'] == 'rename':
+        find(op['tree'], op['group'])['title'] = op['title']
+        return {'group': op['group']}
+    if 'doc' in op:
+        hits = [(g['children'], n) for g in groups(docs) for n in g['children'] if n['kind'] == 'doc' and n['path'] == op['doc'] and n['tree'] == (op['tree'] if op['op'] == 'remove' else n['tree'])]
+        node = None
+        for lst, n in hits[:1]:
+            lst.remove(n); node = n
+        if op['op'] == 'move':
+            lst = target()
+            lst.insert(op.get('index', len(lst)), dict(node or {'kind': 'doc', 'path': op['doc'], 'title': op['doc'], 'module': 'workspace'}, tree=op['tree']))
+        elif not any(n['path'] == op['doc'] for g in groups(docs) for n in g['children'] if n['kind'] == 'doc'):
+            find(None, 'unsorted')['children'].append(dict(node, tree=None))
+    return {}
+
+
+def fixture_model():
+    m = json.load(open(FIXTURE))
+    if DOCS_LIVE['docs'] is not None:
+        m['docs'] = DOCS_LIVE['docs']
+    for it in m['work']['items']:
+        if it['id'] == 'WI-0001':
+            it['thread'][2]['options'] = ['Discard both', 'Return a partial reading']
+            it['thread'][2]['recommended'] = 1
+        if it['id'] == 'WI-0003':  # WRK-20: made from the owner's first chat message
+            it['from'] = [{'chat': 'director#1'}]
+            m['work']['sources'] = {'chat:director#1': [{'id': 'WI-0003', 'status': it['status']}]}
+    return m
+
 
 class FakeEngine(BaseHTTPRequestHandler):
     def log_message(self, *a):
         pass
 
-    def send_json(self, obj):
+    def send_json(self, obj, status=200):
         b = json.dumps(obj).encode()
-        self.send_response(200); self.send_header('Content-Type', 'application/json'); self.send_header('Content-Length', str(len(b))); self.end_headers(); self.wfile.write(b)
+        self.send_response(status); self.send_header('Content-Type', 'application/json'); self.send_header('Content-Length', str(len(b))); self.end_headers(); self.wfile.write(b)
 
     def do_GET(self):
         p = self.path.split('?')[0]
         if p == '/api/model':
             SSE['model_gets'] += 1
-            return self.send_json(json.load(open(FIXTURE)))
+            return self.send_json(fixture_model())
+        if p == '/api/attention':
+            return self.send_json(attention_feed())
+        if p == '/api/backlog':
+            return self.send_json(backlog_feed())
+        if p == '/api/usage':
+            return self.send_json(usage_feed(self.path.split('?', 1)[1] if '?' in self.path else ''))
         if p == '/api/agents':
             return self.send_json(AGENTS)
         if p == '/api/chat':
@@ -138,6 +238,15 @@ class FakeEngine(BaseHTTPRequestHandler):
         if p == '/api/chat/director':
             s = chat_summary()['threads'][0]
             return self.send_json({'devkit': 1, 'agent': 'director', 'messages': CHAT['messages'], 'read': CHAT['read'], 'unread': s['unread']})
+        if p.startswith('/api/chat/director/files/'):
+            f = CHAT['files'].get(p.rsplit('/', 1)[1])
+            if not f:
+                self.send_response(404); self.end_headers(); return
+            self.send_response(200); self.send_header('Content-Type', f[0]); self.send_header('Content-Length', str(len(f[1]))); self.end_headers(); self.wfile.write(f[1])
+            return
+        if p == '/api/approver':
+            t = (self.headers.get('Authorization') or '').replace('Bearer ', '')
+            return self.send_json({'passcode': APPROVER['passcode'] is not None, 'session': t in APPROVER['tokens']})
         if p == '/api/events':
             self.send_response(200); self.send_header('Content-Type', 'text/event-stream'); self.end_headers()
             try:
@@ -169,9 +278,53 @@ def _post(self):
     n = int(self.headers.get('Content-Length') or 0)
     body = json.loads(self.rfile.read(n) or b'{}') if n else {}
     if p == '/api/chat/director':
-        m = {'id': len(CHAT['messages']) + 1, 'at': '2026-12-19T12:02:00Z', 'from': 'human', 'text': body.get('text', ''), **({'item': body['item']} if body.get('item') else {})}
+        mid = len(CHAT['messages']) + 1
+        atts = []
+        for i, a in enumerate(body.get('attachments') or []):
+            import base64
+            raw = base64.b64decode(a['data'].split(',', 1)[1])
+            image = a.get('type', '') in ('image/png', 'image/jpeg', 'image/webp', 'image/gif')
+            name = f"{mid}-{i + 1}." + (a['type'].split('/')[1] if image else 'bin')
+            CHAT['files'][name] = (a['type'] if image else 'application/octet-stream', raw)
+            atts.append({'name': a.get('name', 'file'), 'file': name, 'type': a.get('type', ''), 'bytes': len(raw), 'image': image})
+        m = {'id': mid, 'at': '2026-12-19T12:02:00Z', 'from': 'human', 'text': body.get('text', ''), **({'item': body['item']} if body.get('item') else {}), **({'attachments': atts} if atts else {})}
         CHAT['messages'].append(m); CHAT['posts'].append(body); CHAT['read']['human'] = m['id']
         return self.send_json({'message': m})
+    if p in ('/api/approver/setup', '/api/approver/login'):
+        if not self.headers.get('Origin'):
+            return self.send_json({'error': 'approving happens on the hub only'}, 403)
+        if p.endswith('setup'):
+            if APPROVER['passcode'] is not None:
+                return self.send_json({'error': 'a passcode is already set'}, 409)
+            if len(body.get('passcode', '')) < 8 or body.get('passcode') != body.get('confirm'):
+                return self.send_json({'error': 'bad passcode'}, 400)
+            APPROVER['passcode'] = body['passcode']
+        elif body.get('passcode') != APPROVER['passcode']:
+            return self.send_json({'error': 'wrong passcode'}, 401)
+        APPROVER['logins'] += 1
+        tok = f"tok-{APPROVER['logins']}"
+        APPROVER['tokens'].add(tok)
+        return self.send_json({'token': tok, 'expires': '2026-12-19T13:00:00Z'})
+    if p in ('/api/approve', '/api/revoke'):
+        auth = self.headers.get('Authorization') or ''
+        APPROVER['posts'].append({'path': p, 'body': body, 'origin': self.headers.get('Origin'), 'auth': auth})
+        if not self.headers.get('Origin'):
+            return self.send_json({'error': 'approving happens on the hub only'}, 403)
+        if auth.replace('Bearer ', '') not in APPROVER['tokens']:
+            return self.send_json({'error': 'approve needs the passcode: log in on the hub'}, 401)
+        return self.send_json({'approvals': [dict(body, by='human:owner')]} if p == '/api/approve' else {'revoked': [body]})
+    if p == '/api/seen':
+        BACKLOG['seen'].append(body)
+        keep = [] if body.get('all') else [e for e in BACKLOG['entries'] if e['id'] not in (body.get(e['kind'] + 's') or [])]
+        marked = len(BACKLOG['entries']) - len(keep); BACKLOG['entries'] = keep
+        return self.send_json({'owner': 'human', 'marked': marked})
+    if p == '/api/docs/tree':
+        DOCS_LIVE['posts'].append(body)
+        out = docs_apply(body)
+        return self.send_json(dict(out, tree=body['tree'], file='docs.tree.yaml', docs=DOCS_LIVE['docs']))
+    if p.startswith('/api/work/') and p.endswith('/thread'):
+        THREAD_POSTS.append(dict(body, item=p.split('/')[3]))
+        return self.send_json({'entry': body})
     if p == '/api/chat/director/read':
         CHAT['reads'] += 1; CHAT['read']['human'] = len(CHAT['messages'])
         return self.send_json({'read': CHAT['read'], 'unread': chat_summary()['threads'][0]['unread']})
@@ -397,8 +550,11 @@ def engine_export_checks(browser):
     check('engine export: Releases lists the engine\'s releases', page.locator('[data-testid="release-tab"]').count() == len(model['work']['releases']))
     page.locator('[data-testid="tab-docs"]').click()
     settle(page, 300)
-    docs = [m for m in model['modules'].values() if m.get('readme') or m.get('description')]
-    check('engine export: Docs lists each module with a README or description', page.locator('[data-testid="docs-list"] [data-doc]').count() == len(docs))
+    gkey = lambda n: f"{n['tree'] or 'unsorted'}:{n['id']}"
+    tops = page.evaluate("[...document.querySelectorAll('[data-testid=docs-list] > [data-group]')].map(e => e.dataset.group)")
+    shallow = [c for n in model['docs'] for c in n['children'] if c['kind'] == 'doc']
+    check('engine export: Docs shows the engine\'s docs tree, Unsorted last (WI-0069)', tops == [gkey(n) for n in model['docs']] and tops[-1] == 'unsorted:unsorted'
+          and page.locator('[data-testid="docs-list"] [data-doc]').count() == len(shallow), str(tops))
     ctx.close()
 
 
@@ -831,9 +987,9 @@ def checks(browser):
     page.goto(URL)
     wait_ready(page)
     tabs = page.evaluate("[...document.querySelectorAll('[data-testid=primary-bar] [role=tab]')].map(t => t.dataset.testid + (t.getAttribute('aria-selected') === 'true' ? '*' : ''))")
-    check('primary bar has the five tabs, one active', sorted(t.rstrip('*') for t in tabs) == ['tab-devkit', 'tab-docs', 'tab-releases', 'tab-system', 'tab-work'] and sum(t.endswith('*') for t in tabs) == 1, str(tabs))
+    check('primary bar has the seven tabs, one active', sorted(t.rstrip('*') for t in tabs) == ['tab-analysis', 'tab-backlog', 'tab-devkit', 'tab-docs', 'tab-releases', 'tab-system', 'tab-work'] and sum(t.endswith('*') for t in tabs) == 1, str(tabs))
     groups = page.evaluate("[...document.querySelectorAll('[data-testid=primary-bar] [data-nav-group]')].map(g => g.dataset.navGroup + ':' + [...g.querySelectorAll('[role=tab]')].map(t => t.dataset.testid.slice(4)).join(','))")
-    check('the page rail is on the left, grouped content then dev kit (WI-0059)', groups == ['content:system,work,releases,docs', 'devkit:devkit']
+    check('the page rail is on the left, grouped content then dev kit (WI-0059)', groups == ['content:system,work,releases,docs', 'hub:backlog,analysis', 'devkit:devkit']
           and page.locator('[data-testid="primary-bar"]').bounding_box()['x'] == 0 and page.locator('[data-testid="primary-bar"]').bounding_box()['width'] <= 72, str(groups))
     page.locator('[data-testid="nav-toggle"]').click()
     settle(page, 300)
@@ -886,12 +1042,76 @@ def checks(browser):
     check('Work tab opens the work view', page.evaluate('location.hash') == '#workspace--work' and page.locator('[data-testid="tab-work"]').get_attribute('aria-selected') == 'true')
     page.locator('[data-testid="tab-docs"]').click()
     settle(page, 400)
-    check('Docs tab lists the repos\' own READMEs', page.locator('[data-testid="docs-page"]').count() == 1 and page.locator('[data-testid="docs-list"] [data-doc]').count() >= 5
-          and page.locator('[data-testid="tab-docs"]').get_attribute('aria-selected') == 'true')
-    check('docs: one left panel, the docs list, no module tree (WI-0061)', page.locator('aside[aria-label="Module tree"]').count() == 0)
-    page.locator('[data-testid="docs-list"] [data-doc="fw.drv.sht3x"]').click()
-    settle(page, 200)
-    check('a doc renders its README', 'Reads temperature and humidity' in page.locator('[data-testid="docs-body"]').inner_text())
+    dp = page.locator('[data-testid="docs-page"]')
+    tops = page.evaluate("[...document.querySelectorAll('[data-testid=docs-list] > [data-group]')].map(e => e.dataset.group)")
+    check('Docs: the owner\'s tree — workspace groups, repo trees, then Unsorted (DOC-14, WI-0068)', dp.count() == 1
+          and tops == ['workspace:development', 'fw-platform:', 'thermo-alarm:', 'foundation:', 'engine:', 'viewer:', 'unsorted:unsorted']
+          and page.locator('[data-testid="tab-docs"]').get_attribute('aria-selected') == 'true', str(tops))
+    check('docs: one left panel, the docs tree, no module tree (WI-0061)', page.locator('aside[aria-label="Module tree"]').count() == 0)
+    lay = page.locator('[data-testid="docs-layout"]')
+    check('docs: three panels with two drag handles, the doc in the centre and the diagram at the side', lay.get_attribute('data-panels') == '3' and lay.get_attribute('data-centre') == 'doc'
+          and page.locator('[data-slot="centre"] [data-testid="docs-body"]').count() == 1 and page.locator('[data-slot="side"] [data-testid="docs-diagram"]').count() == 1
+          and page.locator('[role="separator"][data-testid^="docs-handle"]').count() == 2)
+    check('docs: the first doc opens, its own text (not a module doc)', 'Power the board' in page.locator('[data-testid="docs-body"]').inner_text()
+          and page.locator('[data-testid="docs-body"]').get_attribute('data-doc-path') == 'core/drivers/sht3x/bringup.md')
+    check('docs: Arrange needs the live hub (static build has none)', page.locator('[data-testid="docs-arrange"]').count() == 0)
+    folded = page.locator('[data-doc="core/drivers/sht3x/README.md"]').count() == 0
+    page.locator('[data-group-key="fw-platform:drivers"]').click()
+    settle(page, 150)
+    check('docs: groups fold and unfold', folded and page.locator('[data-doc="core/drivers/sht3x/README.md"]').count() == 1)
+    page.locator('[data-testid="docs-list"] [data-doc="core/drivers/sht3x/README.md"]').click()
+    settle(page, 900)
+    dg = page.locator('[data-testid="docs-diagram"]')
+    check('a doc renders its README; the diagram beside it is its module\'s', 'Reads temperature and humidity' in page.locator('[data-testid="docs-body"]').inner_text()
+          and dg.locator('.react-flow__node').count() > 0 and page.evaluate('location.hash').startswith('#fw-drv-sht3x--'), page.evaluate('location.hash'))
+    rg = page.locator('[data-testid="docs-related-box"] [data-testid="related-graph"]')
+    kinds = page.evaluate("[...document.querySelectorAll('[data-testid=docs-related-box] [data-testid=related-node]')].map(e => e.dataset.kind)")
+    bb = rg.bounding_box() or {'width': 0, 'height': 0}
+    check('docs: a local graph of neighbours (DOC-16): doc centred, layer shown, about a dozen nodes, small', rg.count() == 1
+          and 'centre' in kinds and 'layer' in kinds and 2 <= len(kinds) <= 12 and bb['width'] <= 281 and bb['height'] <= 201, str((kinds, bb)))
+    check('docs graph: dev kit and content nodes are coloured apart (DIA-18)', page.locator('[data-testid="docs-related-box"] [data-origin="devkit"], [data-testid="docs-related-box"] [data-origin="content"]').count() > 0)
+    tgt = rg.locator('[data-kind="sibling"], [data-kind="links"], [data-kind="linkedBy"]')
+    was = page.locator('[data-testid="docs-body"]').get_attribute('data-doc-path')
+    check('docs graph: the fixture doc has a doc neighbour to click', tgt.count() > 0)
+    if tgt.count():
+        tgt.first.click()
+        settle(page, 900)
+        check('docs graph: clicking a neighbour opens that doc, centred in the new graph', page.locator('[data-testid="docs-body"]').get_attribute('data-doc-path') != was
+              and page.locator('[data-testid="docs-related-box"] [data-kind="centre"]').count() == 1)
+    page.locator('[data-testid="docs-search"]').fill('sched')
+    settle(page, 150)
+    rows = page.evaluate("[...document.querySelectorAll('[data-testid=docs-list] [data-doc]')].map(e => e.dataset.doc)")
+    check('docs search filters the tree, opening the groups on the way', rows == ['core/sched/README.md'], str(rows))
+    page.locator('[data-testid="docs-search"]').fill('')
+    settle(page, 150)
+    width = lambda tid: page.locator(f'[data-testid="{tid}"]').bounding_box()['width']
+    def pull(tid, dx):
+        b = page.locator(f'[data-testid="{tid}"]').bounding_box()
+        x, y = b['x'] + b['width'] / 2, b['y'] + b['height'] / 2
+        page.mouse.move(x, y); page.mouse.down(); page.mouse.move(x + dx, y, steps=5); page.mouse.up()
+        settle(page, 150)
+    t0, s0 = width('docs-tree-panel'), width('docs-side-panel')
+    pull('docs-handle-tree', 120)
+    pull('docs-handle-side', -100)
+    t1, s1 = width('docs-tree-panel'), width('docs-side-panel')
+    check('docs: dragging the handles resizes the tree and the side panel', 110 <= t1 - t0 <= 130 and 90 <= s1 - s0 <= 110, f'tree {t0}->{t1} side {s0}->{s1}')
+    page.locator('[data-testid="docs-handle-tree"]').focus()
+    page.keyboard.press('ArrowLeft')
+    settle(page, 100)
+    check('docs: a handle moves with the arrow keys too', abs(width('docs-tree-panel') - (t1 - 24)) <= 1)
+    page.locator('[data-testid="docs-swap"]').click()
+    settle(page, 600)
+    check('docs: one toggle puts the diagram in the centre and the doc at the side', lay.get_attribute('data-centre') == 'diagram'
+          and page.locator('[data-slot="centre"] [data-testid="docs-diagram"]').count() == 1 and page.locator('[data-slot="side"] [data-testid="docs-body"]').count() == 1)
+    page.screenshot(path=os.path.join(SHOTS, 'desktop-24b-docs-diagram-centre.png'))
+    page.reload()
+    wait_ready(page)
+    page.locator('[data-testid="tab-docs"]').click()
+    settle(page, 500)
+    check('docs: the layout is remembered in this browser', page.locator('[data-testid="docs-layout"]').get_attribute('data-centre') == 'diagram'
+          and abs(width('docs-tree-panel') - (t1 - 24)) <= 1 and abs(width('docs-side-panel') - s1) <= 1)
+    page.locator('[data-testid="docs-swap"]').click()
+    settle(page, 400)
     page.screenshot(path=os.path.join(SHOTS, 'desktop-24-docs.png'))
     page.locator('[data-testid="tab-releases"]').click()
     settle(page, 300)
@@ -904,6 +1124,16 @@ def checks(browser):
           and page.locator('[data-testid="release-item"]').count() == 3)
     page.locator('[data-testid="release-tab"][data-release="R-0.2.0"]').click()
     settle(page, 150)
+    # WI-0060: grouped by project, newest version first, one line each with a status word, goal, progress and lock
+    check('releases: grouped by project, each group named with its badge', page.locator('[data-testid="release-group"]').count() >= 1
+          and page.locator('[data-testid="release-group"] [data-origin]').count() >= 1)
+    check('releases: versions sorted newest first', page.evaluate("[...document.querySelectorAll('[data-testid=release-tab]')].map(e => e.dataset.release)") == ['R-0.3.0', 'R-0.2.0', 'R-0.1.0'])
+    check('releases: status in words (planning / locked / shipped)', page.evaluate("[...document.querySelectorAll('[data-testid=release-tab]')].map(e => e.dataset.word)") == ['planning', 'locked', 'shipped'])
+    row = page.locator('[data-testid="release-tab"][data-release="R-0.2.0"]')
+    check('releases: a row shows id, title, goal, progress and lock', all(t in row.inner_text() for t in ('R-0.2.0', 'Trustworthy readings', 'Corrupt readings never raise an alarm', '1/5 done'))
+          and row.locator('svg[aria-label="scope locked"]').count() == 1
+          and page.locator('[data-testid="release-tab"][data-release="R-0.3.0"] svg[aria-label="scope locked"]').count() == 0)
+    check('releases: only the open release lists its items', page.locator('[data-testid="release"]').count() == 1 and page.locator('[data-testid="release-item"]').count() == 5)
     page.screenshot(path=os.path.join(SHOTS, 'desktop-25-releases.png'))
     page.locator('[data-testid="tab-devkit"]').click()
     settle(page, 300)
@@ -938,6 +1168,14 @@ def checks(browser):
     wait_ready(page)
     check('phone: primary bar in one row, page does not scroll sideways', page.locator('[data-testid="primary-bar"]').bounding_box()['height'] <= 52
           and page.evaluate('document.scrollingElement.scrollWidth') <= 390, str(page.locator('[data-testid="primary-bar"]').bounding_box()))
+    page.locator('[data-testid="tab-releases"]').tap()
+    settle(page, 300)
+    check('phone: releases rows fit the screen, no sideways scroll', page.locator('[data-testid="release-tab"]').count() == 3
+          and page.evaluate('document.scrollingElement.scrollWidth') <= 390
+          and page.evaluate("[...document.querySelectorAll('[data-testid=release-tab]')].every(e => e.getBoundingClientRect().right <= 390 && e.getBoundingClientRect().height >= 44)"), str(page.evaluate("[document.scrollingElement.scrollWidth, ...[...document.querySelectorAll('[data-testid=release-tab]')].map(e => { const b = e.getBoundingClientRect(); return [Math.round(b.right), Math.round(b.height)]; })]")))
+    page.screenshot(path=os.path.join(SHOTS, 'phone-releases.png'))
+    page.goto(URL + '#workspace--system')
+    wait_ready(page)
     pb = page.locator('[data-testid="primary-bar"]').bounding_box()
     check('phone: the dev kit version shows on the Dev kit tab', '0.4.0' in page.locator('[data-testid="tab-devkit"] [data-testid="kit-version"]').inner_text())
     check('phone: page tabs are a bottom tab bar', pb and abs(pb['y'] + pb['height'] - 844) <= 1 and page.locator('[data-testid="primary-bar"] [role=tab]').count() == 5, str(pb))
@@ -956,8 +1194,36 @@ def checks(browser):
     page.screenshot(path=os.path.join(SHOTS, 'phone-16-system.png'))
     page.locator('[data-testid="tab-docs"]').tap()
     settle(page, 400)
-    check('phone: docs use a picker instead of a side list', page.locator('[data-testid="docs-select"]').count() == 1 and page.locator('[data-testid="docs-body"]').count() == 1)
+    lay = page.locator('[data-testid="docs-layout"]')
+    check('phone: docs show one panel at a time, the tree in a drawer', lay.get_attribute('data-panels') == '1' and page.locator('[data-testid="docs-body"]').count() == 1
+          and page.locator('[data-testid="docs-diagram"]').count() == 0 and page.locator('[data-testid="docs-drawer"]').count() == 0
+          and page.locator('[role="separator"]').count() == 0)
+    page.locator('[data-testid="docs-contents"]').tap()
+    settle(page, 400)
+    dr = page.locator('[data-testid="docs-drawer"]')
+    check('phone: Contents opens the docs tree as a drawer', dr.count() == 1 and dr.locator('[data-testid="docs-search"]').count() == 1)
+    page.screenshot(path=os.path.join(SHOTS, 'phone-17b-docs-drawer.png'))
+    dr.locator('[data-doc="projects/thermo-alarm/README.md"]').tap()
+    settle(page, 500)
+    check('phone: picking a doc closes the drawer and shows it', page.locator('[data-testid="docs-drawer"]').count() == 0
+          and 'samples an SHT3x' in page.locator('[data-testid="docs-body"]').inner_text())
     page.screenshot(path=os.path.join(SHOTS, 'phone-17-docs.png'))
+    check('phone: the graph is behind a Related button, not on the page', page.locator('[data-testid="docs-related-box"]').count() == 0)
+    page.locator('[data-testid="docs-related"]').tap()
+    settle(page, 300)
+    sh = page.locator('[data-testid="docs-related-sheet"]')
+    sb = sh.locator('[data-testid="related-graph"]').bounding_box() or {'width': 0}
+    vw = page.viewport_size['width']
+    check('phone: Related opens the graph full-width', sh.count() == 1 and sb['width'] >= vw - 30, str((sb, vw)))
+    page.screenshot(path=os.path.join(SHOTS, 'phone-17c-docs-related.png'))
+    sh.locator('button[aria-label="Close"]').tap()
+    settle(page, 200)
+    page.locator('[data-testid="docs-view-diagram"]').tap()
+    settle(page, 900)
+    check('phone: the Diagram tab swaps the one panel to the doc\'s diagram', page.locator('[data-testid="docs-diagram"] .react-flow__node').count() > 0
+          and page.locator('[data-testid="docs-body"]').count() == 0)
+    page.locator('[data-testid="docs-view-doc"]').tap()
+    settle(page, 200)
     page.evaluate("location.hash = 'fw-drv-sht3x--runtime'")
     settle(page, 900)
     h1 = page.locator('[data-testid="module-header"] h1')
@@ -1014,6 +1280,51 @@ def checks(browser):
         page.locator('[data-testid="progress-panel"] [aria-label="Close"]').click()
         ctx.close()
 
+        # WI-0068: arrange the docs tree from the hub; every change goes to the engine (SPEC §5.4)
+        ctx = browser.new_context(**DESK)
+        page = ctx.new_page()
+        page.on('pageerror', lambda e: errors.append(f'checks-docs-arrange: pageerror {e}'))
+        page.goto(base + '#workspace--overview')
+        wait_ready(page)
+        page.locator('[data-testid="tab-docs"]').click()
+        settle(page, 500)
+        page.locator('[data-testid="docs-arrange"]').click()
+        settle(page, 150)
+        check('Arrange mode: groups get new, rename and remove; a New group button', page.locator('[data-testid="docs-tree"]').get_attribute('data-edit') == '1'
+              and page.locator('[data-testid="docs-group-rename"]').count() >= 3 and page.locator('[data-testid="docs-new-group"]').count() == 1
+              and page.locator('[data-group="unsorted:unsorted"] [data-testid="docs-group-rename"]').count() == 0)
+        page.locator('[data-testid="docs-new-group"]').click()
+        page.locator('[data-testid="docs-name"]').fill('Guides')
+        page.keyboard.press('Enter')
+        settle(page, 400)
+        posts = DOCS_LIVE['posts']
+        check('New group is written by the engine and shows, open, at the top', posts[-1:] == [{'op': 'create', 'tree': 'workspace', 'title': 'Guides', 'index': 0}]
+              and page.evaluate("document.querySelector('[data-testid=docs-list] > [data-group]').dataset.group") == 'workspace:guides', str(posts[-1:]))
+        page.locator('[data-group="workspace:development"] [data-testid="docs-group-rename"]').first.click()
+        page.locator('[data-testid="docs-name"]').fill('Dev work')
+        page.keyboard.press('Enter')
+        settle(page, 400)
+        check('Rename keeps the group\'s id and shows the new title', posts[-1:] == [{'op': 'rename', 'tree': 'workspace', 'group': 'development', 'title': 'Dev work'}]
+              and 'Dev work' in page.locator('[data-group="workspace:development"] [data-testid="docs-group"]').first.inner_text(), str(posts[-1:]))
+        n0 = len(posts)
+        page.locator('[data-doc="projects/thermo-alarm/README.md"]').drag_to(page.locator('[data-group="workspace:guides"] [data-testid="docs-group"]'))
+        settle(page, 500)
+        check('dragging a doc onto a group places it there, then takes it out of the tree it left', posts[n0:] == [
+              {'op': 'move', 'tree': 'workspace', 'doc': 'projects/thermo-alarm/README.md', 'parent': 'guides'},
+              {'op': 'remove', 'tree': 'thermo-alarm', 'doc': 'projects/thermo-alarm/README.md'}]
+              and page.locator('[data-group="workspace:guides"] [data-doc="projects/thermo-alarm/README.md"]').count() == 1, str(posts[n0:]))
+        page.screenshot(path=os.path.join(SHOTS, 'desktop-24c-docs-arrange.png'))
+        n0 = len(posts)
+        page.locator('[data-group="workspace:guides"] [data-doc="projects/thermo-alarm/README.md"]').drag_to(page.locator('[data-group="unsorted:unsorted"] [data-testid="docs-group"]'))
+        settle(page, 500)
+        check('dropping a doc on Unsorted takes it out of the tree', posts[n0:] == [{'op': 'remove', 'tree': 'workspace', 'doc': 'projects/thermo-alarm/README.md'}]
+              and page.locator('[data-group="unsorted:unsorted"] [data-doc="projects/thermo-alarm/README.md"]').count() == 1, str(posts[n0:]))
+        page.locator('[data-testid="docs-arrange"]').click()
+        settle(page, 150)
+        check('Done leaves Arrange mode', page.locator('[data-testid="docs-group-rename"]').count() == 0 and page.locator('[data-testid="docs-tree"]').get_attribute('data-edit') == '0')
+        ctx.close()
+        DOCS_LIVE.update(docs=None, posts=[])
+
         # WI-0018: chat with the agents (fresh page, fresh thread)
         chat_reset()
         ctx = browser.new_context(**DESK)
@@ -1044,6 +1355,49 @@ def checks(browser):
         check('the owner writes to an agent, about a work item', CHAT['posts'] == [{'text': 'How far is the CRC item?', 'item': 'WI-0001'}]
               and page.locator('[data-testid="chat-msg"][data-from="human"]').count() == 2)
         page.screenshot(path=os.path.join(SHOTS, 'desktop-29-chat.png'))
+        # WI-0048: bubbles, timestamps, item chips; paste, drop and attach files, preview, send, show
+        geo = page.evaluate('''() => [...document.querySelectorAll('[data-testid=chat-msg]')].map(e => {
+            const b = e.querySelector('.rounded-2xl').getBoundingClientRect(); return { from: e.dataset.from, l: b.left, r: b.right,
+              t: !!e.querySelector('[data-testid=chat-time]') && e.querySelector('[data-testid=chat-time]').textContent.length >= 4 }; })''')
+        lane = page.locator('[data-testid="chat-lines"]').bounding_box()
+        own = [g for g in geo if g['from'] == 'human']; ag = [g for g in geo if g['from'] == 'agent']
+        check('chat: owner bubbles on the right, agent bubbles on the left, each with a timestamp (WI-0048)',
+              own and ag and all(g['t'] for g in geo) and min(g['r'] for g in own) > lane['x'] + lane['width'] - 60 and max(g['l'] for g in ag) < lane['x'] + 60, str(geo[:3]))
+        chip = cp.locator('[data-testid="chat-msg"][data-from="agent"] [data-testid="chat-item-chip"][data-item="WI-0001"]')
+        check('chat: a linked work item is a raised chip with its status in words', chip.count() == 1 and 'fx-click' in chip.get_attribute('class') and len(chip.inner_text()) > 10, chip.inner_text() if chip.count() else 'none')
+        page.evaluate('''async () => { const c = document.createElement('canvas'); c.width = 40; c.height = 30; const g = c.getContext('2d'); g.fillStyle = '#5eead4'; g.fillRect(0, 0, 40, 30);
+            const blob = await new Promise(r => c.toBlob(r, 'image/png')); const dt = new DataTransfer(); dt.items.add(new File([blob], 'shot.png', { type: 'image/png' }));
+            document.querySelector('[data-testid=chat-input]').dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); }''')
+        settle(page, 300)
+        page.evaluate('''async () => { const dt = new DataTransfer(); dt.items.add(new File(['a,b\\n1,2\\n'], 'data.csv', { type: 'text/csv' }));
+            const p = document.querySelector('[data-testid=chat-panel]');
+            p.dispatchEvent(new DragEvent('dragover', { dataTransfer: dt, bubbles: true, cancelable: true }));
+            await new Promise(r => setTimeout(r, 120)); window.__dropShown = !!document.querySelector('[data-testid=chat-drop]');
+            p.dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true })); }''')
+        settle(page, 300)
+        page.locator('[data-testid="chat-file-input"]').set_input_files(files=[{'name': 'notes.txt', 'mimeType': 'text/plain', 'buffer': b'hello notes'}])
+        settle(page, 300)
+        pend = page.evaluate("[...document.querySelectorAll('[data-testid=chat-pending-file]')].map(e => e.dataset.image)")
+        check('chat: paste, drop and the paperclip each add a file, previewed before sending', pend == ['1', '0', '0'] and page.locator('[data-testid="chat-pending"] img').count() == 1, str(pend))
+        page.locator('[data-testid="chat-pending-remove"]').nth(2).click()
+        settle(page, 150)
+        check('chat: a pending file can be removed before sending', page.locator('[data-testid="chat-pending-file"]').count() == 2)
+        page.screenshot(path=os.path.join(SHOTS, 'desktop-29b-chat-pending.png'))
+        n_posts = len(CHAT['posts'])
+        page.locator('[data-testid="chat-send"]').click()
+        settle(page, 700)
+        sent = CHAT['posts'][n_posts] if len(CHAT['posts']) > n_posts else {}
+        atts = sent.get('attachments') or []
+        check('chat: a message with no text sends its files as data URLs', sent.get('text') == '' and [a['name'] for a in atts] == ['shot.png', 'data.csv']
+              and all(a['data'].startswith('data:') for a in atts) and page.locator('[data-testid="chat-pending-file"]').count() == 0, str([a.get('name') for a in atts]))
+        img = cp.locator('[data-testid="chat-image"] img').last
+        page.wait_for_timeout(300)
+        loaded = img.count() and img.evaluate('i => i.complete && i.naturalWidth === 40')
+        fl = cp.locator('[data-testid="chat-file"]').last
+        check('chat: an image shows inline, any other file is a download chip', bool(loaded) and fl.count() == 1 and fl.get_attribute('download') == 'data.csv'
+              and re.search(r'/api/chat/director/files/\d+-2\.bin$', fl.get_attribute('href') or ''), f"img {loaded}, file {fl.get_attribute('href') if fl.count() else 'none'}")
+        check('chat: dragging files over the panel shows the drop zone', page.evaluate('window.__dropShown') is True)
+        page.screenshot(path=os.path.join(SHOTS, 'desktop-29c-chat-files.png'))
         page.locator('[data-testid="chat-input"]').fill('Discard both words, I think — but')
         page.locator('[data-testid="chat-work"][data-kind="question"]').first.click()
         settle(page, 900)
@@ -1064,6 +1418,160 @@ def checks(browser):
         page.keyboard.press('c')
         settle(page, 300)
         check('c opens and closes the director chat', opened and page.locator('[data-testid="chat-panel"]').count() == 0)
+        ctx.close()
+
+        # WI-0045: Needs you — desktop: ranked list grouped by topic, each row opens its source
+        ctx = browser.new_context(**DESK)
+        page = ctx.new_page()
+        page.on('pageerror', lambda e: errors.append(f'checks-attention: pageerror {e}'))
+        page.goto(base + '#workspace--overview')
+        wait_ready(page)
+        ab = page.locator('[data-testid="top-bar"] [data-testid="badge-attention"]')
+        check('Needs you: the top bar shows how many things wait on the owner (WI-0045)', ab.count() == 1 and ab.locator('[data-testid="attention-count"]').inner_text() == '5', ab.inner_text() if ab.count() else 'none')
+        page.keyboard.press('i')
+        settle(page, 300)
+        apn = page.locator('[data-testid="attention-panel"]')
+        topics = page.evaluate("[...document.querySelectorAll('[data-testid=attention-group]')].map(e => e.dataset.topic)")
+        rows = apn.locator('[data-testid="attention-row"]')
+        check('Needs you: i opens the ranked list on desktop, grouped by topic, rows raised with their kind in words', apn.get_attribute('data-mode') == 'list'
+              and topics == ['sensor-reads', 'hub', 'general'] and rows.count() == 5 and 'fx-click' in rows.first.get_attribute('class') and 'question' in rows.first.inner_text(), str(topics))
+        page.screenshot(path=os.path.join(SHOTS, 'desktop-36-attention.png'))
+        apn.locator('[data-testid="attention-row"][data-kind="review"]').click()
+        settle(page, 900)
+        check('Needs you: a row opens its source (the review item)', page.locator('[data-testid="attention-panel"]').count() == 0
+              and 'sensor-fault' in page.locator('[data-testid="inspector-title"]').inner_text().lower())
+        page.keyboard.press('i')
+        settle(page, 300)
+        page.locator('[data-testid="attention-row"][data-kind="chat"]').click()
+        settle(page, 400)
+        check('Needs you: a chat row opens that chat thread', page.locator('[data-testid="chat-panel"] [data-thread="director"][aria-current="true"]').count() == 1)
+        # WRK-20 (WI-0064): a chat message shows the items made from it; the item shows where it came from and links back
+        made = page.locator('[data-testid="chat-msg"][data-from="human"] [data-testid="made-items"][data-source="chat:director#1"] [data-testid="chat-item-chip"][data-item="WI-0003"]')
+        check('chat: an owner message shows the items made from it as status chips (WRK-20)', made.count() == 1 and 'review' in made.inner_text().lower(), made.inner_text() if made.count() else 'none')
+        page.locator('[data-testid="chat-panel"] button[aria-label="Close"]').click()
+        settle(page, 200)
+        page.keyboard.press('i')
+        settle(page, 300)
+        page.locator('[data-testid="attention-row"][data-kind="review"]').click()
+        settle(page, 900)
+        src = page.locator('[data-testid="item-from"] [data-testid="item-source"][data-source="chat:director#1"]')
+        check('a work item shows `from:` its source (WRK-20)', src.count() == 1, page.locator('[data-testid="inspector-title"]').inner_text() if page.locator('[data-testid="inspector-title"]').count() else 'no popup')
+        if src.count(): src.click()
+        settle(page, 400)
+        check('the item\'s source links back to its chat thread (WRK-20)', page.locator('[data-testid="chat-panel"] [data-thread="director"][aria-current="true"]').count() == 1)
+        ctx.close()
+
+        # WI-0045: phone first — one card at a time, big answer buttons (recommended first), Skip, Details
+        THREAD_POSTS.clear(); chat_reset()
+        ctx = browser.new_context(**PHONE)
+        page = ctx.new_page()
+        page.on('pageerror', lambda e: errors.append(f'checks-attention-phone: pageerror {e}'))
+        page.goto(base + '#workspace--overview')
+        wait_ready(page)
+        page.locator('header [data-testid="badge-attention"]').tap()
+        settle(page, 400)
+        apn = page.locator('[data-testid="attention-panel"]')
+        box = apn.bounding_box()
+        card = apn.locator('[data-testid="attention-card"]')
+        opts = card.locator('[data-testid="attention-option"]')
+        labels = [opts.nth(i).inner_text() for i in range(opts.count())]
+        check('phone: Needs you is a full-screen card of the top question, its options recommended first', apn.get_attribute('data-mode') == 'cards'
+              and box['width'] >= 389 and box['height'] >= 843 and card.get_attribute('data-kind') == 'question' and 'CRC failure' in card.locator('[data-testid="attention-question"]').inner_text()
+              and 'WI-0001' in card.locator('[data-testid="attention-context"]').inner_text() and labels[:1] and labels[0].startswith('Return a partial')
+              and opts.first.get_attribute('data-recommended') == '1', str(labels))
+        small = page.evaluate('''() => [...document.querySelectorAll('[data-testid=attention-card] button')].filter(b => { const r = b.getBoundingClientRect(); return r.height < 44; }).map(b => b.innerText)''')
+        check('phone: every card button is at least 44 px tall', not small, str(small))
+        page.screenshot(path=os.path.join(SHOTS, 'phone-36-attention-card.png'))
+        opts.first.tap()
+        settle(page, 500)
+        check('phone: an option answers the question on its item thread, and the next card shows', THREAD_POSTS == [{'from': 'human', 'kind': 'answer', 'text': 'Return a partial reading', 'answers': 2, 'item': 'WI-0001'}]
+              and card.get_attribute('data-kind') == 'decision' and '2 of 5' in card.locator('[data-testid="attention-pos"]').inner_text(), str(THREAD_POSTS))
+        card.locator('[data-testid="attention-skip"]').tap()
+        settle(page, 300)
+        skipped_to = card.get_attribute('data-kind')
+        check('phone: Skip shows the next card and keeps the skipped one for later', skipped_to == 'review' and card.locator('[data-testid="attention-open"]').count() == 1, skipped_to)
+        for _ in range(3):
+            card.locator('[data-testid="attention-skip"]').tap(); settle(page, 200)
+        n0 = len(CHAT['posts'])
+        check('phone: skipped cards come back at the end', card.get_attribute('data-kind') == 'decision')
+        card.locator('[data-testid="attention-option"]').first.tap()
+        settle(page, 500)
+        check('phone: a decision has no answer API, so its answer goes to the director chat', len(CHAT['posts']) == n0 + 1
+              and CHAT['posts'][-1] == {'text': 'WI-0010 decision #0: Confirm', 'item': 'WI-0010'}, str(CHAT['posts'][-1:]))
+        card.locator('[data-testid="attention-details"]').tap()
+        settle(page, 900)
+        check('phone: Details opens the source', page.locator('[data-testid="attention-panel"]').count() == 0 and page.evaluate('location.hash') == '#workspace--work')
+        ctx.close()
+
+        # WI-0046: the review backlog page — unseen items, modules, docs; each opens its source; mark seen
+        backlog_reset()
+        ctx = browser.new_context(**DESK)
+        page = ctx.new_page()
+        page.on('pageerror', lambda e: errors.append(f'checks-backlog: pageerror {e}'))
+        page.goto(base + '#workspace--overview')
+        wait_ready(page)
+        page.locator('[data-testid="tab-backlog"]').click()
+        settle(page, 500)
+        bp = page.locator('[data-testid="backlog-page"]')
+        kinds = page.evaluate("[...document.querySelectorAll('[data-testid=backlog-group]')].map(e => e.dataset.kind)")
+        mod = bp.locator('[data-testid="backlog-row"][data-kind="module"]')
+        check('Review page: unseen items, then modules, then docs, new or changed in words (WI-0046)', bp.count() == 1 and kinds == ['item', 'module', 'doc']
+              and 'changed' in mod.inner_text() and mod.locator('[data-testid="backlog-file"]').count() == 3 and '+1 more files' in mod.inner_text(), str(kinds))
+        page.screenshot(path=os.path.join(SHOTS, 'desktop-37-backlog.png'))
+        mod.locator('[data-testid="backlog-file"]').first.click()
+        settle(page, 400)
+        cv = page.locator('[data-testid="code-view"]')
+        check('Review page: a changed file opens in the code view of its module', cv.count() == 1 and 'src/sht3x.c' in cv.inner_text() and 'fw.drv.sht3x' in cv.inner_text(), cv.inner_text()[:80] if cv.count() else 'none')
+        page.keyboard.press('Escape')
+        settle(page, 200)
+        mod.locator('[data-testid="backlog-facet"]').click()
+        settle(page, 900)
+        check('Review page: a facet link opens that facet', page.evaluate('location.hash') == '#fw-drv-sht3x--runtime', page.evaluate('location.hash'))
+        page.keyboard.press('g'); page.keyboard.press('b')
+        settle(page, 500)
+        bp = page.locator('[data-testid="backlog-page"]')
+        bp.locator('[data-testid="backlog-row"][data-kind="item"] [data-testid="backlog-seen"]').click()
+        settle(page, 500)
+        check('Review page: g b opens it; mark seen per row posts that entry and drops it', bp.count() == 1 and BACKLOG['seen'][-1:] == [{'items': ['WI-0002']}]
+              and bp.locator('[data-testid="backlog-row"]').count() == 2, str(BACKLOG['seen']))
+        bp.locator('[data-testid="backlog-seen-all"]').click()
+        settle(page, 500)
+        check('Review page: mark all seen posts all and empties the list', BACKLOG['seen'][-1:] == [{'all': True}] and bp.locator('[data-testid="backlog-empty"]').count() == 1)
+        ctx.close()
+
+        # WI-0047, WI-0055: the analysis page per release and per item; usage beside the director chat
+        ctx = browser.new_context(**DESK)
+        page = ctx.new_page()
+        page.on('pageerror', lambda e: errors.append(f'checks-analysis: pageerror {e}'))
+        page.goto(base + '#workspace--overview')
+        wait_ready(page)
+        page.locator('[data-testid="tab-analysis"]').click()
+        settle(page, 500)
+        an = page.locator('[data-testid="analysis-page"]')
+        rel = an.locator('[data-testid="analysis-release"]')
+        split = rel.locator('[data-testid="usage-split"]')
+        cells = split.locator('tr[data-row="director"] td').all_inner_texts() if split.count() else []
+        check('Analysis: the release in progress shows tokens in, out and cache split director vs agents, and its cost (WI-0047)', rel.get_attribute('data-release') == 'R-0.2.0'
+              and cells[1:] == ['25.0k', '9.0k', '100.0k', '610.0k', '$3.00 + unpriced'] and split.locator('tr[data-row="agents"]').count() == 1, str(cells))
+        rows = {r.get_attribute('data-item'): r.inner_text() for r in rel.locator('[data-testid="analysis-release-item"]').all()}
+        check('Analysis: each item of the release with its cost; "unpriced" when no rate is known', '$9.50' in rows.get('WI-0001', '') and 'unpriced' in rows.get('WI-0006', '')
+              and 'no usage' in rows.get('WI-0002', '') and an.locator('[data-testid="usage-unpriced"]').count() == 1, str(rows))
+        page.screenshot(path=os.path.join(SHOTS, 'desktop-38-analysis-release.png'))
+        rel.locator('[data-testid="analysis-release-item"][data-item="WI-0001"]').click()
+        settle(page, 400)
+        it = an.locator('[data-testid="analysis-item"]')
+        lanes = page.evaluate("[...document.querySelectorAll('[data-testid=usage-timeline] [data-lane]')].map(e => e.dataset.lane)")
+        check('Analysis: a work item shows its split and a timeline of who worked on it', it.get_attribute('data-item') == 'WI-0001'
+              and it.locator('tr[data-row="total"] [data-testid="usage-cost"]').inner_text() == '$9.50' and 'fw-worker' in lanes and 'orchestrator' in lanes, str(lanes))
+        page.screenshot(path=os.path.join(SHOTS, 'desktop-39-analysis-item.png'))
+        page.locator('[data-testid="badge-chat"]').click()
+        settle(page, 500)
+        cu = page.locator('[data-testid="chat-panel"] [data-testid="chat-usage"]')
+        check('chat: a compact usage summary sits beside the director chat (WI-0055)', cu.count() == 1 and '120.0k in' in cu.inner_text() and '$12.50 + unpriced' in cu.inner_text()
+              and any(q.startswith('from=') for q in USAGE_Q), cu.inner_text() if cu.count() else 'none')
+        cu.click()
+        settle(page, 400)
+        check('chat: the usage summary opens the Analysis page', page.locator('[data-testid="analysis-page"]').count() == 1 and page.locator('[data-testid="chat-panel"]').count() == 0)
         ctx.close()
 
         # owner 2026-12-20 "major layout issue": with the live agents and chat badges the bars must still fit
@@ -1110,6 +1618,87 @@ def checks(browser):
               and page.evaluate("document.querySelector('.react-flow__viewport').style.transform") == vp0, f"min opacity {page.evaluate('window.__minOpacity')}")
         ctx.close()
         SSE['mode'] = 'normal'
+
+        # ---------------- WI-0035: approve and revoke need the passcode (SPEC §4.10, WAY-23) ----------------
+        ctx = browser.new_context(**DESK)
+        page = ctx.new_page()
+        page.on('pageerror', lambda e: errors.append(f'checks-passcode: pageerror {e}'))
+        page.goto(base + '#fw-drv-sht3x--runtime')
+        wait_ready(page)
+        settle(page, 400)
+        node(page, 'crc').click()
+        settle(page, 400)
+        hb = page.locator('[data-testid="hint-bar"]')
+        check('live: the hint bar says approve needs passcode', hb.locator('[data-hint="passcode"]').count() == 1
+              and 'approve needs passcode' in hb.inner_text(), hb.inner_text() if hb.count() else 'none')
+        page.keyboard.press('a')
+        settle(page, 300)
+        dlg = page.locator('[data-testid="dialog-passcode"]')
+        check('a with no passcode set asks to create one, typed twice', dlg.count() == 1 and dlg.locator('input[type=password]').count() == 2
+              and 'Create' in dlg.inner_text() and not APPROVER['posts'], dlg.inner_text() if dlg.count() else 'none')
+        page.screenshot(path=os.path.join(SHOTS, 'desktop-40-passcode-create.png'))
+        dlg.locator('[data-testid="passcode"]').fill('short')
+        dlg.locator('[data-testid="passcode-again"]').fill('short')
+        dlg.locator('[data-testid="passcode-send"]').click()
+        settle(page, 150)
+        check('a passcode under 8 characters is refused in the dialog', 'At least 8' in dlg.locator('[data-testid="passcode-error"]').inner_text() and APPROVER['passcode'] is None)
+        dlg.locator('[data-testid="passcode"]').fill('fake-pass-1')
+        dlg.locator('[data-testid="passcode-again"]').fill('fake-pass-2')
+        dlg.locator('[data-testid="passcode-send"]').click()
+        settle(page, 150)
+        check('two passcodes that differ are refused', 'differ' in dlg.locator('[data-testid="passcode-error"]').inner_text() and APPROVER['passcode'] is None)
+        dlg.locator('[data-testid="passcode-again"]').fill('fake-pass-1')
+        dlg.locator('[data-testid="passcode-send"]').click()
+        settle(page, 500)
+        post = APPROVER['posts'][-1] if APPROVER['posts'] else {}
+        check('creating the passcode then approves the block, with the token, from the hub origin, naming no one',
+              dlg.count() == 0 and post.get('path') == '/api/approve' and post.get('body') == {'module': 'fw.drv.sht3x', 'scope': 'facet:runtime#crc'}
+              and post.get('auth') == 'Bearer tok-1' and bool(post.get('origin')) and node(page, 'crc').locator('[data-mark="approved"]').count() == 1, str(post))
+        check('with a session the hint bar no longer asks for the passcode', hb.locator('[data-hint="passcode"]').count() == 0 and hb.locator('[data-hint="unapprove"]').count() == 1)
+        n0 = len(APPROVER['posts'])
+        page.keyboard.press('u')
+        settle(page, 400)
+        post = APPROVER['posts'][-1]
+        check('u revokes in the engine by key, no second passcode prompt', len(APPROVER['posts']) == n0 + 1 and post['path'] == '/api/revoke'
+              and post['body'] == {'module': 'fw.drv.sht3x', 'scope': 'facet:runtime#crc'} and page.locator('[data-testid="dialog-passcode"]').count() == 0
+              and node(page, 'crc').locator('[data-mark="changed"]').count() == 1, str(post))
+        hb.locator('[data-hint="approve"]').click()
+        settle(page, 400)
+        check('the hint bar approve works by click with the session', APPROVER['posts'][-1]['path'] == '/api/approve' and node(page, 'crc').locator('[data-mark="approved"]').count() == 1)
+        APPROVER['tokens'].clear()  # the session expires in the engine
+        page.keyboard.press('u')
+        settle(page, 400)
+        check('an expired session asks for the passcode again (one field)', dlg.count() == 1 and dlg.locator('input[type=password]').count() == 1
+              and node(page, 'crc').locator('[data-mark="approved"]').count() == 1)
+        page.screenshot(path=os.path.join(SHOTS, 'desktop-41-passcode-login.png'))
+        dlg.locator('[data-testid="passcode"]').fill('wrong-pass')
+        dlg.locator('[data-testid="passcode"]').press('Enter')
+        settle(page, 300)
+        check('a wrong passcode says so and keeps the dialog open', dlg.count() == 1 and 'wrong passcode' in dlg.locator('[data-testid="passcode-error"]').inner_text())
+        dlg.locator('[data-testid="passcode"]').fill('fake-pass-1')
+        dlg.locator('[data-testid="passcode"]').press('Enter')
+        settle(page, 500)
+        check('the right passcode then runs the revoke', dlg.count() == 0 and APPROVER['posts'][-1]['path'] == '/api/revoke'
+              and APPROVER['posts'][-1]['auth'] == 'Bearer tok-2' and node(page, 'crc').locator('[data-mark="changed"]').count() == 1)
+        ctx.close()
+        # phone: the same dialog fits the screen with thumb-sized fields
+        ctx = browser.new_context(**PHONE)
+        page = ctx.new_page()
+        page.on('pageerror', lambda e: errors.append(f'checks-passcode-phone: pageerror {e}'))
+        page.goto(base + '#fw-drv-sht3x--runtime')
+        wait_ready(page)
+        settle(page, 500)
+        node(page, 'crc').click(button='right')
+        settle(page, 250)
+        page.locator('[data-testid="context-menu"] [data-item="approve"]').click()
+        settle(page, 300)
+        dlg = page.locator('[data-testid="dialog-passcode"]')
+        box = dlg.bounding_box() if dlg.count() else None
+        field = dlg.locator('[data-testid="passcode"]').bounding_box() if dlg.count() else None
+        check('phone: a new session asks for the passcode in a dialog that fits, fields at least 44 px tall',
+              box is not None and box['x'] >= 0 and box['x'] + box['width'] <= 390 and field is not None and field['height'] >= 44, f'{box} {field}')
+        page.screenshot(path=os.path.join(SHOTS, 'phone-37-passcode.png'))
+        ctx.close()
         srv.shutdown()
     else:
         check('live build for the agent checks exists (npm run check builds dist-check-live)', False)
@@ -1321,8 +1910,8 @@ def checks(browser):
     page.keyboard.press('g')
     page.keyboard.press('d')
     settle(page, 300)
-    groups = page.evaluate("[...document.querySelectorAll('[data-testid=docs-list] [data-docs-group]')].map(e => e.dataset.docsGroup)")
-    check('docs: the dev kit\'s docs, then the content\'s', groups == ['devkit', 'content'], str(groups))
+    dgo = {k: og(page.locator(f'[data-testid="docs-list"] [data-group="{k}"] [data-testid="docs-group"]').first) for k in ('foundation:', 'fw-platform:', 'workspace:development')}
+    check('docs: each repo tree says dev kit or content; workspace groups say nothing', dgo == {'foundation:': 'devkit', 'fw-platform:': 'content', 'workspace:development': None}, str(dgo))
     page.keyboard.press('g')
     page.keyboard.press('r')
     settle(page, 300)

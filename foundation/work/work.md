@@ -142,4 +142,6 @@ message links to the work items made from it, and each item links back to its
 source; the source shows the items' live status. Feedback never disappears
 without an item or a written answer. Owner, 2026-12-20 (hub chat): "feels like my
 feedback going in to the void … how do I know what work items created target
-what and its progress".
+what and its progress". An item's `from` names its sources, set by the engine;
+an owner chat message with neither an item nor an answer waits in the attention
+queue as `unfiled` (SPEC §4, §4.7, WI-0064).

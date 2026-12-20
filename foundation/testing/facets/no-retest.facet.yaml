@@ -1,7 +1,7 @@
 devkit: 1
 id: no-retest
 viewpoint: workflow
-title: Re-test decision rules
+title: Workflow
 summary: The default is to trust an unchanged verification key (closure + env identity). These are the cases that break the default.
 direction: DOWN
 nodes:

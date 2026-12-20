@@ -12,6 +12,8 @@ import { Chip, Dot, HashButton, KV, LayerChip, Md, OriginBadge, Section, StatusB
 import { moduleOrigin } from '../../lib/origin';
 import { CodeLink, OpenInEditor } from '../CodeView';
 import { FeedbackList } from './Feedback';
+import { leaves } from '../../lib/docs';
+import { RelatedGraph } from '../RelatedGraph';
 
 // ------------------------------------------------------------------ module
 const CHANGE_COLOR: Record<string, string> = { added: '#a3e635', modified: '#f2b450', removed: '#e0736b' };
@@ -79,6 +81,8 @@ export function ModuleInspector({ mod }: { mod: ModuleView }) {
   const approvals = useStore((s) => s.approvals);
   const fb = useFeedback();
   const modFb = fb.filter((f) => f.module === mod.id);
+  const readme = (mod.path ? `${mod.path}/` : '') + (mod.readmeFile ?? 'README.md');
+  const readmeLeaf = useMemo(() => leaves(ix.model.docs ?? []).find((l) => l.path === readme), [ix, readme]);
   const approved = mod.approved || approvals[`${mod.id}|module`] === mod.hash;
   const byRole = useMemo(() => {
     const g = new Map<string, typeof mod.artifacts>();
@@ -110,9 +114,12 @@ export function ModuleInspector({ mod }: { mod: ModuleView }) {
           {mod.closure && <span className="text-2xs text-dim">closure <HashButton hash={mod.closure} /></span>}
         </div>
       </div>
+      <Section title="Related">
+        <div data-testid="module-related"><RelatedGraph modId={mod.id} leaf={readmeLeaf} onOpen={(to) => 'doc' in to ? useStore.getState().set({ page: 'docs', doc: to.doc }) : goModule(to.module)} /></div>
+      </Section>
       {mod.readme ? (
-        <Section title="README" right={<span className="font-mono text-2xs text-dim">{mod.path ? `${mod.path}/` : ''}README.md</span>}>
-          <div className="max-h-[360px] overflow-y-auto pr-1" data-testid="module-readme" data-pick={`doc:${mod.path ? `${mod.path}/` : ''}README.md`} data-pick-label={`${mod.title} README`}><Md src={mod.readme} /></div>
+        <Section title="README" right={<span className="font-mono text-2xs text-dim">{mod.path ? `${mod.path}/` : ''}{mod.readmeFile ?? 'README.md'}</span>}>
+          <div className="max-h-[360px] overflow-y-auto pr-1" data-testid="module-readme" data-pick={`doc:${mod.path ? `${mod.path}/` : ''}${mod.readmeFile ?? 'README.md'}`} data-pick-label={`${mod.title} README`}><Md src={mod.readme} /></div>
         </Section>
       ) : mod.description && <Section title="About"><Md src={mod.description} /></Section>}
       {modFb.length > 0 && <FeedbackList items={modFb} testid="module-feedback" showBlock />}

@@ -66,9 +66,10 @@ export function CodeHost() {
 
   useEffect(() => {
     if (!open) return;
-    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
-    window.addEventListener('keydown', k);
-    return () => window.removeEventListener('keydown', k);
+    // capture, and mark it handled: one Esc closes the code view only, not the page under it too
+    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); close(); } };
+    window.addEventListener('keydown', k, true);
+    return () => window.removeEventListener('keydown', k, true);
   }, [open]);
 
   if (!open || !ref) return null;

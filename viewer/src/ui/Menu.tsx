@@ -8,7 +8,7 @@ import { mergeDraft, editNode, removeNode, restoreNode, removeEdge, restoreEdge,
 import { drillTarget } from '../lib/model';
 import { addBlockAt } from '../lib/actions';
 import { copyText } from '../lib/hooks';
-import { postAsk } from '../lib/source';
+import { approverEnter, postAsk } from '../lib/source';
 import { safeStorage } from '../lib/hooks';
 import { Button } from './bits';
 
@@ -184,6 +184,7 @@ export function Dialogs() {
     <div className="fixed inset-0 z-[75] grid place-items-center bg-black/55 p-4" onPointerDown={(e) => { if (e.target === e.currentTarget) close(); }}>
       <div role="dialog" aria-modal="true" className="w-[min(460px,100%)] rounded-2xl border border-line2 bg-s2 shadow-pop" data-testid={`dialog-${dialog.kind}`}>
         {dialog.kind === 'feedback' ? <FeedbackForm close={close} /> : dialog.kind === 'ask' ? <AskForm close={close} />
+          : dialog.kind === 'passcode' ? <PasscodeForm close={close} />
           : dialog.kind === 'note' ? <NoteForm close={close} /> : <EditForm close={close} />}
       </div>
     </div>
@@ -199,6 +200,57 @@ function Head({ title, sub, close }: { title: string; sub?: string; close: () =>
       </div>
       <button aria-label="Close" onClick={close} className="grid h-7 w-7 place-items-center rounded-md text-mute hover:bg-white/[0.06]"><X size={14} /></button>
     </div>
+  );
+}
+
+/** SPEC §4.10: the approver passcode, once per browser session; the first time it is created (typed twice). */
+export const PASSCODE_MIN = 8;
+function PasscodeForm({ close }: { close: () => void }) {
+  const d = useStore((s) => s.dialog);
+  const [pass, setPass] = useState('');
+  const [again, setAgain] = useState('');
+  const [err, setErr] = useState('');
+  const [busy, setBusy] = useState(false);
+  if (!d || d.kind !== 'passcode') return null;
+  const setup = d.setup;
+  const field = 'mt-1 h-11 w-full rounded-lg border border-line bg-white/[0.02] px-2.5 text-base text-fg outline-none focus:border-line2 sm:h-9 sm:text-sm';
+  const send = async () => {
+    if (busy) return;
+    if (setup && pass.length < PASSCODE_MIN) return setErr(`At least ${PASSCODE_MIN} characters.`);
+    if (setup && pass !== again) return setErr('The two passcodes differ.');
+    if (!pass) return;
+    setBusy(true); setErr('');
+    try {
+      await approverEnter(pass, setup ? again : undefined);
+    } catch (e) {
+      setBusy(false); setPass(''); setAgain('');
+      return setErr(String((e as Error).message ?? e));
+    }
+    useStore.getState().set({ approver: true });
+    close();
+    await d.then();
+  };
+  return (
+    <>
+      <Head title={setup ? 'Create the approver passcode' : 'Approve needs passcode'} sub={setup ? 'Set once; the hub keeps only its hash, outside the repo' : 'Asked once per browser session'} close={close} />
+      <form className="p-4" onSubmit={(e) => { e.preventDefault(); send(); }} onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); close(); } }}>
+        <label className="block text-2xs text-dim" htmlFor="passcode">{setup ? `New passcode (at least ${PASSCODE_MIN} characters)` : 'Passcode'}</label>
+        <input id="passcode" type="password" autoFocus value={pass} onChange={(e) => setPass(e.target.value)} data-testid="passcode"
+          autoComplete={setup ? 'new-password' : 'current-password'} className={field} />
+        {setup && (
+          <>
+            <label className="mt-3 block text-2xs text-dim" htmlFor="passcode-again">Type it again</label>
+            <input id="passcode-again" type="password" value={again} onChange={(e) => setAgain(e.target.value)} data-testid="passcode-again"
+              autoComplete="new-password" className={field} />
+          </>
+        )}
+        {err && <div role="alert" className="mt-2 text-2xs text-[#f87171]" data-testid="passcode-error">{err}</div>}
+        <div className="mt-3 flex items-center justify-end gap-2">
+          <Button type="button" onClick={close}>Cancel</Button>
+          <Button primary type="submit" disabled={busy || !pass || (setup && !again)} data-testid="passcode-send">{busy ? 'Checking…' : setup ? 'Create passcode' : 'Continue'}</Button>
+        </div>
+      </form>
+    </>
   );
 }
 

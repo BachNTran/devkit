@@ -195,3 +195,66 @@ tests:
   file: test/write.test.ts
   verifies:
   - ENG-REQ-132
+- id: ENG-TC-133
+  title: Approver passcode store
+  env: host
+  kind: unit
+  file: test/write.test.ts
+  verifies:
+  - ENG-REQ-133
+- id: ENG-TC-134
+  title: Revoke an approval
+  env: host
+  kind: unit
+  file: test/write.test.ts
+  verifies:
+  - ENG-REQ-134
+- id: ENG-TC-135
+  title: Attestations are agent-attested
+  env: host
+  kind: unit
+  file: test/write.test.ts
+  verifies:
+  - ENG-REQ-135
+- id: ENG-TC-136
+  title: Records branch per repo
+  env: host
+  kind: unit
+  file: test/write.test.ts
+  verifies:
+  - ENG-REQ-136
+- id: ENG-TC-137
+  title: Records created on first use
+  env: host
+  kind: unit
+  file: test/write.test.ts
+  verifies:
+  - ENG-REQ-137
+- id: ENG-TC-138
+  title: The engine records where an item came from
+  env: host
+  kind: unit
+  file: test/write.test.ts
+  verifies:
+  - ENG-REQ-138
+- id: ENG-TC-139
+  title: Unfiled owner feedback waits on the owner
+  env: host
+  kind: unit
+  file: test/write.test.ts
+  verifies:
+  - ENG-REQ-139
+- id: ENG-TC-140
+  title: Arrange the docs tree
+  env: host
+  kind: unit
+  file: test/write.test.ts
+  verifies:
+  - ENG-REQ-140
+- id: ENG-TC-141
+  title: Autopilot state
+  env: host
+  kind: unit
+  file: test/write.test.ts
+  verifies:
+  - ENG-REQ-141

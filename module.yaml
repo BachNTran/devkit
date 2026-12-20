@@ -2,7 +2,7 @@ devkit: 1
 id: devkit
 title: Dev Kit
 kind: repo
-version: 0.4.0
+version: 0.4.7
 layer: platform
 summary: What you install once on a computer so Claude Code (and you) can build any project — the foundation plus the platform that runs it.
 description: |
@@ -12,6 +12,6 @@ description: |
   projects are separate repos that run off an installed dev kit; they point at
   its foundation with `foundation:` in their workspace file.
 artifacts:
-  deliverable: [SPEC.md, tools/Dockerfile]   # what an install gets besides the tools: the contract and the dev image
+  deliverable: [SPEC.md, tools/Dockerfile] # what an install gets besides the tools: the contract and the dev image
   docs: [README.md, SPEC.md, GLOSSARY.md, research/*.md, docs/architecture/*]
   tools: [tools/*]

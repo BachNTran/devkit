@@ -1,43 +1,43 @@
 {
   "devkit": 1,
   "module": "engine.mcp",
-  "hash": "sha256:3ea34247bda0c84b27a57d6ba13190a40c70fd78b5d069c4fd05c451a3e749b3",
-  "closure": "sha256:4637e7d367121305b624da5cab95c786c70aac0d2baabd5a2913be1407754dfc",
+  "hash": "sha256:955e84fb6afa97c9ee95426a3d633ef7b7066a3c44d3a8026195c8bedb919776",
+  "closure": "sha256:6050c81abd1ebc2270a969aebfe4b2b951a752a4cdb44dc4710c85de2aed4769",
   "files": [
     {
       "path": "facets/agent-session.facet.yaml",
       "role": "facets",
-      "sha256": "77209727033ca9ea8b8511f2916d99840ca47e53821bf873f285417739858249"
+      "sha256": "4376c10503f7be4128433d1c93424563b4853f75144c12e6299d1ee2f23762bd"
     },
     {
       "path": "facets/agent-session.md",
       "role": "facets",
-      "sha256": "cbc1c9b111556f6559ae1ad0c49a3dab3934bb6269186cd16fcf38bf3262453e"
+      "sha256": "1b81f24fb58a5be9035b2e94ee3288265859d53c63ae46262e87a7621dc4e8c0"
     },
     {
       "path": "index.ts",
       "role": "source",
-      "sha256": "493d0523bcaf7d2c4a0306e24f0a70a62f1af5ed01073d032e588dc187fa5412"
+      "sha256": "cc093aaafbc47ece123336a976be59812583fdd4d6441b7feecb53db73856116"
     },
     {
       "path": "module.yaml",
       "role": "manifest",
-      "sha256": "2e06ff7bd546db5ffc1d8e6b2f061abea5d1881b5ebe111bab779dc7f66efd37"
+      "sha256": "717dbcd0dae5f302f7deb94322caec927fb73c6b6ee2539735446ec324c2658d"
     },
     {
       "path": "requirements.yaml",
       "role": "requirements",
-      "sha256": "07cb339c3018ffe4b3a7eec9fece0f7be34cc09d9f80a32d41275bcd810b516f"
+      "sha256": "41b91b094a12ce2a1f8a9d8b9155170b0e9dc76a125cfcccc3b771ca9aa194a0"
     },
     {
       "path": "test/mcp.test.ts",
       "role": "tests",
-      "sha256": "c160e0fa3b18be28dad259cb9d4cfbbadb2003b8b1abdbaa11cf0decc3cc942e"
+      "sha256": "ddeb395f877f9414e2823da38c09ec96778d592442da42a939238269f4a60cf6"
     },
     {
       "path": "testplan.yaml",
       "role": "testplan",
-      "sha256": "85a0064fe9b45721abe725a45ace54f48439d5ee089a2f2394260ed83f1eef8a"
+      "sha256": "d2d59acfbcd28571e56aae814385511df25008014375b92fec68fa6305835ffe"
     }
   ]
 }

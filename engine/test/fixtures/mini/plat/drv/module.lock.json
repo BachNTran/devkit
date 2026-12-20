@@ -1,13 +1,13 @@
 {
   "devkit": 1,
   "module": "plat.drv",
-  "hash": "sha256:022aa7958329812ff5a5c8e033b391fa6feb55affaafcf89908ce53e1bb05571",
-  "closure": "sha256:9a63a5f9b456884548892139383df5d9fce4f941bacc4827e25a26f07f9e089e",
+  "hash": "sha256:c3c7971b5f770818d9ac300c75ad797feef16142f36c751aaaa932a0f95e2583",
+  "closure": "sha256:951732837be2d36d60354f16690e9d98281a33a4c3d5d392b1345234b38c7d63",
   "files": [
     {
       "path": "facets/runtime.facet.yaml",
       "role": "facets",
-      "sha256": "be2560bb331c7d87a7e01b49948ec936af652248fbd8e80ce967e88cf4249859"
+      "sha256": "4b8bcb3b018d8009c7cde84d9319097b1ce06380a05b363e06dcf72d9e5e12b0"
     },
     {
       "path": "facets/runtime.md",

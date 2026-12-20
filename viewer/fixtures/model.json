@@ -79,7 +79,6 @@
    "layer": "workspace",
    "summary": "The platform (rules, engine, viewer) and one firmware sample that exercises it.",
    "repo": null,
-   "origin": "workspace",
    "path": "",
    "parent": null,
    "children": [
@@ -1624,6 +1623,7 @@
     }
    ],
    "defaultFacet": "overview",
+   "origin": "workspace",
    "description": "The **workspace** is the root module, synthesised by the engine from `devkit.workspace.yaml`.\n\nEvery repo below is itself a module; open one to go a level deeper.",
    "hash": "sha256:7af3b68da1c9c4532243fbbcc44d083998beb4acc5a974e4abd32288d25d0ffd",
    "closure": "sha256:1d04265c1409549ec825bc399790e833dafba6209e65bd304d2169533431d586"
@@ -1635,7 +1635,6 @@
    "layer": "foundation",
    "summary": "The philosophy, expressed as modules with authored workflow facets.",
    "repo": "foundation",
-   "origin": "devkit",
    "path": "foundation",
    "parent": "workspace",
    "children": [
@@ -1756,6 +1755,7 @@
     }
    ],
    "defaultFacet": "overview",
+   "origin": "devkit",
    "description": "Principles that every other module follows: *everything is a module*, content-addressed trust, planned releases.",
    "hash": "sha256:d6532079d00a50c374cf402ef72ffccd9c1fb052619b9168baadcd4876de5852",
    "closure": "sha256:540f509090d5a4e8d14b466f6f6b24f94ed42602c35b56727da7016b585b4422"
@@ -1767,7 +1767,6 @@
    "layer": "foundation",
    "summary": "What a module is, what it must contain, and how it earns 'verified'.",
    "repo": "foundation",
-   "origin": "devkit",
    "path": "foundation/module",
    "parent": "foundation",
    "children": [],
@@ -2108,6 +2107,7 @@
     }
    ],
    "defaultFacet": "workflow",
+   "origin": "devkit",
    "hash": "sha256:cc4ae309465bb92059c9b3d65aaa9425fd3e109bea8a08e5f5e796ca2d3acf1e",
    "closure": "sha256:357d5bf0d3fb3c4eedf820d109321dfe9e6207931dedda38c98a63e677abb4c6"
   },
@@ -2118,7 +2118,6 @@
    "layer": "foundation",
    "summary": "Verification records bound to closure hashes; unchanged hash means no re-test.",
    "repo": "foundation",
-   "origin": "devkit",
    "path": "foundation/traveler",
    "parent": "foundation",
    "children": [],
@@ -2214,6 +2213,7 @@
     }
    ],
    "defaultFacet": "overview",
+   "origin": "devkit",
    "hash": "sha256:25a8cdc6eb707527de00f71613b50e73c8ded0713f77580b8ac37409d239c222",
    "closure": "sha256:e8f781a54178240e65ccc13609ea3794db54d6dfcbd1729bdda83b5f9c48ffa8"
   },
@@ -2224,7 +2224,6 @@
    "layer": "foundation",
    "summary": "Work items belong to a release whose scope is locked before work starts.",
    "repo": "foundation",
-   "origin": "devkit",
    "path": "foundation/release",
    "parent": "foundation",
    "children": [],
@@ -2320,6 +2319,7 @@
     }
    ],
    "defaultFacet": "overview",
+   "origin": "devkit",
    "hash": "sha256:2824f4ad8570c865ffd2be5175d7338ff298cda1335d491b8a61d64c1cd26e62",
    "closure": "sha256:4e9db4c548c73179f7adab4c4451490836c29b944877c3a837aa7f65c0102873"
   },
@@ -2330,7 +2330,6 @@
    "layer": "platform",
    "summary": "Turns module files into the navigable model: core, CLI, HTTP API, MCP server.",
    "repo": "engine",
-   "origin": "devkit",
    "path": "engine",
    "parent": "workspace",
    "children": [
@@ -2534,6 +2533,7 @@
     }
    ],
    "defaultFacet": "overview",
+   "origin": "devkit",
    "language": "typescript",
    "hash": "sha256:330db739bd5d4e1a121a5bda2c6d670b9e813c3114a047518d3d59627a6c257c",
    "closure": "sha256:56d40aafa7e746f9924d7bba5974908753d4a8e26c592886e37d6177e0ca0874",
@@ -2546,7 +2546,6 @@
    "layer": "platform",
    "summary": "Scans modules, hashes artifacts, derives facets, validates, emits model.json.",
    "repo": "engine",
-   "origin": "devkit",
    "path": "engine/core",
    "parent": "engine",
    "children": [],
@@ -2757,6 +2756,7 @@
     }
    ],
    "defaultFacet": "overview",
+   "origin": "devkit",
    "language": "typescript",
    "hash": "sha256:9c4bc631ed349080ee0f2d9cb879eb13116002a9e4aac809ecbce1156073129f",
    "closure": "sha256:08f54c0a0e791cd5f9f14a176272310b54259e76e9b559ccddc51ce4b399cdf1"
@@ -2768,7 +2768,6 @@
    "layer": "platform",
    "summary": "facet scan | verify | approve | lock — the command-line front of the engine.",
    "repo": "engine",
-   "origin": "devkit",
    "path": "engine/cli",
    "parent": "engine",
    "children": [],
@@ -2973,6 +2972,7 @@
     }
    ],
    "defaultFacet": "overview",
+   "origin": "devkit",
    "language": "typescript",
    "hash": "sha256:249dab2fd1bd09ff77d50b25564a041d58533b43786d57e27aa1d2cfe2b89e95",
    "closure": "sha256:76cefd0f4b909fbf835904c8e22254ccaf7d66c3572540659484f964077249d4"
@@ -2984,7 +2984,6 @@
    "layer": "platform",
    "summary": "Serves /api/model, /api/events (SSE), /api/approve and work-item threads.",
    "repo": "engine",
-   "origin": "devkit",
    "path": "engine/api",
    "parent": "engine",
    "children": [],
@@ -3228,6 +3227,7 @@
     }
    ],
    "defaultFacet": "overview",
+   "origin": "devkit",
    "language": "typescript",
    "hash": "sha256:612e63417f229fbbbae29f8790f80e6879d422f72e815f0507b0e9b7acb4e12a",
    "closure": "sha256:7ed180152c33625d421a244a16a29e450781a2ba942aad4677aa585e3a28a3f9"
@@ -3239,7 +3239,6 @@
    "layer": "platform",
    "summary": "Exposes the model and actions to LLM agents over the Model Context Protocol.",
    "repo": "engine",
-   "origin": "devkit",
    "path": "engine/mcp",
    "parent": "engine",
    "children": [],
@@ -3444,6 +3443,7 @@
     }
    ],
    "defaultFacet": "overview",
+   "origin": "devkit",
    "language": "typescript",
    "hash": "sha256:decd6d59adfdcd78a018637c9f18fc93e84f202ca4693eebb894ecdc1b9757d4",
    "closure": "sha256:3b776c87916c9fa7804ce893bbe63b6e5ca87aa99adc0d196adc23ec05d2c573"
@@ -3455,7 +3455,6 @@
    "layer": "platform",
    "summary": "This canvas: drill-down, multi-facet diagram explorer that reads model.json.",
    "repo": "viewer",
-   "origin": "devkit",
    "path": "viewer",
    "parent": "workspace",
    "children": [],
@@ -3818,6 +3817,7 @@
     }
    ],
    "defaultFacet": "ui",
+   "origin": "devkit",
    "language": "typescript",
    "hash": "sha256:c6aedd6cf02df346c8e730d361252cf55acaedb8cf8b860074ea4270ebd7a300",
    "closure": "sha256:7d4db4442b65ef5b23be6b98bff581370eaeb223b86fdf31b257022e55b0a1a1"
@@ -3829,7 +3829,6 @@
    "layer": "platform",
    "summary": "Common firmware for every product: HAL interfaces, drivers, scheduler and a host port.",
    "repo": "fw-platform",
-   "origin": "content",
    "path": "core",
    "parent": "workspace",
    "children": [
@@ -4313,6 +4312,7 @@
     }
    ],
    "defaultFacet": "toolchain",
+   "origin": "content",
    "language": "c",
    "description": "Same MCU, different carrier boards. The platform has **pieces but no mission**: drivers, HAL interfaces and a scheduler. Products compose them.",
    "hash": "sha256:5eb280a1ab6a1fbf23560f3acd148f4fc65f1bf3eab743efff1aa662e4362f87",
@@ -4326,7 +4326,6 @@
    "layer": "platform",
    "summary": "Interfaces the drivers depend on; ports implement them per target.",
    "repo": "fw-platform",
-   "origin": "content",
    "path": "core/hal",
    "parent": "fw-platform",
    "children": [
@@ -4597,6 +4596,7 @@
     }
    ],
    "defaultFacet": "overview",
+   "origin": "content",
    "language": "c",
    "hash": "sha256:fb8c7ac1b37b2ec41eedf92b059af9ac9f3cafa6f7b1dcbd4f1edfc406ca3d19",
    "closure": "sha256:e1a773e9d6b7a3ceab922f52b99bb65053c1de9a3f0d4fd5de79bf0ee56a3e81"
@@ -4608,7 +4608,6 @@
    "layer": "platform",
    "summary": "Blocking I2C master transfer contract used by sensor drivers.",
    "repo": "fw-platform",
-   "origin": "content",
    "path": "core/hal/i2c",
    "parent": "fw.hal",
    "children": [],
@@ -4932,6 +4931,7 @@
     }
    ],
    "defaultFacet": "overview",
+   "origin": "content",
    "language": "c",
    "hash": "sha256:4c7fcd8adb4cd6191402814e275a5b460147625034363e3f691bd23e881d4024",
    "closure": "sha256:fc0939189d853dcadbd46697f626110a9af9acb1a8fdb1af3b93db2340d7b816"
@@ -4943,7 +4943,6 @@
    "layer": "platform",
    "summary": "Digital pins: configure, write, read, edge interrupt registration.",
    "repo": "fw-platform",
-   "origin": "content",
    "path": "core/hal/gpio",
    "parent": "fw.hal",
    "children": [],
@@ -5272,6 +5271,7 @@
     }
    ],
    "defaultFacet": "overview",
+   "origin": "content",
    "language": "c",
    "hash": "sha256:d433bd49a32fdf18f111d070ec79eff609007bcb2abcdf4fad3c94b49a1b449f",
    "closure": "sha256:d559e26dbae801c055b0a16aa9176a1010a56d1c3ee25edea1eb717e89d27746"
@@ -5283,7 +5283,6 @@
    "layer": "platform",
    "summary": "Monotonic millisecond tick and one-shot delays.",
    "repo": "fw-platform",
-   "origin": "content",
    "path": "core/hal/timer",
    "parent": "fw.hal",
    "children": [],
@@ -5605,6 +5604,7 @@
     }
    ],
    "defaultFacet": "overview",
+   "origin": "content",
    "language": "c",
    "hash": "sha256:d4488ee8e65848faf0f054b42b7728581c5ff2543be72d9b5c590199e0d5f486",
    "closure": "sha256:d95c193e5201ea901a3160c0a3b58be8ac62c7997f55bf33f4f284cf986e35e5"
@@ -5616,7 +5616,6 @@
    "layer": "platform",
    "summary": "Device drivers written only against HAL interfaces.",
    "repo": "fw-platform",
-   "origin": "content",
    "path": "core/drivers",
    "parent": "fw-platform",
    "children": [
@@ -5876,6 +5875,7 @@
     }
    ],
    "defaultFacet": "overview",
+   "origin": "content",
    "language": "c",
    "hash": "sha256:956642fa06103c0d2a16761648d806c9a0db01e8b2d9891b17606cf16a8c5007",
    "closure": "sha256:98816ebacac953789115f13400b4076fcef28944d83c6b6dfafc6c073fa5d02c"
@@ -5887,7 +5887,6 @@
    "layer": "platform",
    "summary": "Single-shot measurements with CRC-8 check over an injected I2C bus.",
    "repo": "fw-platform",
-   "origin": "content",
    "path": "core/drivers/sht3x",
    "parent": "fw.drivers",
    "children": [],
@@ -7544,6 +7543,7 @@
     }
    ],
    "defaultFacet": "runtime",
+   "origin": "content",
    "language": "c",
    "description": "Driver for the Sensirion **SHT30/31/35**.\n\n- single-shot, high repeatability\n- CRC-8 (poly 0x31) on every word\n- no heap, no globals\n\n```c\nsht3x_t s;\nsht3x_init(&s, bus, 0x44);\nsht3x_measure(&s, &out);\n```",
    "hash": "sha256:76c95334ff23f41eb85a2e98304fddb538db4ca0719b64feee84353192555028",
@@ -7557,7 +7557,6 @@
    "layer": "platform",
    "summary": "Drives a common-anode RGB LED through three GPIO pins with blink patterns.",
    "repo": "fw-platform",
-   "origin": "content",
    "path": "core/drivers/rgbled",
    "parent": "fw.drivers",
    "children": [],
@@ -7924,6 +7923,7 @@
     }
    ],
    "defaultFacet": "overview",
+   "origin": "content",
    "language": "c",
    "hash": "sha256:78ca6ab2c73d0a76255c28e3b1dcf32fbdf4dd0bed28c4da9f33956f9c9a7329",
    "closure": "sha256:5df9251bd87b17d71fa4a67dd7252bf1f43194976d22d334d126200cc08d147a"
@@ -7935,7 +7935,6 @@
    "layer": "platform",
    "summary": "Generic temperature/humidity reading contract that products depend on.",
    "repo": "fw-platform",
-   "origin": "content",
    "path": "core/iface/env_sensor",
    "parent": "fw-platform",
    "children": [],
@@ -8243,6 +8242,7 @@
     }
    ],
    "defaultFacet": "overview",
+   "origin": "content",
    "language": "c",
    "hash": "sha256:3434d9e9217bc43395bc8a2d57e27ef134cdecf363540be31ff5d2ca708c79d7",
    "closure": "sha256:3110f9a4f6d2bd6816e884c835816138a4d35132db9ec558f061710e15fea5d3"
@@ -8254,7 +8254,6 @@
    "layer": "platform",
    "summary": "Periodic tasks on a millisecond tick; ISR-safe event queue.",
    "repo": "fw-platform",
-   "origin": "content",
    "path": "core/sched",
    "parent": "fw-platform",
    "children": [],
@@ -8776,6 +8775,7 @@
     }
    ],
    "defaultFacet": "runtime",
+   "origin": "content",
    "language": "c",
    "hash": "sha256:fd0227548b9a39163bde6e8df31f83035c6f4a65624bb21f2973edd4577f2259",
    "closure": "sha256:57e37ff2de25b3b3e7610e41e64ed79330b4468857fb822bedbdc809689d7323",
@@ -8788,7 +8788,6 @@
    "layer": "platform",
    "summary": "Implements the HAL on a PC so every module can be tested without hardware.",
    "repo": "fw-platform",
-   "origin": "content",
    "path": "core/port/host",
    "parent": "fw-platform",
    "children": [],
@@ -9098,6 +9097,7 @@
     }
    ],
    "defaultFacet": "overview",
+   "origin": "content",
    "language": "c",
    "hash": "sha256:44551aa9ddcce074d04a232162fda1433b053aba25682285faf6cabcd0421269",
    "closure": "sha256:551d272e4fdd41c91614fbbcd1b81ff17968e8c0b5739899cfe37ff1c363857e"
@@ -9109,7 +9109,6 @@
    "layer": "product",
    "summary": "Over-temperature alarm: SHT3x sensor, RGB indicator, one button to acknowledge.",
    "repo": "thermo-alarm",
-   "origin": "content",
    "path": "projects/thermo-alarm",
    "parent": "workspace",
    "children": [
@@ -11921,6 +11920,7 @@
     }
    ],
    "defaultFacet": "runtime",
+   "origin": "content",
    "language": "c",
    "description": "The **product** is the composition root: it instantiates the platform pieces, injects interfaces, and gives them a mission.\n\n| Behaviour | Value |\n|---|---|\n| Sample period | 1 s |\n| Alarm threshold | 30.0 °C |\n| Hysteresis | 1.0 °C |",
    "hash": "sha256:a51a5dee011d795133d449f1caf2ba1635235817a05180258c7806c6954f8bc1",
@@ -11934,7 +11934,6 @@
    "layer": "product",
    "summary": "The mission: sample, decide, indicate, acknowledge.",
    "repo": "thermo-alarm",
-   "origin": "content",
    "path": "projects/thermo-alarm/app",
    "parent": "thermo-alarm",
    "children": [
@@ -12374,6 +12373,7 @@
     }
    ],
    "defaultFacet": "overview",
+   "origin": "content",
    "language": "c",
    "hash": "sha256:93e2ce3058005fc369da33c55293f241fe3948e025947c9ea3d11b7b356a1983",
    "closure": "sha256:dc1359ca0a261ce54d5a9d006debc9e45415f9e73da6d196effd131fabb46983"
@@ -12385,7 +12385,6 @@
    "layer": "product",
    "summary": "Idle / alarm / acknowledged with hysteresis; pure logic, no I/O.",
    "repo": "thermo-alarm",
-   "origin": "content",
    "path": "projects/thermo-alarm/app/alarm",
    "parent": "thermo.app",
    "children": [],
@@ -12946,6 +12945,7 @@
     }
    ],
    "defaultFacet": "overview",
+   "origin": "content",
    "language": "c",
    "hash": "sha256:8ed6ca95b5defe2cc411215cefbc9cd6c63edd3875c2b2c701da19b59cff752e",
    "closure": "sha256:54734601ac96901bba8354c85fe97cdbc7f462452f8ba5221fcaf17c36d9a1e5"
@@ -12957,7 +12957,6 @@
    "layer": "product",
    "summary": "Pin map and HAL instances for carrier board B; wires drivers into the app.",
    "repo": "thermo-alarm",
-   "origin": "content",
    "path": "projects/thermo-alarm/board",
    "parent": "thermo-alarm",
    "children": [],
@@ -13301,6 +13300,7 @@
     }
    ],
    "defaultFacet": "overview",
+   "origin": "content",
    "language": "c",
    "hash": "sha256:ce7de99b0cada48b8581ecf9c9364e04270ca7194f56f13446f02e6b85a64fa7",
    "closure": "sha256:cfdf5e32e9620aca7f78419324da7d88855c45cdf93406a6698d5ed74e70a812"
@@ -13312,7 +13312,6 @@
    "layer": "product",
    "summary": "User manual and certification notes (no facets yet).",
    "repo": "thermo-alarm",
-   "origin": "content",
    "path": "projects/thermo-alarm/docs",
    "parent": "thermo-alarm",
    "children": [],
@@ -13338,6 +13337,7 @@
    "approved": false,
    "facets": [],
    "defaultFacet": "",
+   "origin": "content",
    "hash": "sha256:5cb0975784750fb55475ab723838b758d49987544e17afda4b6da8151095d345",
    "closure": "sha256:f3c6f82072ced01198ce26586a59e8e2987f563d3487a6f52f2988251f7f159e"
   }
@@ -13671,6 +13671,127 @@
    "block": "valid",
    "text": "Three failures in a row, or three within a window?",
    "status": "open"
+  }
+ ],
+ "docs": [
+  {
+   "kind": "group",
+   "id": "development",
+   "title": "Development",
+   "tree": "workspace",
+   "children": [
+    {
+     "kind": "group",
+     "id": "test",
+     "title": "Test",
+     "tree": "workspace",
+     "children": [
+      {
+       "kind": "doc",
+       "path": "core/drivers/sht3x/bringup.md",
+       "title": "SHT3x bring-up",
+       "module": "fw.drv.sht3x",
+       "tree": "workspace",
+       "markdown": "# SHT3x bring-up\n\nPower the board, run the host port, then flash and watch the LED."
+      }
+     ]
+    },
+    {
+     "kind": "group",
+     "id": "build",
+     "title": "Build",
+     "tree": "workspace",
+     "children": []
+    }
+   ]
+  },
+  {
+   "kind": "group",
+   "id": "",
+   "title": "Firmware platform",
+   "tree": "fw-platform",
+   "children": [
+    {
+     "kind": "doc",
+     "path": "core/README.md",
+     "title": "Firmware platform",
+     "module": "fw-platform",
+     "tree": "fw-platform"
+    },
+    {
+     "kind": "group",
+     "id": "drivers",
+     "title": "Drivers",
+     "tree": "fw-platform",
+     "children": [
+      {
+       "kind": "doc",
+       "path": "core/drivers/sht3x/README.md",
+       "title": "SHT3x temperature & humidity driver",
+       "module": "fw.drv.sht3x",
+       "tree": "fw-platform"
+      },
+      {
+       "kind": "doc",
+       "path": "core/sched/README.md",
+       "title": "Cooperative scheduler",
+       "module": "fw.sched",
+       "tree": "fw-platform"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "group",
+   "id": "",
+   "title": "Thermo alarm product",
+   "tree": "thermo-alarm",
+   "children": [
+    {
+     "kind": "doc",
+     "path": "projects/thermo-alarm/README.md",
+     "title": "Thermo alarm product",
+     "module": "thermo-alarm",
+     "tree": "thermo-alarm"
+    }
+   ]
+  },
+  {
+   "kind": "group",
+   "id": "",
+   "title": "Foundation",
+   "tree": "foundation",
+   "children": []
+  },
+  {
+   "kind": "group",
+   "id": "",
+   "title": "Engine",
+   "tree": "engine",
+   "children": []
+  },
+  {
+   "kind": "group",
+   "id": "",
+   "title": "Viewer",
+   "tree": "viewer",
+   "children": []
+  },
+  {
+   "kind": "group",
+   "id": "unsorted",
+   "title": "Unsorted",
+   "tree": null,
+   "children": [
+    {
+     "kind": "doc",
+     "path": "engine/README.md",
+     "title": "Engine",
+     "module": "engine",
+     "tree": null
+    }
+   ]
   }
  ],
  "diagnostics": [

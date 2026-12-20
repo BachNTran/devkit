@@ -1,4 +1,4 @@
-# Foundation overview
+# Software engineering foundation overview
 
 The development mechanism on one screen — how a piece of software is shaped, proven, remembered and seen. Open any block for its standard.
 

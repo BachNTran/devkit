@@ -1,18 +1,13 @@
 {
   "devkit": 1,
   "module": "foundation.work",
-  "hash": "sha256:f235e283bb5d565a213c0304a16af9f29d428e49bd92e685fb58476e91109861",
-  "closure": "sha256:5741d4c33f0dcbca546a9183657cb7d05502f579ad3d6dc7ff63bc22f707bcc4",
+  "hash": "sha256:fd284b42b4bb62c9ac13be3cda57b36821bcb793ab937a8db0f86332e34d1299",
+  "closure": "sha256:9d218a6045c68125761442446da1462d0a9eec1169652d89dcf5375b41010366",
   "files": [
-    {
-      "path": "README.md",
-      "role": "docs",
-      "sha256": "e99a98ad8a7e4265a47d9e53e2a1f98e180582bb75bd02fb2f9f1031eb732826"
-    },
     {
       "path": "facets/flow.facet.yaml",
       "role": "facets",
-      "sha256": "db78029d0bfe13cece3fe343c5209f1a4ce886479c3b862bdb06f62d7d25f33e"
+      "sha256": "94c03028905b2848838d5a1e744cfc197a1471c81aeb3eb37356d0fde161e403"
     },
     {
       "path": "facets/flow.md",
@@ -22,7 +17,7 @@
     {
       "path": "facets/release-routine.facet.yaml",
       "role": "facets",
-      "sha256": "33bfab337437dc6701ff1fa97877c59472cd487b9a3721ffb0bf2b09a1fc99d6"
+      "sha256": "2b3fea133c698322060ae7f111f6e1c3e8c266e5a0e61cbaa728e9264344f8a3"
     },
     {
       "path": "facets/release-routine.md",
@@ -32,7 +27,7 @@
     {
       "path": "facets/routing.facet.yaml",
       "role": "facets",
-      "sha256": "437d7303e9421ce13dee901fa3fee12a1b3e747e20e8fd8ca8a5ef8c77be231a"
+      "sha256": "232249760d70de0150cd6441dbe1e76aedd1eeecfd10e23f3c2d3f7fe0106266"
     },
     {
       "path": "facets/routing.md",
@@ -42,7 +37,12 @@
     {
       "path": "module.yaml",
       "role": "manifest",
-      "sha256": "4b46024298c19441c75206cc35d27c63808162c0152d71e5ce1b28396648f536"
+      "sha256": "7aa2d6e3b15eda6c8dd9b2903af6f242d09f149c94448c85bc957130b4277882"
+    },
+    {
+      "path": "work.md",
+      "role": "docs",
+      "sha256": "852d3ca7b55281d9a5649e776d38117478ad2aa9d74a0852eb9078d08f8f1595"
     }
   ]
 }

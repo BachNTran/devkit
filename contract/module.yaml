@@ -14,4 +14,4 @@ language: typescript
 artifacts:
   source: [gen.mjs, files.generated.ts, model.ts, index.ts]
   build: [package.json]
-  docs: [README.md]
+  docs: [contract.md]

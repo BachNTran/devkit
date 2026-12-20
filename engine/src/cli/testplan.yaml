@@ -48,3 +48,24 @@ tests:
   file: test/cli.test.ts
   verifies:
   - ENG-REQ-207
+- id: ENG-TC-208
+  title: The CLI never approves
+  env: host
+  kind: integration
+  file: test/cli.test.ts
+  verifies:
+  - ENG-REQ-208
+- id: ENG-TC-209
+  title: Records commands
+  env: host
+  kind: integration
+  file: test/cli.test.ts
+  verifies:
+  - ENG-REQ-209
+- id: ENG-TC-210
+  title: Autopilot state command and watchdog
+  env: host
+  kind: integration
+  file: test/cli.test.ts
+  verifies:
+  - ENG-REQ-210

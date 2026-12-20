@@ -1,13 +1,13 @@
 {
   "devkit": 1,
   "module": "engine.fixtures",
-  "hash": "sha256:03a0e52a41b14aea99bb85eabc687aa34e8ce51ca5b81780cb65c06bd41d3bec",
-  "closure": "sha256:92230ee2945a9a6180d19e2ec1b9abfb78c844d5ae9da1b8817e1a708d39f00a",
+  "hash": "sha256:6be915aee54a86fb15790965447b7aae660892e0cf74af483fadd826a05a85b5",
+  "closure": "sha256:2c169530944d3f95f2bfc69cd72a57209501ffed208186b93970ef7c53c7c9e2",
   "files": [
     {
       "path": "fixtures/mini.model.json",
       "role": "fixtures",
-      "sha256": "4126169a5227f19135d5bbb3383ba701e96b62b464f4d3abac4b4a1904f8906d"
+      "sha256": "b2a76f04b7e5928353322fd19c027fb7777323e36f3b3c7f0db9aceecc2f4206"
     },
     {
       "path": "fixtures/mini/devkit.workspace.yaml",
@@ -17,7 +17,7 @@
     {
       "path": "fixtures/mini/facets/context.facet.yaml",
       "role": "fixtures",
-      "sha256": "3094300cc84fce9e4d9ad12de899325bcd8a21173da9674f3ee04be7169f74f2"
+      "sha256": "a49f271de34c6bcc4b369bbeaf496b2d2da08ffd897653d21fa5aab6f01f6cf2"
     },
     {
       "path": "fixtures/mini/plat/README.md",
@@ -27,7 +27,7 @@
     {
       "path": "fixtures/mini/plat/drv/facets/runtime.facet.yaml",
       "role": "fixtures",
-      "sha256": "be2560bb331c7d87a7e01b49948ec936af652248fbd8e80ce967e88cf4249859"
+      "sha256": "4b8bcb3b018d8009c7cde84d9319097b1ce06380a05b363e06dcf72d9e5e12b0"
     },
     {
       "path": "fixtures/mini/plat/drv/facets/runtime.md",
@@ -97,12 +97,12 @@
     {
       "path": "fixtures/mini/prod/app/facets/main.facet.yaml",
       "role": "fixtures",
-      "sha256": "0ece5fc22c5810fc5d079085daffe1de3fd60d448f294fdc3fc4b88be4f3973e"
+      "sha256": "600aac9793a889409c366c3bdb8b760c1dbe1ffd5ffc9548be84d78269b2f97d"
     },
     {
       "path": "fixtures/mini/prod/app/module.yaml",
       "role": "fixtures",
-      "sha256": "839ea4a59a6fd98e99f8a7662020a10ed98332e14deb9f46aba5fbc23d6627e6"
+      "sha256": "1f32597fba2163e7efd267588a1ba0b4e5d8b2382f88ddacd3dbe38379f9ce8b"
     },
     {
       "path": "fixtures/mini/prod/app/src/main.c",

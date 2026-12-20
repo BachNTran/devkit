@@ -14,17 +14,23 @@ provides:
     operations:
       - { name: writeLock, signature: "writeLock(built, moduleId): boolean", summary: Write module.lock.json; true if changed }
       - { name: verifyModule, signature: "verifyModule(built, moduleId, { env?, force? }): Promise<VerifyOutcome[]>", summary: Run verify envs; skip unchanged }
-      - { name: attest, signature: "attest(built, moduleId, env, { by, result, summary? })", summary: Record a manual env result }
-      - { name: approve, signature: "approve(built, moduleId, { scope?, by })", summary: "Approve module | all-nodes | facet:<f>#<n>" }
+      - { name: attest, signature: "attest(built, moduleId, env, { by, result, summary? })", summary: "Record a manual env result, as agent:<name> (refuses a name claiming a human)" }
+      - { name: approve, signature: "approve(built, moduleId, { scope?, by })", summary: "Approve module | all-nodes | facet:<f>#<n>; only the HTTP API calls it, with by human:owner" }
+      - { name: revoke, signature: "revoke(built, moduleId, { scope? }): Approval[]", summary: "Remove a module | all-nodes | facet:<f>#<n> approval" }
+      - { name: setPasscode, signature: "setPasscode(root, passcode, confirm): Promise<void>", summary: "Store the approver passcode once, as a salted scrypt hash in <data dir>/approver.json; checkPasscode, hasPasscode beside it" }
       - { name: upsertFacet, signature: "upsertFacet(built, moduleId, facetId, body)", summary: Validate then write a facet (+ layout) }
       - { name: postThread, signature: "postThread(built, itemId, { from, kind, text, open?, answers? })", summary: "Append to a work thread, in the work dir the item lives in" }
+      - { name: setItemSources, signature: "setItemSources(built, itemId, from, { replace? }): ItemSource[]", summary: "Record where an item came from (WRK-20); askWork takes `from`, fileInbox records the note" }
+      - { name: editDocsTree, signature: "editDocsTree(built, { op, tree, title?, group?, doc?, parent?, index? }): DocsTreeResult", summary: "Create, rename, move or remove a group, place or unplace a doc, in docs.tree.yaml (SPEC §5.4)" }
       - { name: writeSite, signature: "writeSite(built, { repo?, out?, template? })", summary: "Static hub package: index.html with the model inlined + model.json (SPEC §5.1)" }
       - { name: importRepo, signature: "importRepo(built, { url, id?, path?, branch? }): Promise<ImportResult>", summary: "git clone --recurse-submodules into the workspace, then add it to the workspace file (SPEC §1.3)" }
-      - { name: postAgent, signature: "postAgent(built, { id, role?, item?, release?, doing?, state? })", summary: "Live agent status, work/agents/<id>.yaml (SPEC §4.5); listAgents, agentsFeed beside it" }
-      - { name: postChat, signature: "postChat(built, agent, { from, text, item? })", summary: "Chat with an agent, work/chat/<agent>.yaml (SPEC §4.6); readChat, listChats beside it" }
+      - { name: postAgent, signature: "postAgent(built, { id, role?, item?, release?, doing?, state? })", summary: "Live agent status, <records dir>/agents/<id>.yaml (SPEC §4.5); listAgents, agentsFeed beside it" }
+      - { name: postChat, signature: "postChat(built, agent, { from, text, item? })", summary: "Chat with an agent, <records dir>/chat/<agent>.yaml (SPEC §4.6); readChat, listChats beside it" }
       - { name: attention, signature: "attention(built, { now? })", summary: "The owner's attention queue from every store, ranked and grouped by topic (SPEC §4.7); read-only" }
-      - { name: reviewBacklog, signature: "reviewBacklog(built, owner?)", summary: "Unseen items, modules and docs with links (SPEC §4.8); markSeen beside it writes .devkit/records/seen/<owner>.json" }
+      - { name: writeAutopilotState, signature: "writeAutopilotState(built, { now? }): { file, state }", summary: "The autopilot state file the watchdog reads, <records dir>/autopilot/state.json (SPEC §4.11, WAY-22); autopilotState beside it computes it" }
+      - { name: reviewBacklog, signature: "reviewBacklog(built, owner?)", summary: "Unseen items, modules and docs with links (SPEC §4.8); markSeen beside it writes <records dir>/seen/<owner>.json" }
       - { name: usage, signature: "usage(built, { item?, release?, from?, to?, logs? })", summary: "Session-log token usage by role, item, release, model, session, priced from usage.yaml (SPEC §4.9); read-only" }
+      - { name: initRecords, signature: "initRecords(built, repo?): RecordsInit", summary: "The devkit/records branch checked out at <repo>/.devkit/records (SPEC §1.4, LAY-12); recordsDir, openRecords, commitRecords, migrateRecords beside it" }
       - { name: recordVersion, signature: "recordVersion(built, repo, { bump } | { set }, { by?, now? })", summary: "Write a repo's version: and its version manifest (SPEC §1.1)" }
 requires:
   - { interface: "engine.core#model_api", as: core }

@@ -7,7 +7,7 @@ summary: The agent front door - Dev Kit as MCP tools over stdio.
 description: |
   Every call rebuilds the model from disk, so an agent always sees the current
   files. Agents can read, verify, edit facets and talk in work threads. They
-  cannot approve: `devkit_approve` refuses unless `by` starts with `human:`.
+  cannot approve: `devkit_approve` refuses every call (WAY-23).
 language: typescript
 default_facet: agent-session
 provides:
@@ -21,11 +21,13 @@ provides:
       - { name: devkit_validate, signature: "{ level?, module? }", summary: Diagnostics }
       - { name: devkit_upsert_facet, signature: "{ module, facet, body }", summary: Write an authored facet }
       - { name: devkit_verify, signature: "{ module, env?, force? }", summary: Run verify envs }
-      - { name: devkit_approve, signature: "{ module, scope?, by }", summary: "Human approval only (by: human:...)" }
+      - { name: devkit_approve, signature: "{ module?, scope?, by? }", summary: "Always refuses: the owner approves on the hub with the passcode (WAY-23)" }
       - { name: devkit_work_list, signature: "{ status?, release?, owner?, module? }", summary: Work items }
       - { name: devkit_work_get, signature: "{ id }", summary: One item with its thread }
       - { name: devkit_work_post, signature: "{ id, from, kind, text, open?, answers? }", summary: Post to a thread }
+      - { name: devkit_work_from, signature: "{ id, from, replace? }", summary: "Record the chat message, inbox note or feedback an item was made from (WRK-20)" }
       - { name: devkit_work_open_questions, signature: "{ release? }", summary: What is waiting on an answer }
+      - { name: devkit_docs_tree, signature: "{ op?, tree?, title?, group?, doc?, parent?, index? }", summary: "The owner's docs tree as an outline; with op, arrange it like the hub (DOC-14, SPEC §5.4)" }
 requires:
   - { interface: "engine.core#model_api", as: core }
   - { interface: "engine.write#write_api", as: write }

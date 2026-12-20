@@ -1,8 +1,8 @@
 {
   "devkit": 1,
   "module": "engine",
-  "hash": "sha256:d9db9d0c42da75b0248beb81b58a1da42ea557cff820e9b48750426d583c1354",
-  "closure": "sha256:2a7fc167864afee0b10f68157f3e163ed8ddc1366a3d091b87fb794ddf1361e6",
+  "hash": "sha256:83bde3a3fe3a39d9f0dbdb71f97c680ef3b8cf2c608939ee8f18693f2b209881",
+  "closure": "sha256:ef153047bcf225a7902f6945179ec0856d4ccd7f0f2acd7c6f07f4c872a2d5a6",
   "files": [
     {
       "path": "NOTES.md",
@@ -10,19 +10,19 @@
       "sha256": "30d18d2af934c3591a88bf07f368d2337180f77c9067e0fd3cd8a5f13208c259"
     },
     {
-      "path": "README.md",
-      "role": "docs",
-      "sha256": "bcccc38a47463e8a4a0fc3f8fadd565964c9c72671fc566917f9f5a09d8fd7ef"
-    },
-    {
       "path": "bin/devkit.mjs",
       "role": "source",
       "sha256": "b4a28ce25516ff56086c2a7db8c215bbaec4c34375270ef506eeb0b78e31d0ec"
     },
     {
+      "path": "engine.md",
+      "role": "docs",
+      "sha256": "dd59a899b2d473c01f6eadf38f2b753b480c84bca7746e622f0744c6678dce8e"
+    },
+    {
       "path": "facets/pipeline.facet.yaml",
       "role": "facets",
-      "sha256": "ecf9d970af2c826b5b8af9b09029049378de8eac76fd6e9b1fcf943f11b48694"
+      "sha256": "7086ff668456e44b755b337a3f069e742b57a66e3951022fe22f2b1ca07d30b0"
     },
     {
       "path": "facets/pipeline.md",
@@ -32,7 +32,7 @@
     {
       "path": "facets/toolchain.facet.yaml",
       "role": "facets",
-      "sha256": "2138d355e351b3fc29339244780690d4f7f09effb5cc3d4722441dc2fbb59509"
+      "sha256": "34161543c9c45cba08eabeccda71147419918eb138abc299242726c481d29f3c"
     },
     {
       "path": "facets/toolchain.md",
@@ -42,7 +42,7 @@
     {
       "path": "module.yaml",
       "role": "manifest",
-      "sha256": "79243571031f4b129810c78cd6cb9ed2fc752230a6b9fd7bb9f0d87d4a568a17"
+      "sha256": "14346019d13077554853bfb1c84ee0104a39709cd6b3da95a6a66f3e83d1e027"
     },
     {
       "path": "package-lock.json",
@@ -72,7 +72,7 @@
     {
       "path": "scripts/sync-schemas.mjs",
       "role": "source",
-      "sha256": "a677822cc52e13ea8f45ddbf85000105632bdc932fdaf9e372778aa6cbc3014a"
+      "sha256": "c00317832914627562b097dff3a60bdc19b2cc5cc49f78920d228f3c18042da3"
     },
     {
       "path": "scripts/viewer-fixture.mjs",

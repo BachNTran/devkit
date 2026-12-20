@@ -38,9 +38,9 @@ The standard directory, using the SHT3x driver as the example. Roles in brackets
 [fakes] Stand-ins this module provides for its own consumers, e.g. a fake SHT3x that returns scripted temperatures, so the alarm logic can be tested without the driver.
 
 <a id="readme"></a>
-## README.md
+## <module-name>.md
 
-[docs] What the part is, wiring notes, timing, known limits. Short; the facets carry the flows.
+[docs] The module doc, named after the module (DOC-12; repo roots keep README.md). What the part is, wiring notes, timing, known limits. Short; the facets carry the flows.
 
 <a id="facets"></a>
 ## facets/*.facet.yaml

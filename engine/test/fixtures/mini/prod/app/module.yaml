@@ -6,6 +6,8 @@ layer: product
 summary: "Composition root: wires the driver to the host bus."
 requires:
   - { interface: "plat.drv#sensor_api", as: sensor }
+entries:
+  - { kind: task, id: main, title: Main loop, period: loop, runs: main }
 artifacts:
   source: [src/*.c]
   facets: [facets/*]

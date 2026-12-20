@@ -1,7 +1,7 @@
 devkit: 1
 id: capture
 viewpoint: workflow
-title: Rule capture from owner instructions
+title: Workflow
 summary: What the owner says once is written into the foundation at the right scope, so every later session follows it.
 direction: RIGHT
 nodes:

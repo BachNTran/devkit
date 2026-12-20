@@ -1,7 +1,7 @@
 devkit: 1
 id: main
 viewpoint: runtime
-title: Main loop
+title: "Runtime · task main"
 nodes:
   - { id: boot, kind: start, label: Boot }
   - { id: drv, kind: module, label: Sensor driver, module: plat.drv }

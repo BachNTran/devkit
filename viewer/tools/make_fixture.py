@@ -32,6 +32,8 @@ def module(id, title, kind, layer, parent, summary, repo, path, **kw):
         "children": [], "provides": [], "requires": [], "implements": [],
         "artifacts": [], "requirements": [], "tests": [], "verify": [],
         "status": "none", "approved": False, "facets": [], "defaultFacet": "",
+        # DIA-18: the dev kit's repos (foundation, engine, viewer) or the content they organize
+        "origin": "workspace" if parent is None else "devkit" if repo in ("foundation", "engine", "viewer") else "content",
     }
     m.update(kw)
     MODULES[id] = m
@@ -950,6 +952,36 @@ sched_rt["draft"] = {
     ],
 }
 
+# ---------------- the docs tree (SPEC §5.4, DOC-14): workspace groups, repo trees, Unsorted
+def leaf(mid, tree, title=None, path=None, markdown=None):
+    m = MODULES[mid]
+    out = {"kind": "doc", "path": path or (m["path"] + "/README.md"), "title": title or m["title"], "module": mid, "tree": tree}
+    if markdown is not None:
+        out["markdown"] = markdown
+    return out
+
+
+def grp(id, tree, title, children):
+    return {"kind": "group", "id": id, "title": title, "tree": tree, "children": children}
+
+
+BRINGUP = "# SHT3x bring-up\n\nPower the board, run the host port, then flash and watch the LED."
+DOCS = [
+    grp("development", "workspace", "Development", [
+        grp("test", "workspace", "Test", [leaf("fw.drv.sht3x", "workspace", "SHT3x bring-up", "core/drivers/sht3x/bringup.md", BRINGUP)]),
+        grp("build", "workspace", "Build", []),
+    ]),
+    grp("", "fw-platform", MODULES["fw-platform"]["title"], [
+        leaf("fw-platform", "fw-platform"),
+        grp("drivers", "fw-platform", "Drivers", [leaf("fw.drv.sht3x", "fw-platform"), leaf("fw.sched", "fw-platform")]),
+    ]),
+    grp("", "thermo-alarm", MODULES["thermo-alarm"]["title"], [leaf("thermo-alarm", "thermo-alarm")]),
+    grp("", "foundation", MODULES["foundation"]["title"], []),
+    grp("", "engine", MODULES["engine"]["title"], []),
+    grp("", "viewer", MODULES["viewer"]["title"], []),
+    grp("unsorted", None, "Unsorted", [leaf("engine", None)]),
+]
+
 model = {
     "devkit": 1,
     "generatedAt": "2026-12-18T23:00:00Z",
@@ -961,6 +993,7 @@ model = {
     "modules": {k: MODULES[k] for k in ORDER},
     "work": {"items": ITEMS, "releases": RELEASES},
     "feedback": FEEDBACK,
+    "docs": DOCS,
     "diagnostics": [
         {"level": "error", "code": "unresolved-interface", "message": "thermo.board requires fw.port.stm32#hal, which no module provides.", "module": "thermo.board"},
         {"level": "error", "code": "test-failed", "message": "SHT3X-TC-003 failed on host (closure matches).", "module": "fw.drv.sht3x"},

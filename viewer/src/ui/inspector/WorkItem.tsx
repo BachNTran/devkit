@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { FileText, MessageCircleQuestion, Send } from 'lucide-react';
 import { useStore, useLive } from '../../store';
-import type { NodeView, ThreadEntry, WorkItem } from '../../types';
+import type { ItemSource, NodeView, ThreadEntry, WorkItem } from '../../types';
 import { findWorkItem, type ModelIndex } from '../../lib/model';
 import { layerColor, statusColor, statusLabel, REVIEW } from '../../lib/theme';
 import { goModule } from '../../lib/actions';
@@ -15,6 +15,12 @@ export function WorkItemThread({ ix, node }: { ix: ModelIndex; node: NodeView })
   if (!w) return null;
   return (
     <>
+    {!!w.from?.length && (
+      <div className="flex flex-wrap items-center gap-1.5 px-4 pb-2 text-xs" data-testid="item-from">
+        <span className="text-dim">from:</span>
+        {w.from.map((src) => <SourceLink key={JSON.stringify(src)} src={src} ix={ix} />)}
+      </div>
+    )}
     <ItemMap w={w} />
     <Section title={`Thread · ${(w.thread ?? []).length}`}>
       <ThreadView item={w} />
@@ -99,6 +105,23 @@ function ReplyBox({ item }: { item: WorkItem }) {
       </div>
       {!live && <div className="mt-1.5 text-2xs text-dim">Preview — replies are not saved in the static build.</div>}
     </div>
+  );
+}
+
+/** WRK-20: where the item came from, linking back: the chat message's thread, the inbox, the feedback's module. */
+function SourceLink({ src, ix }: { src: ItemSource; ix: ModelIndex }) {
+  const set = useStore((s) => s.set);
+  const [kind, id] = Object.entries(src)[0] ?? ['', ''];
+  const fb = kind === 'feedback' ? ix.model.feedback.find((f) => f.id === id) : undefined;
+  const go = kind === 'chat' ? () => set({ panel: 'chat', chatAgent: id.split('#')[0], menu: null })
+    : kind === 'inbox' ? () => set({ panel: 'attention', menu: null })
+    : fb ? () => goModule(fb.module) : undefined;
+  return (
+    <button disabled={!go} onClick={go} data-testid="item-source" data-source={`${kind}:${id}`}
+      title={fb ? `${fb.module}: ${fb.text}` : kind === 'chat' ? `message ${id.split('#')[1]} of the ${id.split('#')[0]} chat` : id}
+      className="inline-flex h-7 items-center gap-1.5 rounded-md border border-line px-2 text-xs text-fg/90 enabled:hover:bg-white/[0.05]">
+      <span className="text-dim">{kind}</span><span className="font-mono">{id}</span>
+    </button>
   );
 }
 

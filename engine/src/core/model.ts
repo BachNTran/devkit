@@ -4,7 +4,7 @@ import { cmp, Diagnostics } from "./diag.ts";
 import { deriveFacet, derivedIds, type Ctx, type ModInfo } from "./derive.ts";
 import { computeClosures, dependencyIds, expandArtifacts, moduleHash, nodeHash } from "./hash.ts";
 import { loadWorkspace, ROOT_ID, type LoadedModule, type LoadedWorkspace } from "./loader.ts";
-import { readDoc, readReadme } from "./docs.ts";
+import { readDoc, readModuleDoc } from "./docs.ts";
 import { envStatus, latestRecord, moduleApproved, moduleStatus, nodeReview, sinceApproval, testResult } from "./traveler.ts";
 import type { EntryView, FacetView, InterfaceDecl, Model, ModuleView, NodeView, Requirement } from "./types.ts";
 import { devkitDir, devkitView, repoViews } from "./versions.ts";
@@ -13,6 +13,9 @@ import { validateWork } from "./work.ts";
 // the fixed sets come from the schemas, through the contract (WI-0038)
 import { EDGE_KINDS, MODULE_KINDS, NODE_KINDS, VIEWPOINTS } from "../../../contract/files.generated.ts";
 import { withSketch, SketchReader } from "./sketch.ts";
+import { buildDocs } from "./doctree.ts";
+import { SchemaValidator } from "./schema.ts";
+import { checkDocDepth, resolveSettings } from "./settings.ts";
 
 export const STANDARD_NODE_KINDS: ReadonlySet<string> = new Set(NODE_KINDS);
 export const STANDARD_EDGE_KINDS: ReadonlySet<string> = new Set(EDGE_KINDS);
@@ -58,6 +61,7 @@ export function buildWorkspace(rootDir: string, opts: { now?: Date } = {}): Buil
     work,
     diagnostics: [],
     feedback: collectFeedback(index.modules, diags),
+    docs: buildDocs(loaded, out, SchemaValidator.forWorkspace(root, loaded.file.foundation), diags), // SPEC §5.4, DOC-14
   };
   model.diagnostics = diags.sorted(); // last: every stage above may add to it
   return { root, model, loaded, modules: index.modules };
@@ -167,6 +171,7 @@ function requirementsStage(modules: Map<string, LoadedModule>, diags: Diagnostic
 function viewsStage(loaded: LoadedWorkspace, index: Index, ifaces: Map<string, unknown>, h: Hashes, diags: Diagnostics): Map<string, ModInfo> {
   const mods = new Map<string, ModInfo>();
   const kit = devkitDir(loaded);
+  const settings = resolveSettings(loaded.root, loaded.settings, index.modules, index.parent, diags); // LAY-13
   for (const m of index.modules.values()) {
     const closure = h.closures.get(m.id)!;
     const t = m.traveler;
@@ -202,9 +207,14 @@ function viewsStage(loaded: LoadedWorkspace, index: Index, ifaces: Map<string, u
       })),
       verify, status: moduleStatus(verify.map((v) => v.status)),
       entries: entryViews(m, diags),
+      settings: settings.get(m.id) ?? {},
       approved: moduleApproved(m.marks, h.hashes.get(m.id)!),
       sinceApproval: sinceApproval(m.marks, h.artifacts.get(m.id)!),
-      ...(() => { const r = readReadme(m.dir); return r ? { readme: r } : {}; })(),
+      ...(() => {
+        const d = readModuleDoc(m.dir, m.id, m.isRoot || m.isRepo);
+        if (d?.legacy) diags.info("doc-readme-name", `the module doc is README.md; rename it ${m.id.split(".").at(-1)}.md (DOC-12)`, m.id);
+        return d?.markdown ? { readme: d.markdown, readmeFile: d.file } : {};
+      })(),
     };
     mods.set(m.id, { loaded: m, view });
   }
@@ -249,6 +259,7 @@ function authoredFacet(
   const nodesIn = (Array.isArray(raw.nodes) ? raw.nodes : []).filter((n) => n && typeof n.id === "string");
   const edgesIn = (Array.isArray(raw.edges) ? raw.edges : []).filter((e) => e && typeof e.from === "string" && typeof e.to === "string");
   if (!STANDARD_VIEWPOINTS.has(raw.viewpoint)) diags.info("custom-viewpoint", `${where}: viewpoint '${raw.viewpoint}' is not a standard one`, self);
+  checkFacetTitle(raw.title ?? raw.id, raw.viewpoint, info.view, where, diags);
 
   const ids = new Set<string>();
   for (const n of nodesIn) {
@@ -292,7 +303,7 @@ function authoredFacet(
     if (n.kind === "module" && v.module) {
       const target = ctx.mods.get(v.module)!;
       v.status = target.view.status;
-      if (!v.doc && target.view.readme) v.doc = { path: posixJoin(target.loaded.path, "README.md"), markdown: target.view.readme };
+      if (!v.doc && target.view.readme) v.doc = { path: posixJoin(target.loaded.path, target.view.readmeFile ?? "README.md"), markdown: target.view.readme };
     }
     nodes.push(v);
   }
@@ -302,6 +313,8 @@ function authoredFacet(
     if (!STANDARD_EDGE_KINDS.has(e.kind)) diags.warn("unknown-edge-kind", `${where}: edge ${e.from} -> ${e.to} has non-standard kind '${e.kind}'`, self);
     return { id: e.id ?? `e${i + 1}`, from: e.from, to: e.to, kind: e.kind, ...pick(e, ["label"]) };
   });
+  checkDocDepth(nodes, info.view.settings.doc_depth, where, self, diags); // DOC-13
+  checkComposition(nodes, raw.viewpoint, where, self, diags);             // DIA-22
   const layout = f.layout?.nodes && typeof f.layout.nodes === "object"
     ? Object.fromEntries(Object.entries(f.layout.nodes).filter(([, p]) => p && typeof p.x === "number").map(([k, p]) => [k, { x: p.x, y: p.y }]))
     : undefined;
@@ -353,6 +366,41 @@ function entryViews(m: LoadedModule, diags: Diagnostics): EntryView[] {
   for (const p of m.manifest.provides ?? [])
     out.push({ kind: "api", id: p.id, title: p.title ?? p.id, ...(p.summary ? { summary: p.summary } : {}), interface: `${m.id}#${p.id}` });
   return out;
+}
+
+/**
+ * DIA-21: a facet title is its viewpoint alone (the whole module) or `<Viewpoint> · <task|hook|api> <name>` (one
+ * entry point); a runtime facet shows an entry point its module has (MOD-12). The name, or its first word, without
+ * a trailing `(…)`, is matched against that kind's ids, titles and `runs`, and for an api its interface's operations.
+ */
+function checkFacetTitle(title: string, viewpoint: string, view: ModInfo["view"], where: string, diags: Diagnostics): void {
+  const norm = (s: string) => s.trim().toLowerCase().replace(/[-_\s]+/g, " ");
+  const vp = typeof viewpoint === "string" ? viewpoint : "";
+  const Vp = vp.charAt(0).toUpperCase() + vp.slice(1);
+  const m = /^(.+?) · (task|hook|api) (.+)$/.exec(String(title));
+  if (norm(String(title)) !== norm(vp) && !(m && norm(m[1]!) === norm(vp)))
+    diags.warn("facet-title-convention", `${where}: title '${title}' should be '${Vp}' or '${Vp} · <task|hook|api> <name>' (DIA-21)`, view.id);
+  if (vp !== "runtime") return;
+  if (!view.entries.length) {
+    diags.warn("runtime-facet-no-entry", `${where}: a runtime facet shows a task, a hook or an api routine, and ${view.id} declares no entry point (MOD-12, DIA-21)`, view.id);
+    return;
+  }
+  if (!m) return;
+  const kind = m[2]!;
+  const whole = m[3]!.split(" · ")[0]!.trim();
+  const wanted = new Set([whole, whole.split(/\s+/)[0]!].map((x) => norm(x.replace(/\(.*\)$/, ""))));
+  const names = view.entries.filter((e) => e.kind === kind).flatMap((e) => [e.id, e.title, e.runs ?? "",
+    ...(e.kind === "api" ? (view.provides.find((p) => p.id === e.id)?.operations ?? []).map((o) => o.name) : [])]);
+  if (!names.some((n) => n && wanted.has(norm(n.replace(/\(.*\)$/, "")))))
+    diags.warn("runtime-facet-no-entry", `${where}: '${kind} ${whole}' is not an entry point of ${view.id} (${view.entries.map((e) => `${e.kind} ${e.id}`).join(", ")})`, view.id);
+}
+
+/** DIA-22: an overview or system facet shows composition; start, decision and end nodes are control flow. */
+function checkComposition(nodes: NodeView[], viewpoint: string, where: string, module: string, diags: Diagnostics): void {
+  if (viewpoint !== "overview" && viewpoint !== "system") return;
+  const flow = nodes.filter((n) => n.kind === "start" || n.kind === "decision" || n.kind === "end").map((n) => `${n.id} (${n.kind})`);
+  if (flow.length)
+    diags.warn("composition-has-control-flow", `${where}: a ${viewpoint} facet shows composition; move ${flow.join(", ")} to a runtime facet of the module that runs it (DIA-22)`, module);
 }
 
 /** MOD-13: the standard module kinds; another kind is allowed and reported as info. */

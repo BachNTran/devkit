@@ -1,14 +1,15 @@
 devkit: 1
 id: foundation
-title: Foundation — engineering standards
+title: Software engineering foundation
 kind: subsystem
 layer: foundation
 summary: The development philosophy as modules — standards, rules and file formats every other module is checked against.
 description: |
   The foundation layer contains no product code. Each child module is one
-  standard: a README with numbered rules and authored facets that show the
+  standard: a doc named after it (DOC-12) with numbered rules and authored facets that show the
   rule as a flow. Platform and product modules are judged against these.
 default_facet: mechanism
 artifacts:
-  docs: [README.md, NOTES.md]
+  settings: [settings.yaml]       # rule setting defaults (LAY-13, SPEC §2.7)
+  docs: [foundation.md, NOTES.md]
   facets: [facets/*]

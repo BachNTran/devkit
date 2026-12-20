@@ -24,6 +24,32 @@ export const WORK_TYPES = ["feature","bug","chore"] as const;
 
 export const FEEDBACK_STATUSES = ["open","resolved"] as const;
 
+/** SPEC §5.4, DOC-14. How the owner arranges the docs: groups of any depth, in order, each leaf a markdown file. Written by the hub and by agents through the engine; never hashed. */
+export type DocsTreeFile = {
+  devkit: 1;
+  /** a repo tree: the title of its group (default: the repo module's title) */
+  title?: string;
+  items: DocsTreeNode[];
+  [k: `x-${string}`]: unknown;
+};
+
+/** One entry: a doc, a group of entries, or (workspace tree only) the place of a repo's own tree. */
+export type DocsTreeNode = {
+  /** a markdown file, relative to the dir of this tree file */
+  doc: string;
+  /** default: the file's first heading */
+  title?: string;
+} | {
+  /** the group's title */
+  group: string;
+  /** unique in this file; default: the title as a slug */
+  id?: string;
+  items?: DocsTreeNode[];
+} | {
+  /** a repo id of the workspace file: its own tree goes here */
+  repo: string;
+};
+
 /** SPEC §3.2. A human's sketch beside a facet: edits to an authored facet's blocks and links, and free marks (notes, shapes, arrows) on any facet; formalized by an agent (DIA-9, DIA-12). Never hashed. */
 export type FacetDraft = {
   devkit: 1;
@@ -269,6 +295,10 @@ export type ModuleManifest = {
     runs?: string;
     [k: `x-${string}`]: unknown;
   })[];
+  /** Rule settings (SPEC §2.7, LAY-13): overrides of the dev kit defaults in <foundation>/settings.yaml, for this module and every module below it. Keys and values are checked against the defaults (setting-unknown, setting-invalid). */
+  settings?: {
+    [k: string]: string;
+  };
   [k: `x-${string}`]: unknown;
 };
 
@@ -295,6 +325,22 @@ export type RequirementsFile = {
     tags?: string[];
     [k: `x-${string}`]: unknown;
   }[];
+  [k: `x-${string}`]: unknown;
+};
+
+/** SPEC §2.7, LAY-13. The dev kit's default for every rule that is a choice; a core or project overrides a key with `settings:` in a module.yaml, for that module and every module below it. */
+export type SettingsFile = {
+  devkit: 1;
+  settings: {
+    [k: string]: {
+      default: string;
+      /** the allowed values; without it any non-empty string is allowed */
+      values?: string[];
+      /** the rule the setting chooses for (DOC-13, C-1, ...) */
+      rule?: string;
+      summary: string;
+    };
+  };
   [k: `x-${string}`]: unknown;
 };
 
@@ -382,6 +428,8 @@ export type WorkItemFile = {
   topic?: string;
   /** Contextual work requests (WRK-12): the place the owner pointed at. */
   place?: Place;
+  /** WRK-20: the owner sources this item was made from (a chat message, an inbox note, a feedback entry); set by the engine. */
+  from?: ItemSource[];
   [k: string]: unknown;
 };
 
@@ -405,6 +453,14 @@ export type Place = {
   module: string;
   facet?: string;
   block?: string;
+};
+
+export type ItemSource = {
+  chat: string;
+} | {
+  inbox: string;
+} | {
+  feedback: string;
 };
 
 /** SPEC §1. The root file of a Dev Kit workspace. */
@@ -434,5 +490,19 @@ export type WorkspaceFile = {
       };
     };
   };
+  /** Entry points of the workspace root module (SPEC §1, MOD-12), as in a module.yaml: what the root facets' runtime views start from. */
+  entries?: ({
+    kind: "task" | "hook";
+    id: string;
+    title?: string;
+    summary?: string;
+    /** task: how often ("1 s", "20 ms", "loop", a cron line) */
+    period?: string;
+    /** hook: what fires it ("1 ms timer interrupt", "POST /webhook") */
+    trigger?: string;
+    /** the function, script or command it runs */
+    runs?: string;
+    [k: `x-${string}`]: unknown;
+  })[];
   [k: `x-${string}`]: unknown;
 };

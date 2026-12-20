@@ -1,7 +1,7 @@
 devkit: 1
 id: pipeline
 viewpoint: runtime
-title: How the engine turns files into a model
+title: "Runtime · hook command"
 summary: Files are read, checked, hashed and joined with verification records into one model; the write path goes back to files.
 direction: RIGHT
 nodes:

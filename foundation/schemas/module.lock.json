@@ -1,13 +1,13 @@
 {
   "devkit": 1,
   "module": "foundation.schemas",
-  "hash": "sha256:15e7257af6a5ff5356380d518a6757d87f82217dfb7457a95c84dc122d739aed",
-  "closure": "sha256:7c41361174879ef0c0176925e48ac9ce0bc3036d36daac8f3fe811cd65324fbf",
+  "hash": "sha256:b46b642fdede2ee99e1d71f3dcba79e2d844a10c892aa6633fa249c52d9539ac",
+  "closure": "sha256:406b1e54ed0351a16935c90c2a0130dd2091b262b08374917e01142bf33c0636",
   "files": [
     {
-      "path": "README.md",
-      "role": "docs",
-      "sha256": "100506ff07f3de1d0b9169588064693fd34ff074765344067590e001a448e8bd"
+      "path": "docstree.schema.json",
+      "role": "schemas",
+      "sha256": "983e2bffb29274cfffd797e38335b26ce83f0036998bb19a31e3b131d69a690c"
     },
     {
       "path": "draft.schema.json",
@@ -22,7 +22,7 @@
     {
       "path": "facets/formats.facet.yaml",
       "role": "facets",
-      "sha256": "bc5759545dc274a0fab46ea092e0c28f78696ad2ed0a07a44aa73559e7903c31"
+      "sha256": "3ce1f0f50a38bf1f2caf47fed185348abea7f008f64283fb8b1626655837ddcf"
     },
     {
       "path": "facets/formats.md",
@@ -37,7 +37,7 @@
     {
       "path": "inbox.schema.json",
       "role": "schemas",
-      "sha256": "499eb5142dcaa50fad2e14661bb6f56f35f9c60a2bac1a32734da031c3d06fd9"
+      "sha256": "33a8318dd29ffbfa12a334779d9c143d1a59ac345aec86c25c3ac4baa5c19bd0"
     },
     {
       "path": "layout.schema.json",
@@ -52,12 +52,12 @@
     {
       "path": "module.schema.json",
       "role": "schemas",
-      "sha256": "98af94573ea4f46539eff65eaf70f648895b0c8515788d06a4019dc4a5d2b26b"
+      "sha256": "9739f85481f9e60240807c585d82e587c7b6c42d38b073bf97cacb8568a95c0f"
     },
     {
       "path": "module.yaml",
       "role": "manifest",
-      "sha256": "7d3ebf9b56fd4e38bcd21fc498adcc6058f2592431374bd296f8bdb58e1b06d0"
+      "sha256": "715c392e1c6d2573a1b7846c7bca513b9d913854137e55bd25d19ea6a7d77b14"
     },
     {
       "path": "release.schema.json",
@@ -68,6 +68,16 @@
       "path": "requirements.schema.json",
       "role": "schemas",
       "sha256": "d8eb3b24d02ba49748f094e73001c4a7fca0d44158a3c179ae45c8407113a102"
+    },
+    {
+      "path": "schemas.md",
+      "role": "docs",
+      "sha256": "8e146751a756fc8f07ad5b39641e25840ce1a4f14509e7a697e61d1fff919f75"
+    },
+    {
+      "path": "settings.schema.json",
+      "role": "schemas",
+      "sha256": "936f707f998d1f524d1b3493b4991ba27723d0092273ec5f0cb797dea11b894e"
     },
     {
       "path": "testplan.schema.json",
@@ -87,12 +97,12 @@
     {
       "path": "workitem.schema.json",
       "role": "schemas",
-      "sha256": "a60177831a52c5295350f411eaabd61ebee73fc19f38d0984c9ad16e9eaa81fc"
+      "sha256": "740c6ec730d0b149b24d213b80fb1433c54554533606edcc529e6d9aa9e490c9"
     },
     {
       "path": "workspace.schema.json",
       "role": "schemas",
-      "sha256": "c9b6b2cbcd4ea16f61d884b0d62a5e5fac242ff89e9f5085f758b91c04d32efc"
+      "sha256": "05fccd740fb85f118f4e3a0fef7ef9ff2dba378e4d187694fe3733292e74736f"
     }
   ]
 }

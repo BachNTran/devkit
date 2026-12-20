@@ -18,7 +18,7 @@ drv/sht3x/
   test/hw/README.md  on-target procedure, if the module touches hardware
   fakes/             stand-ins this module offers its consumers
   facets/            authored views
-  README.md
+  sht3x.md           the module doc, named after the module (DOC-12)
 ```
 
 ## Rules

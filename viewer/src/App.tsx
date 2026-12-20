@@ -12,12 +12,16 @@ import { SidePanel, BottomSheet, Toast } from './ui/Panels';
 import { Palette } from './ui/Palette';
 import { ContextMenu, Dialogs } from './ui/Menu';
 import { HubNote } from './ui/HubNote';
-import { PrimaryBar, GlobalBar, DocsPage, ReleasesPage } from './ui/PrimaryBar';
+import { PrimaryBar, GlobalBar, ReleasesPage } from './ui/PrimaryBar';
+import { DocsPage } from './ui/DocsPage';
 import { SystemAside } from './ui/SystemAside';
 import { AgentsPanel, useAgentFeed } from './ui/Agents';
 import { ChatPanel, useChatFeed } from './ui/Chat';
+import { AttentionPanel, useAttentionFeed } from './ui/Attention';
 import { ProgressPanel } from './ui/Progress';
 import { DevkitPage } from './ui/DevkitPage';
+import { BacklogPage } from './ui/Backlog';
+import { AnalysisPage } from './ui/Analysis';
 import { CodeHost } from './ui/CodeView';
 import { removeNode } from './lib/draft';
 import { runKey } from './lib/commands';
@@ -42,6 +46,7 @@ export function App({ hot }: { hot: HotState }) {
   const viewpoint = useCurrent().facet?.viewpoint;
   useAgentFeed();
   useChatFeed();
+  useAttentionFeed();
 
   // ---- boot: load model, then pick the initial view (hash > hot snapshot > default) ----
   useEffect(() => {
@@ -118,7 +123,7 @@ export function App({ hot }: { hot: HotState }) {
         else if (s.menu) s.set({ menu: null });
         else if (s.panel) s.set({ panel: null });
         else if (s.page) {
-          s.set({ page: null });
+          s.set({ page: null, drawer: false }); // the menu drawer belongs to the page it was opened over: both go, no scrim left behind
           (document.activeElement as HTMLElement | null)?.blur?.(); // the tab that opened it must not look selected
         }
         else if (s.palette) s.set({ palette: false });
@@ -149,7 +154,7 @@ export function App({ hot }: { hot: HotState }) {
         return;
       }
       const onButton = !!t && (t.tagName === 'BUTTON' || t.tagName === 'A' || t.tagName === 'SELECT');
-      if (!s.menu && (/^[ajkhlmnpucr.oJK]$/.test(e.key) || (e.key === 'Enter' && !onButton))) {
+      if (!s.menu && (/^[ajkhlmnpucr.oiJK]$/.test(e.key) || (e.key === 'Enter' && !onButton))) {
         if (runKey(e.key)) { e.preventDefault(); return; }
       }
       // keyboard right-click: the menu of the selected block, else of the canvas
@@ -218,9 +223,9 @@ export function App({ hot }: { hot: HotState }) {
         <TopBar />
         <div className="flex min-h-0 flex-1">
           {/* WI-0061: one left panel — the Docs list and the system subject list replace the module tree there */}
-          {!phone && page !== 'docs' && !(page === null && viewpoint === 'system') && <Rail />}
+          {!phone && page !== 'docs' && page !== 'backlog' && page !== 'analysis' && !(page === null && viewpoint === 'system') && <Rail />}
           <main className="flex min-w-0 flex-1 flex-col">
-            {page === 'docs' ? <DocsPage /> : page === 'releases' ? <ReleasesPage /> : (
+            {page === 'docs' ? <DocsPage /> : page === 'releases' ? <ReleasesPage /> : page === 'backlog' ? <BacklogPage /> : page === 'analysis' ? <AnalysisPage /> : (
               <>
                 <FacetSwitcher />
                 <ModuleHeader />
@@ -237,7 +242,7 @@ export function App({ hot }: { hot: HotState }) {
               </>
             )}
           </main>
-          {!phone && page !== 'docs' && page !== 'releases' && <SidePanel />}
+          {!phone && page !== 'docs' && page !== 'releases' && page !== 'backlog' && page !== 'analysis' && <SidePanel />}
         </div>
         </div>
         </div>
@@ -252,6 +257,7 @@ export function App({ hot }: { hot: HotState }) {
         <ProgressPanel />
         <AgentsPanel />
         <ChatPanel />
+        <AttentionPanel />
         <DevkitPage />
         <CodeHost />
         <Toast />

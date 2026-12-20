@@ -13,19 +13,19 @@ What is in the workspace, where to start, the three tiers. Links each tier repo.
 What the dev kit, core or project holds, its children, how to build and test it.
 
 <a id="mod"></a>
-## Module README
+## Module doc (`<module-name>.md`)
 
 What the module is for, its interface, how to test it, its facets. Opens with a diagram when it explains structure (DOC-3).
 
 <a id="std"></a>
-## Standard README
+## Standard doc (`<standard>.md`)
 
 Numbered rules with the reason for each. Other docs cite the rule id instead of restating it (DOC-2).
 
 <a id="notes"></a>
 ## NOTES.md
 
-Open issues and deviations beside the README. A settled decision moves out of here into a rule.
+Open issues and deviations beside the module doc. A settled decision moves out of here into a rule.
 
 <a id="svg"></a>
 ## Diagram SVG + .drawio

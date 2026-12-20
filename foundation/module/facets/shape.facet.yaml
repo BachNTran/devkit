@@ -1,7 +1,7 @@
 devkit: 1
 id: shape
 viewpoint: anatomy
-title: Module structure
+title: Anatomy
 summary: The standard directory, using the SHT3x driver as the example. Roles in brackets are the `artifacts` keys in module.yaml.
 direction: DOWN
 nodes:
@@ -64,7 +64,7 @@ nodes:
 
   - id: readme
     kind: artifact
-    label: README.md
+    label: <module-name>.md
     group: g-explain
     tags: [ docs ]
     doc: facets/shape.md#readme

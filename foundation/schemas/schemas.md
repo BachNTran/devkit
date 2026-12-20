@@ -17,14 +17,15 @@ disagree, the spec wins and this table is a bug.
 | `facets/<id>.facet.yaml` | `facet.schema.json` | human or agent (MCP upsert) | engine → viewer, agents | §3 |
 | `facets/<id>.layout.json` | `layout.schema.json` | viewer (positions only) | viewer | §3 |
 | `module.lock.json` | `lock.schema.json` | engine (`devkit lock`) | engine, reviewers | §2.3 |
-| `traveler.json` | `traveler.schema.json` | engine (`devkit verify`, `devkit approve`) | engine → status, review state | §2.4 |
+| `traveler.json` | `traveler.schema.json` | engine (`devkit verify`; approvals from the hub, SPEC §4.10) | engine → status, review state | §2.4 |
 | `<module>/feedback.yaml` | `feedback.schema.json` | viewer, agents (resolve) | engine → viewer, agents | §2.5 |
 | `facets/<id>.draft.yaml` | `draft.schema.json` | viewer (canvas edits) | agents, who formalize it | §3.2 |
 | `facets/<id>.md` | — (markdown) | human or agent | engine → block text (`doc:`) | §3 |
 | `work/items/WI-*.yaml` (workspace or repo, §4.1) | `workitem.schema.json` | human, orchestrator (threads) | engine → work facet, agents | §4 |
 | `work/releases/R-*.yaml` | `release.schema.json` | human (lock is a human decision) | engine → scope check | §4 |
 | `work/versions/<x.y.z>.json` (per repo) | `version.schema.json` | engine (`devkit version`) | engine → repo versions in the model | §1.1 |
-| `work/inbox/IN-*.yaml` (+ images) | `inbox.schema.json` | hub (owner's note) | director (MCP), who files work items | §4.2 |
+| `.devkit/records/inbox/IN-*.yaml` (+ images) | `inbox.schema.json` | hub (owner's note) | director (MCP), who files work items | §4.2 |
+| `<foundation>/settings.yaml` (rule setting defaults) | `settings.schema.json` | dev kit maintainer | engine → each module's `settings` | §2.7 |
 
 ## Rules
 
@@ -50,7 +51,7 @@ only. Moving a block is not a change to review.
 **FMT-5 — Unknown fields are errors.** The schemas are closed
 (`additionalProperties: false`) for manifests, facets, locks and travelers. A
 typo like `requries:` must fail loudly, not silently drop a dependency. Notes
-for humans go in `description`, `detail` or the README.
+for humans go in `description`, `detail` or the module doc.
 
 **FMT-6 — Ids are stable.** Module ids (`fw.drv.sht3x`), facet ids, node ids,
 requirement ids and test-case ids are referenced from other files and from

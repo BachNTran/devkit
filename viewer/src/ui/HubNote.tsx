@@ -233,7 +233,7 @@ export function HubNote() {
               <div className="mt-3 flex items-center gap-2">
                 <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden onChange={(e) => { addFiles([...(e.target.files ?? [])]); e.target.value = ''; }} />
                 <Button onClick={() => fileRef.current?.click()} disabled={images.length >= MAX_IMAGES}><ImagePlus size={14} /> Image</Button>
-                <span className="min-w-0 flex-1 truncate text-2xs text-dim">{live ? 'Goes to work/inbox for the director.' : 'Static build: kept in this browser, not sent.'}</span>
+                <span className="min-w-0 flex-1 truncate text-2xs text-dim">{live ? 'Goes to the director’s inbox.' : 'Static build: kept in this browser, not sent.'}</span>
                 <Button primary disabled={!note.trim() || busy} onClick={send} data-testid="hub-note-send">{busy ? 'Sending…' : 'Send'}</Button>
               </div>
             </div>

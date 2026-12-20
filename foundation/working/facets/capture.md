@@ -15,7 +15,7 @@ Every project → the dev kit's foundation. One core or one project → a founda
 <a id="std"></a>
 ## Standard applicability
 
-Look for the standard whose README covers this kind of rule (docs, layers, testing, work, ...).
+Look for the standard whose doc covers this kind of rule (docs, layers, testing, work, ...).
 
 <a id="add"></a>
 ## Add numbered rule
@@ -25,7 +25,7 @@ Append the rule with its id and its reason. Do not restate it elsewhere; other d
 <a id="new"></a>
 ## Create new standard
 
-A directory with `module.yaml`, `README.md` and one facet, listed in the foundation README.
+A directory with `module.yaml`, a doc named after it (`<standard>.md`, DOC-12) and one facet, listed in `foundation.md`.
 
 <a id="tell"></a>
 ## Report rule id to owner

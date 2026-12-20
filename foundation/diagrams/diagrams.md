@@ -128,6 +128,9 @@ routine (MOD-12). The lowest level a diagram reaches is the routine itself; a
 bus or HAL module may add a level below it (the transaction on the wire).
 Owner, 2026-12-20 (hub chat): "what is Single-shot measurement facet? this is
 dumb and sounds adhoc … it is just a task base or task function/routine".
+`devkit validate` warns `facet-title-convention` on any other title and
+`runtime-facet-no-entry` when a runtime facet names no entry point of its module
+(SPEC §3, WI-0067).
 
 **DIA-22 — Composition and implementation are different viewpoints.** A
 system or product view shows composition: which modules there are and how they
@@ -137,7 +140,8 @@ services it provides. Call flow, routine logic and control flow belong to an
 implementation (runtime) facet of one module, never to a system view.
 Owner, 2026-12-20 (hub chat): "I don't like how you just put a flow call graph
 logic in system diagram … it is implementation facet. I expect more like what do
-we have, composition".
+we have, composition". `devkit validate` warns `composition-has-control-flow` when an
+overview or system facet holds start, decision or end nodes (SPEC §3, WI-0073).
 
 ## Viewpoints
 

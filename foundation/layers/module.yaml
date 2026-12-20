@@ -5,6 +5,8 @@ kind: standard
 layer: foundation
 summary: Foundation, platform, product — what may depend on what, and how the product's composition root injects interfaces.
 default_facet: layers
+entries:                    # MOD-12, DIA-21: the routine the injection facet shows
+  - { kind: hook, id: boot, title: boot, trigger: "a product starts", runs: "the product's composition root" }
 artifacts:
-  docs: [README.md, tiers.svg, tiers.drawio]
+  docs: [layers.md, tiers.svg, tiers.drawio]
   facets: [facets/*]

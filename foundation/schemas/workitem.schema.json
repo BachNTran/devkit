@@ -139,6 +139,53 @@
     }
    },
    "additionalProperties": false
+  },
+  "from": {
+   "type": "array",
+   "description": "WRK-20: the owner sources this item was made from (a chat message, an inbox note, a feedback entry); set by the engine.",
+   "items": {
+    "oneOf": [
+     {
+      "type": "object",
+      "required": [
+       "chat"
+      ],
+      "properties": {
+       "chat": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9._-]{0,63}#[1-9][0-9]{0,8}$"
+       }
+      },
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "required": [
+       "inbox"
+      ],
+      "properties": {
+       "inbox": {
+        "type": "string",
+        "pattern": "^IN-[0-9]{8}-[0-9a-f]{4}$"
+       }
+      },
+      "additionalProperties": false
+     },
+     {
+      "type": "object",
+      "required": [
+       "feedback"
+      ],
+      "properties": {
+       "feedback": {
+        "type": "string",
+        "pattern": "^FB-[0-9]{8}-[0-9a-f]{4}$"
+       }
+      },
+      "additionalProperties": false
+     }
+    ]
+   }
   }
  }
 }

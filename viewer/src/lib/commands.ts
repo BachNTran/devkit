@@ -41,8 +41,8 @@ export function selection() {
   return {
     mod, facet, node, real,
     canApprove: !!real && (review === 'changed' || review === 'new'),
-    // a revert undoes an approval given in this browser session (the engine has no revoke yet)
-    canRevert: !!real && !!s.approvals[key] && real.review !== 'approved',
+    // live: revoke any approval in the engine (passcode, SPEC §4.10); static: undo one given in this browser
+    canRevert: !!real && (LIVE ? review === 'approved' : !!s.approvals[key] && real.review !== 'approved'),
     open: real ? drillTarget(ix, real, mod.id).view : null,
   };
 }
@@ -88,7 +88,7 @@ export function buildCommands(all = false): Command[] {
   // ---- the selected block
   if (sel) {
     if (sel.open) out.push({ id: 'open', title: `Open ${sel.node.label}`, short: 'Open the block', group: 'Block', keys: ['Enter', 'l'], run: () => S().navigate(sel.open!) });
-    if (sel.canApprove) out.push({ id: 'approve', title: `Approve “${sel.node.label}”`, short: 'Approve the block', group: 'Block', keys: ['a'], hint: 'human only', run: () => S().approve(sel.mod.id, sel.facet.id, sel.real!) });
+    if (sel.canApprove) out.push({ id: 'approve', title: `Approve “${sel.node.label}”`, short: 'Approve the block', group: 'Block', keys: ['a'], hint: LIVE && !s.approver ? 'needs passcode' : 'human only', run: () => S().approve(sel.mod.id, sel.facet.id, sel.real!) });
     if (sel.canRevert) out.push({ id: 'unapprove', title: `Revert approval of “${sel.node.label}”`, short: 'Revert its approval', group: 'Block', keys: ['u'], run: () => S().unapprove(sel.mod.id, sel.facet.id, sel.node.id) });
     if (sel.real) {
       out.push({ id: 'request', title: `Request work on “${sel.node.label}”…`, short: 'Request agent work…', group: 'Block', keys: ['r'], hint: 'a sentence becomes a work item', run: () => S().set({ dialog: { kind: 'ask', module: sel.mod.id, facet: sel.facet.id, block: sel.node.id, label: sel.node.label } }) });
@@ -129,20 +129,26 @@ export function buildCommands(all = false): Command[] {
   out.push({ id: 'keys', title: 'Show all keys', group: 'Navigate', keys: ['?'], run: () => S().set({ keys: !S().keys }) });
 
   // ---- pages (g then a letter)
-  const page = (p: 'docs' | 'releases' | 'devkit') => () => S().set({ page: p, menu: null, panel: null });
+  const page = (p: 'docs' | 'releases' | 'devkit' | 'backlog' | 'analysis') => () => S().set({ page: p, menu: null, panel: null });
   out.push({ id: 'go-root', title: 'Go to the workspace', group: 'Pages', keys: ['g g'], run: () => S().navigate({ module: ix.root, facet: '' }) });
   out.push({ id: 'go-system', title: 'Go to System', group: 'Pages', keys: ['g s'], run: () => S().navigate({ module: ix.root, facet: rootFacet('system') }) });
   out.push({ id: 'go-work', title: 'Go to Work', group: 'Pages', keys: ['g w'], run: () => S().navigate({ module: ix.root, facet: rootFacet('work') }) });
   out.push({ id: 'go-docs', title: 'Go to Docs', group: 'Pages', keys: ['g d'], run: page('docs') });
   out.push({ id: 'go-releases', title: 'Go to Releases', group: 'Pages', keys: ['g r'], run: page('releases') });
+  out.push({ id: 'go-backlog', title: 'Go to Review (done work not seen yet)', group: 'Pages', keys: ['g b'], run: page('backlog') });
+  out.push({ id: 'go-analysis', title: 'Go to Analysis (usage and cost)', group: 'Pages', keys: ['g a'], run: page('analysis') });
   out.push({ id: 'go-devkit', title: 'Go to Dev kit', group: 'Pages', keys: ['g k'], run: page('devkit') });
 
   // ---- panels
-  const panel = (p: 'progress' | 'agents' | 'chat') => () => S().set({ panel: S().panel === p ? null : p, menu: null });
+  const panel = (p: 'progress' | 'agents' | 'chat' | 'attention') => () => S().set({ panel: S().panel === p ? null : p, menu: null });
   out.push({ id: 'progress', title: 'Open or close Progress', group: 'Panels', keys: ['p'], run: panel('progress') });
   out.push({
     id: 'chat', title: 'Open or close the director chat', group: 'Panels', keys: ['c'],
     run: () => (S().chat ? panel('chat')() : S().say('Chat needs the live hub', 'warn')),
+  });
+  out.push({
+    id: 'attention', title: 'Open or close Needs you (what waits on you)', group: 'Panels', keys: ['i'],
+    run: () => (S().attention ? panel('attention')() : S().say('Needs you needs the live hub', 'warn')),
   });
   if (s.agents) out.push({ id: 'agents', title: 'Open or close Agents', group: 'Panels', run: panel('agents') });
   out.push({

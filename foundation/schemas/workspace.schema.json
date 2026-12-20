@@ -109,6 +109,67 @@
           ]
         }
       }
+    },
+    "entries": {
+      "type": "array",
+      "description": "Entry points of the workspace root module (SPEC §1, MOD-12), as in a module.yaml: what the root facets' runtime views start from.",
+      "items": {
+        "type": "object",
+        "required": [
+          "kind",
+          "id"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "task",
+              "hook"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._-]+$"
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "period": {
+            "type": "string",
+            "description": "task: how often (\"1 s\", \"20 ms\", \"loop\", a cron line)"
+          },
+          "trigger": {
+            "type": "string",
+            "description": "hook: what fires it (\"1 ms timer interrupt\", \"POST /webhook\")"
+          },
+          "runs": {
+            "type": "string",
+            "description": "the function, script or command it runs"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "hook"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "trigger"
+              ]
+            }
+          }
+        ],
+        "additionalProperties": false,
+        "patternProperties": {
+          "^x-": {}
+        }
+      }
     }
   },
   "additionalProperties": false,

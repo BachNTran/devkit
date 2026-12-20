@@ -1,37 +1,57 @@
-// Review: approvals of blocks and modules (human only, WAY-5) and work-item thread replies.
-import { LIVE, postApprove, postThreadReply } from '../lib/source';
+// Review: approvals of blocks and modules (only the owner, on the hub, with the passcode: WAY-5, WAY-23)
+// and work-item thread replies.
+import { approverStatus, hasApproverSession, LIVE, NeedPasscode, postApprove, postRevoke, postThreadReply } from '../lib/source';
 import { approvalKey, type Slice } from './state';
 
-export const reviewSlice: Slice<'approvals' | 'replies' | 'approve' | 'approveModule' | 'unapprove' | 'reply'> = (set, get) => ({
+export const reviewSlice: Slice<'approvals' | 'approver' | 'replies' | 'approve' | 'approveModule' | 'unapprove' | 'asApprover' | 'reply'> = (set, get) => ({
   approvals: {},
+  approver: LIVE && hasApproverSession(),
   replies: {},
 
-  approve: async (module, facet, node) => {
-    const key = approvalKey(module, facet, node.id);
-    set({ approvals: { ...get().approvals, [key]: node.hash } });
-    if (!LIVE) {
-      get().say('Approved — preview, not saved');
-      return;
-    }
+  asApprover: async (run) => {
+    const ask = async () => {
+      try {
+        const st = await approverStatus();
+        set({ dialog: { kind: 'passcode', setup: !st.passcode, then: run }, approver: false });
+      } catch (e) {
+        get().say(String((e as Error).message ?? e), 'err');
+      }
+    };
+    if (!hasApproverSession()) return ask();
     try {
-      await postApprove(module, `facet:${facet}#${node.id}`);
-      get().say('Approved');
+      await run();
     } catch (e) {
-      const a = { ...get().approvals };
-      delete a[key];
-      set({ approvals: a });
+      if (e instanceof NeedPasscode) return ask(); // the token expired: ask again, then run
       get().say(String((e as Error).message ?? e), 'err');
     }
   },
 
-  unapprove: async (module, facet, node) => {
-    const key = approvalKey(module, facet, node);
-    if (!get().approvals[key]) return;
-    if (LIVE) {
-      // the engine records approvals in the traveler and has no revoke route yet: say so, change nothing
-      get().say('This approval is saved in the repo; reverting it needs the engine (not available yet)', 'warn');
+  approve: async (module, facet, node) => {
+    const key = approvalKey(module, facet, node.id);
+    if (!LIVE) {
+      set({ approvals: { ...get().approvals, [key]: node.hash } });
+      get().say('Approved — preview, not saved');
       return;
     }
+    await get().asApprover(async () => {
+      await postApprove(module, `facet:${facet}#${node.id}`);
+      set({ approvals: { ...get().approvals, [key]: node.hash } });
+      get().say('Approved');
+    });
+  },
+
+  unapprove: async (module, facet, node) => {
+    const key = approvalKey(module, facet, node);
+    if (LIVE) {
+      return get().asApprover(async () => {
+        await postRevoke(module, `facet:${facet}#${node}`);
+        const a = { ...get().approvals };
+        delete a[key];
+        set({ approvals: a });
+        get().say('Approval revoked');
+      });
+    }
+    if (!get().approvals[key]) return;
     const a = { ...get().approvals };
     delete a[key];
     set({ approvals: a });
@@ -40,17 +60,15 @@ export const reviewSlice: Slice<'approvals' | 'replies' | 'approve' | 'approveMo
 
   approveModule: async (m) => {
     const key = `${m.id}|module`;
-    set({ approvals: { ...get().approvals, [key]: m.hash } });
-    if (!LIVE) return get().say('Module approved — preview, not saved');
-    try {
-      await postApprove(m.id, 'module');
-      get().say('Module approved');
-    } catch (e) {
-      const a = { ...get().approvals };
-      delete a[key];
-      set({ approvals: a });
-      get().say(String((e as Error).message ?? e), 'err');
+    if (!LIVE) {
+      set({ approvals: { ...get().approvals, [key]: m.hash } });
+      return get().say('Module approved — preview, not saved');
     }
+    await get().asApprover(async () => {
+      await postApprove(m.id, 'module');
+      set({ approvals: { ...get().approvals, [key]: m.hash } });
+      get().say('Module approved');
+    });
   },
 
   reply: async (item, text) => {

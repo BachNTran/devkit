@@ -1,7 +1,7 @@
 devkit: 1
 id: routing
 viewpoint: runtime
-title: One thread per work item
+title: "Runtime · hook post"
 summary: The human talks to one orchestrator and answers in the item's thread. The orchestrator carries the cross-project context so the human does not have to.
 direction: RIGHT
 nodes:

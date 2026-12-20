@@ -14,12 +14,13 @@ provides:
       - { name: status, signature: "devkit status", summary: Status table }
       - { name: verify, signature: "devkit verify <moduleId> | --all [--env E] [--force]", summary: Run verify envs; unchanged => skipped }
       - { name: attest, signature: "devkit verify <moduleId> --attest <env> --by <name> --result pass|fail", summary: Record a manual env }
-      - { name: approve, signature: "devkit approve <moduleId> [--node f#n | --all-nodes] --by <name>", summary: Record a human approval }
+      - { name: approve, signature: "devkit approve ...", summary: "Refuses (exit 2): the owner approves on the hub with the passcode (WAY-23)" }
       - { name: version, signature: "devkit version [<repo>] | <repo> bump patch|minor|major | <repo> set <x.y.z>", summary: "Show, bump or set a repo version; writes its version manifest (SPEC §1.1)" }
       - { name: site, signature: "devkit site [<repo> | --all] [-o dir] [--template index.html]", summary: "Static hub package that opens with no server (SPEC §5.1)" }
       - { name: import, signature: "devkit import <url> [--id id] [--path dir] [--branch main]", summary: "Clone a repo into the workspace and add it (SPEC §1.3)" }
       - { name: agent, signature: "devkit agent start|status|done <id> [--role] [--item] [--doing] [--state] | agent [list]", summary: "Live agent status for the hub (SPEC §4.5)" }
       - { name: chat, signature: "devkit chat [list] | <agent> [--json] | <agent> post <text> [--item] [--as]", summary: "The hub's chat with an agent (SPEC §4.6)" }
+      - { name: autopilot, signature: "devkit autopilot state [--json]", summary: "Write the autopilot state file and print its one-line summary (SPEC §4.11, WAY-22)" }
       - { name: report, signature: "devkit report <release> [-o dir] [--json]", summary: "Release report: every module, its key, result and evidence (SPEC §4.4, TST-12)" }
       - { name: export, signature: "devkit export -o model.json", summary: Write the model }
       - { name: serve, signature: "devkit serve [--port 4477] [--viewer dist]", summary: Start the HTTP API }

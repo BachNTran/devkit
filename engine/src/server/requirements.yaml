@@ -56,3 +56,18 @@ requirements:
 - id: ENG-REQ-322
   title: Usage over the API
   text: "GET /api/usage?item=&release=&from=&to= shall return the usage report; an unknown item or release, or a bad date, is a 400 (SPEC §4.9, WI-0047, WI-0055)."
+- id: ENG-REQ-323
+  title: Approval needs the hub passcode
+  text: "POST /api/approve {module, scope?} and POST /api/revoke {module, scope?} shall need a session token (Authorization: Bearer) from POST /api/approver/login {passcode}, or from POST /api/approver/setup {passcode, confirm} the first time; these four routes shall answer only the hub's own browser origin (403 without an Origin or with another one); a wrong passcode is a 401 and the fifth failure in a minute from one address a 429 until the minute ends; a token lives 30 minutes; the server records `by: human:owner` whatever the body says; GET /api/approver shall say whether a passcode is set and the token is valid; no answer or log carries the passcode or its hash (SPEC §4.10, WAY-23, WI-0035)."
+- id: ENG-REQ-324
+  title: Revoke over the API
+  text: "POST /api/revoke shall remove the approval of a module (scope module), all its blocks (all-nodes) or one block (facet:<f>#<n>), tell open viewers with an SSE `changed` event, and answer {revoked}; an unknown module or a scope with no approval is a 400 (SPEC §4.10, WI-0035, WI-0076)."
+- id: ENG-REQ-325
+  title: The watcher sees records
+  text: "The server's file watcher shall report changes under .devkit/records/ (records, LAY-12: chat, agents, inbox, seen marks) and ignore everything else under .devkit/ (the write lock and the default data dir) (SPEC \u00a71.4, WI-0054)."
+- id: ENG-REQ-326
+  title: An ask names its source
+  text: "POST /api/ask shall take an optional `from` list (SPEC §4 sources) and record it on the item it creates or adds to; a malformed or unknown source is a 400 (SPEC §4.4, WRK-20, WI-0064)."
+- id: ENG-REQ-327
+  title: Docs tree API
+  text: "POST /api/docs/tree shall run one docs tree operation (op, tree, title?, group?, doc?, parent?, index?) for a request without an Origin or from the hub's own origin and answer the result with the new `docs` of the model; a cross-origin request shall be refused (403), a body that does not match or an operation the write layer refuses shall be a 400 (SPEC §4.3, §5.4, DOC-14, WI-0069)."

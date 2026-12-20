@@ -6,5 +6,5 @@ layer: foundation
 summary: MAJOR.MINOR.PATCH, each a 16-bit number; patch on every change, minor at a good checkpoint, major for a major change.
 default_facet: bump
 artifacts:
-  docs: [README.md]
+  docs: [versions.md]
   facets: [facets/*]

@@ -47,3 +47,23 @@ export function approve(built: Built, moduleId: string, opts: { scope?: string; 
   });
   return add;
 }
+
+/** Remove an approval (WI-0035, WI-0076). scope: "module" (default) | "all-nodes" | "facet:<facetId>#<nodeId>" | "<facetId>#<nodeId>" */
+export function revoke(built: Built, moduleId: string, opts: { scope?: string }): Approval[] {
+  const m = moduleFiles(built, moduleId);
+  if (!built.model.modules[moduleId] || !m) throw new WriteError(`unknown module '${moduleId}'`);
+  const scope = opts.scope ?? "module";
+  const hit = (a: Approval): boolean => scope === "all-nodes" ? a.scope.startsWith("facet:")
+    : scope === "module" ? a.scope === "module"
+    : a.scope === nodeScope(...(scope.replace(/^facet:/, "").split("#") as [string, string]));
+  const file = reviewsFile(built.root);
+  return withWriteLock(built.root, () => {
+    const all = { ...(readJsonFile<{ modules?: Record<string, Approval[]> }>(file, "reviews.json")?.modules ?? {}) };
+    const mine = all[moduleId] ?? m.traveler?.approvals ?? [];
+    const gone = mine.filter(hit);
+    if (!gone.length) throw new WriteError(`module ${moduleId} has no approval with scope '${scope}'`);
+    all[moduleId] = mine.filter((a) => !hit(a));
+    safeWrite(dataDir(built.root), file, json({ devkit: 1, modules: all }));
+    return gone;
+  });
+}

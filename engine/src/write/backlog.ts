@@ -1,12 +1,13 @@
 // The review backlog (WRK-16, WI-0046, SPEC §4.8): work the owner has not looked at since he last marked
 // it seen — done or in-review work items, changed modules and changed docs (markdown artifacts) — each with
 // links to its docs, facets and files. His "seen" marks are records (LAY-12), never source: they live in
-// <workspace>/.devkit/records/seen/<owner>.json, outside git history. Generic: any repo, any module.
+// <records dir>/seen/<owner>.json (records.ts), outside main's history. Generic: any repo, any module.
 import fs from "node:fs";
 import path from "node:path";
 import type { Built } from "../core/model.ts";
 import type { ModuleView, WorkItem } from "../core/types.ts";
 import { readJsonFile, safeWrite, withWriteLock, WriteError } from "./files.ts";
+import { openRecords, recordsDir } from "./records.ts";
 
 export type BacklogKind = "item" | "module" | "doc";
 export interface BacklogLinks { modules: string[]; docs: string[]; facets: string[]; files: string[] }
@@ -26,7 +27,6 @@ const inRoot = (m: ModuleView, p: string) => (m.path ? `${m.path}/${p}` : p);
 const facetsOf = (m: ModuleView) => m.facets.map((f) => `${m.id}#${f.id}`);
 const docsOf = (m: ModuleView) => m.artifacts.filter((a) => isDoc(a.path)).map((a) => inRoot(m, a.path));
 
-export const recordsDir = (built: Built) => path.join(built.root, ".devkit", "records");
 function seenFile(built: Built, owner: string): string {
   if (!OWNER.test(owner)) throw new WriteError(`bad owner id '${owner}' (use [a-z0-9._-], up to 64)`);
   return path.join(recordsDir(built), "seen", `${owner}.json`);
@@ -101,8 +101,9 @@ export function markSeen(built: Built, input: { owner?: string; items?: string[]
     for (const id of pick.items) s.items[id] = { key: itemKey(items.get(id)!), at };
     for (const id of pick.modules) { const files = codeFiles(mods[id]!); s.modules[id] = { key: codeKey(files), at, files }; }
     for (const p of pick.docs) s.docs[p] = { key: docs.get(p)!, at };
+    const dir = openRecords(built);
     fs.mkdirSync(path.dirname(file), { recursive: true });
-    safeWrite(recordsDir(built), file, JSON.stringify(s, null, 1));
+    safeWrite(dir, file, JSON.stringify(s, null, 1));
     return { owner, marked: pick.items.length + pick.modules.length + pick.docs.length };
   });
 }

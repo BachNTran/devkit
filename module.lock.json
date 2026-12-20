@@ -1,8 +1,8 @@
 {
   "devkit": 1,
   "module": "devkit",
-  "hash": "sha256:efb3ce9a5ca011d2b2e6adee1a84c82aea9f579fcc59e53b668196ec47a4c49a",
-  "closure": "sha256:152c8fa22d19f70d492340029562ce527295265b8b95e2b3e08abc6aafc1a746",
+  "hash": "sha256:d206ce46ea430e413b5f2680abe35f9b04e6ff95fdf15f6ff1f57f2ca040cf6d",
+  "closure": "sha256:c2a7c5bdbd820266900992d188958f345c58ffcd4a44c6972a10ac2ca0bee3de",
   "files": [
     {
       "path": "GLOSSARY.md",
@@ -17,12 +17,12 @@
     {
       "path": "SPEC.md",
       "role": "deliverable",
-      "sha256": "dacf22cd79448f229bd1e61bc516f94fe9bc2cfa637a2574c1bbcabf771c18c0"
+      "sha256": "113f056fa6281f0f7a5082fe109874880fad0934187710759378902788baaab0"
     },
     {
-      "path": "docs/architecture/README.md",
+      "path": "docs/architecture/architecture.md",
       "role": "docs",
-      "sha256": "5350125561c54c1371ab72c585b3fc5b434b54a6ca47155f58364a03c58ca9fb"
+      "sha256": "cef0c31088d8c15b27cc28910dd6a32992fbd8f057017aa826f03297eba62883"
     },
     {
       "path": "docs/architecture/change-impact.drawio",
@@ -57,7 +57,7 @@
     {
       "path": "docs/architecture/gen.py",
       "role": "docs",
-      "sha256": "0f6fcb97e228d69d74c004569e3a11dd6029c86fa395bd8edd063b66de25049b"
+      "sha256": "970bc255ee6cf371cf035930a3b1480b90b218c890c2eecaf978b9971e7a1d7a"
     },
     {
       "path": "docs/architecture/module-trust-loop.drawio",
@@ -77,7 +77,7 @@
     {
       "path": "module.yaml",
       "role": "manifest",
-      "sha256": "b9efa7fdc31d3d60bfb4f9974faaa97152b5e4c908f395145673118f86f68960"
+      "sha256": "948661516163be3b4cb5fe5248982915d8020abf75814342bcbe2b6208e9c48b"
     },
     {
       "path": "research/prior-art.md",
@@ -113,6 +113,11 @@
       "path": "tools/editor.sh",
       "role": "tools",
       "sha256": "a7bb91c597faa8f3878e1748f150ae002a93e6b83e174890115b0a8365fba205"
+    },
+    {
+      "path": "tools/watchdog.sh",
+      "role": "tools",
+      "sha256": "c96117a3141556e30c27dc6759dc31e14652101dc79e2d42b7286251d70dcc6b"
     },
     {
       "path": "tools/web.sh",

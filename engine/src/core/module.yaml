@@ -27,6 +27,7 @@ provides:
       - { name: buildReport, signature: "buildReport(model, releaseId): ReleaseReport", summary: "Release report data; renderReport(report) gives the markdown (SPEC §4.4)" }
       - { name: verifyKey, signature: "verifyKey(closure, identity): string", summary: "Verification key: closure + env identity (SPEC §2.4, MOD-8)" }
       - { name: bumpVersion, signature: "bumpVersion(version, patch|minor|major): string", summary: "VER-1..4 version arithmetic (parseVersion, compareVersions beside it)" }
+      - { name: buildDocs, signature: "buildDocs(loaded, modules, schemas, diags): DocsNode[]", summary: "The docs tree: workspace and repo docs.tree.yaml, then Unsorted (SPEC §5.4); groupIds, resolveDocPath beside it" }
 requires:
   - { interface: "engine.schemas#bundled_schemas", as: schemas, summary: Fallback when the workspace has no foundation/schemas }
   - { interface: "engine.fixtures#mini_workspace", as: fixtures, summary: "Test-time only: the workspace the tests run against" }

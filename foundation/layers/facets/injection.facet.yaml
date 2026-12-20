@@ -1,7 +1,7 @@
 devkit: 1
 id: injection
 viewpoint: runtime
-title: Who passes what to whom
+title: "Runtime · hook boot"
 summary: Boot of the thermo alarm, seen as object wiring. Concrete types appear only in the composition root; everything below it receives interfaces.
 direction: RIGHT
 nodes:

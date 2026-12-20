@@ -23,3 +23,12 @@ requirements:
 - id: ENG-REQ-408
   title: Chat tool
   text: "devkit_chat shall give an agent the owner's messages it has not read yet (once), post its answer as the agent, list every thread with unread counts (list: true) and return the whole thread (all: true) (SPEC §4.6)."
+- id: ENG-REQ-409
+  title: MCP never approves
+  text: "devkit_approve shall refuse every call, whatever `by` says, and tell the agent to ask the owner to approve on the hub; no MCP tool shall approve or revoke (WAY-5, WAY-23, WI-0035)."
+- id: ENG-REQ-410
+  title: Agents edit an item's sources
+  text: "devkit_work_from shall add sources to a work item's `from` (replace: true sets the list) through the engine, refusing malformed or unknown sources; devkit_inbox_file shall record {inbox: <id>} on the items it files (SPEC §4, §4.2, WRK-20, WI-0064)."
+- id: ENG-REQ-411
+  title: Agents share the docs tree
+  text: "devkit_docs_tree shall return the docs tree as an outline (groups with id, title and tree; docs with path, title and module; no text) and, given an op, apply it through the same write as the hub, so agents and the owner arrange one structure (SPEC §5.4, DOC-14, WI-0069)."

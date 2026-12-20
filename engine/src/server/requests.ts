@@ -12,11 +12,15 @@ const optId = opt(z.string().max(LIMITS.id));
 const text = z.string().max(LIMITS.text);
 
 export const REQUESTS = {
-  approve: z.object({ module: id, scope: optId, by: z.string().min(1).max(LIMITS.name) }),
+  // `by` is not taken from the body: the server records the owner (WAY-23); a `by` sent is dropped
+  approve: z.object({ module: id, scope: optId }),
+  passcodeSetup: z.object({ passcode: z.string().max(LIMITS.name), confirm: z.string().max(LIMITS.name) }),
+  passcodeLogin: z.object({ passcode: z.string().min(1).max(LIMITS.name) }),
   feedback: z.object({ module: id, facet: optId, block: optId, text }),
   resolve: z.object({ module: id, id, resolution: text }),
   draft: z.object({ module: id, facet: id, draft: z.unknown() }),
-  ask: z.object({ module: id, facet: optId, block: optId, text, item: optId }),
+  // WRK-20: the sources the item is made from; the write layer checks each form and that it exists
+  ask: z.object({ module: id, facet: optId, block: optId, text, item: optId, from: z.array(z.record(z.string(), z.string().max(LIMITS.id))).max(LIMITS.targets).optional() }),
   inbox: z.object({
     text: z.string().max(LIMITS.text), url: opt(z.string().max(LIMITS.url)),
     targets: z.array(z.unknown()).max(LIMITS.targets).optional(),
@@ -42,6 +46,12 @@ export const REQUESTS = {
   usageQuery: z.object({ item: optId, release: optId, from: opt(z.string().max(40)), to: opt(z.string().max(40)) }),
   inboxQuery: z.object({ status: z.enum(["new", "filed", "all"]).default("all") }),
   moduleFacetQuery: z.object({ module: id, facet: id }),
+  // SPEC §5.4: one docs tree operation; the write layer checks that groups, docs and the tree exist
+  docsTree: z.object({
+    op: z.enum(["create", "rename", "move", "remove"]), tree: id,
+    title: opt(z.string().max(LIMITS.name)), group: opt(z.string().max(LIMITS.id)), doc: opt(z.string().min(1).max(LIMITS.path)),
+    parent: opt(z.string().max(LIMITS.id)), index: opt(z.number().int().min(0)),
+  }),
   modulePathQuery: z.object({ module: id, path: z.string().min(1).max(LIMITS.path) }),
 } as const;
 

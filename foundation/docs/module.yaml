@@ -6,5 +6,5 @@ layer: foundation
 summary: Docs are markdown files at the scope they describe, led by a diagram, short on text.
 default_facet: scope
 artifacts:
-  docs: [README.md]
+  docs: [docs.md]
   facets: [facets/*]

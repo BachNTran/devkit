@@ -1,7 +1,7 @@
 devkit: 1
 id: viewpoints
 viewpoint: overview
-title: Ten viewpoints, one module
+title: Overview
 summary: Each viewpoint answers one stakeholder's question. Authored ones carry intent; derived ones are generated from the files and cannot drift.
 direction: RIGHT
 nodes:

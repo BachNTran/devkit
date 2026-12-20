@@ -1,14 +1,14 @@
-// Live agent status (WRK-14, WI-0043, SPEC §4.5): one file per agent, <workspace work dir>/agents/<id>.yaml.
-// Runtime data: never hashed, never a work item, ignored by git. Agents (or the director for them) post
+// Live agent status (WRK-14, WI-0043, SPEC §4.5): one file per agent, <records dir>/agents/<id>.yaml.
+// Records (LAY-12): never hashed, never a work item, never on main. Agents (or the director for them) post
 // through the engine — `devkit agent`, MCP `devkit_agent`, POST /api/agents — and the hub reads
 // GET /api/agents (plus the SSE `agents` event). An agent that is not done and has not reported for
 // 15 minutes is shown as stale.
-import { workspaceWorkDir } from "../core/access.ts";
 import fs from "node:fs";
 import path from "node:path";
 import YAML from "yaml";
 import type { Built } from "../core/model.ts";
 import { safeWrite, WriteError, withWriteLock } from "./files.ts";
+import { openRecords, recordsDir } from "./records.ts";
 
 export type AgentState = "running" | "waiting" | "done";
 export const AGENT_STATES: AgentState[] = ["running", "waiting", "done"];
@@ -30,7 +30,7 @@ export interface AgentView extends AgentStatus { stale: boolean; online: boolean
 export interface AgentInput { id: string; role?: string; item?: string; release?: string; doing?: string; state?: AgentState; now?: Date }
 
 export function agentsDir(built: Built): string {
-  return path.join(workspaceWorkDir(built) ?? path.join(built.root, "work"), "agents");
+  return path.join(recordsDir(built), "agents");
 }
 
 /** Create or update an agent's status. A new agent needs nothing but an id; `item` fills `release` from the item. */
@@ -56,6 +56,7 @@ function postAgentUnlocked(built: Built, input: AgentInput): AgentStatus {
   a.updated = now;
   a.log = [...(a.log ?? []), { at: now, state: a.state, ...(a.doing ? { doing: a.doing } : {}) }].slice(-LOG_MAX);
   const clean = Object.fromEntries(Object.entries(a).filter(([, v]) => v !== undefined)) as unknown as AgentStatus;
+  openRecords(built);
   fs.mkdirSync(dir, { recursive: true });
   safeWrite(dir, file, YAML.stringify(clean, { lineWidth: 0 }));
   return clean;
@@ -94,6 +95,7 @@ function touchUnlocked(built: Built, id: string, now = new Date()): AgentStatus 
   const at = now.toISOString();
   const a = readOne(file) ?? { devkit: 1 as const, id, state: "running" as AgentState, started: at, updated: at };
   a.updated = at;
+  openRecords(built);
   fs.mkdirSync(dir, { recursive: true });
   safeWrite(dir, file, YAML.stringify(a, { lineWidth: 0 }));
   return a;

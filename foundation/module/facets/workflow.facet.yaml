@@ -1,7 +1,7 @@
 devkit: 1
 id: workflow
 viewpoint: workflow
-title: Module development workflow
+title: Workflow
 summary: Need to reusable module. Each step leaves an artifact in the module directory; failures loop back to the implementation, never around the tests.
 direction: RIGHT
 nodes:

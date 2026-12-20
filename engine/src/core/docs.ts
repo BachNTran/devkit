@@ -51,7 +51,14 @@ export function readDoc(moduleDir: string, ref: string): { path: string; anchor?
   return s === undefined ? { path: p, anchor, missing: `no section '${anchor}'` } : { path: p, anchor, markdown: s };
 }
 
-/** The module's README.md, if any. */
-export function readReadme(moduleDir: string): string | undefined {
-  try { return fs.readFileSync(path.join(moduleDir, "README.md"), "utf8").trim(); } catch { return undefined; }
+/**
+ * A module's main doc (DOC-12): `<module-name>.md`, the name being the last segment of its id
+ * (fw.drv.sht3x -> sht3x.md); repo and workspace roots keep README.md. A module with only a README.md is
+ * still read, marked `legacy` (info doc-readme-name).
+ */
+export function readModuleDoc(moduleDir: string, id: string, root: boolean): { file: string; markdown: string; legacy: boolean } | undefined {
+  for (const file of root ? ["README.md"] : [`${id.split(".").at(-1)}.md`, "README.md"]) {
+    try { return { file, markdown: fs.readFileSync(path.join(moduleDir, file), "utf8").trim(), legacy: !root && file === "README.md" }; } catch { /* next */ }
+  }
+  return undefined;
 }

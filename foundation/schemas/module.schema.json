@@ -282,6 +282,17 @@
           "^x-": {}
         }
       }
+    },
+    "settings": {
+      "type": "object",
+      "description": "Rule settings (SPEC §2.7, LAY-13): overrides of the dev kit defaults in <foundation>/settings.yaml, for this module and every module below it. Keys and values are checked against the defaults (setting-unknown, setting-invalid).",
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9_]*$"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      }
     }
   },
   "additionalProperties": false,

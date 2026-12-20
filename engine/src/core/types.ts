@@ -5,8 +5,9 @@
 // ---------- 1. SPEC §5 — engine output ----------
 
 export type {
-  Model, ModuleView, FacetView, NodeView, EdgeView, RepoView, DevkitView, Diagnostic, EntryView, SinceApproval,
+  Model, ModuleView, FacetView, NodeView, EdgeView, RepoView, DevkitView, Diagnostic, EntryView, SinceApproval, SettingView,
   ModuleStatus, EnvStatus, TestResult, WorkItem, Release, FeedbackItem, FacetDraft, NodeStyle, Place, ThreadEntry,
+  ItemSource, SourceItem, DocsNode, DocsGroup, DocsLeaf, DocsTreeFile, DocsTreeNode,
 } from "../../../contract/model.ts";
 export type { FeedbackFile, DraftNodeOp, DraftEdgeOp, SketchMark, VersionManifestFile } from "../../../contract/files.generated.ts";
 import type { FacetDraft, NodeStyle, SinceApproval } from "../../../contract/model.ts";

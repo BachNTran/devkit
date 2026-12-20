@@ -44,7 +44,7 @@ export function digest(prev: Snapshot, m: Model): AwayLine[] {
   for (const mod of Object.values(m.modules)) {
     if (!(mod.id in prev.modules)) { out.push({ key: `m:${mod.id}`, kind: 'module', text: `New module: ${mod.title}`, sub: mod.id, go: { module: mod.id } }); continue; }
     if (mod.readme && prev.readmes[mod.id] !== fnv(mod.readme))
-      out.push({ key: `d:${mod.id}`, kind: 'doc', text: `${prev.readmes[mod.id] ? 'README changed' : 'New README'}: ${mod.title}`, sub: `${mod.path ? `${mod.path}/` : ''}README.md`, go: { module: mod.id } });
+      out.push({ key: `d:${mod.id}`, kind: 'doc', text: `${prev.readmes[mod.id] ? 'README changed' : 'New README'}: ${mod.title}`, sub: `${mod.path ? `${mod.path}/` : ''}${mod.readmeFile ?? 'README.md'}`, go: { module: mod.id } });
     for (const f of mod.facets) {
       if (f.derived) continue;
       const pre = `${mod.id}|${f.id}|`;

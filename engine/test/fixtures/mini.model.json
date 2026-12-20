@@ -26,7 +26,7 @@
       "foundation": "foundation",
       "engine": {
         "path": "../../../..",
-        "version": "0.4.0"
+        "version": "0.4.7"
       },
       "same": false
     }
@@ -69,9 +69,37 @@
       "verify": [],
       "status": "none",
       "entries": [],
+      "settings": {
+        "coding_standard": {
+          "value": "by-language",
+          "from": null,
+          "file": "../../../schemas/settings.yaml"
+        },
+        "doc_depth": {
+          "value": "standard",
+          "from": null,
+          "file": "../../../schemas/settings.yaml"
+        },
+        "diagram_style": {
+          "value": "standard",
+          "from": null,
+          "file": "../../../schemas/settings.yaml"
+        },
+        "test_depth": {
+          "value": "standard",
+          "from": null,
+          "file": "../../../schemas/settings.yaml"
+        },
+        "naming": {
+          "value": "by-language",
+          "from": null,
+          "file": "../../../schemas/settings.yaml"
+        }
+      },
       "approved": false,
       "sinceApproval": null,
       "readme": "# Mini platform",
+      "readmeFile": "README.md",
       "facets": [
         {
           "id": "overview",
@@ -317,7 +345,7 @@
         {
           "role": "facets",
           "path": "facets/runtime.facet.yaml",
-          "sha256": "be2560bb331c7d87a7e01b49948ec936af652248fbd8e80ce967e88cf4249859"
+          "sha256": "4b8bcb3b018d8009c7cde84d9319097b1ce06380a05b363e06dcf72d9e5e12b0"
         },
         {
           "role": "facets",
@@ -360,8 +388,8 @@
           "sha256": "fd8579aef9d0a49b3ab9f3d16c1130a761df5dc518ddef44e0a9191911d9194c"
         }
       ],
-      "hash": "sha256:022aa7958329812ff5a5c8e033b391fa6feb55affaafcf89908ce53e1bb05571",
-      "closure": "sha256:9a63a5f9b456884548892139383df5d9fce4f941bacc4827e25a26f07f9e089e",
+      "hash": "sha256:c3c7971b5f770818d9ac300c75ad797feef16142f36c751aaaa932a0f95e2583",
+      "closure": "sha256:951732837be2d36d60354f16690e9d98281a33a4c3d5d392b1345234b38c7d63",
       "requirements": [
         {
           "id": "DRV-REQ-001",
@@ -420,7 +448,7 @@
           "title": "Host tests",
           "run": "node test/run.mjs",
           "status": "unverified",
-          "key": "sha256:9a63a5f9b456884548892139383df5d9fce4f941bacc4827e25a26f07f9e089e"
+          "key": "sha256:951732837be2d36d60354f16690e9d98281a33a4c3d5d392b1345234b38c7d63"
         },
         {
           "env": "hw:bench",
@@ -428,7 +456,7 @@
           "manual": true,
           "procedure": "test/README.md",
           "status": "unverified",
-          "key": "sha256:9a63a5f9b456884548892139383df5d9fce4f941bacc4827e25a26f07f9e089e"
+          "key": "sha256:951732837be2d36d60354f16690e9d98281a33a4c3d5d392b1345234b38c7d63"
         }
       ],
       "status": "unverified",
@@ -441,13 +469,40 @@
           "interface": "plat.drv#sensor_api"
         }
       ],
+      "settings": {
+        "coding_standard": {
+          "value": "by-language",
+          "from": null,
+          "file": "../../../schemas/settings.yaml"
+        },
+        "doc_depth": {
+          "value": "standard",
+          "from": null,
+          "file": "../../../schemas/settings.yaml"
+        },
+        "diagram_style": {
+          "value": "standard",
+          "from": null,
+          "file": "../../../schemas/settings.yaml"
+        },
+        "test_depth": {
+          "value": "standard",
+          "from": null,
+          "file": "../../../schemas/settings.yaml"
+        },
+        "naming": {
+          "value": "by-language",
+          "from": null,
+          "file": "../../../schemas/settings.yaml"
+        }
+      },
       "approved": false,
       "sinceApproval": null,
       "facets": [
         {
           "id": "runtime",
           "viewpoint": "runtime",
-          "title": "Read flow",
+          "title": "Runtime · api sensor_read()",
           "summary": "What sensor_read does.",
           "derived": false,
           "direction": "RIGHT",
@@ -1095,7 +1150,7 @@
               ],
               "data": {
                 "role": "facets",
-                "sha256": "be2560bb331c7d87a7e01b49948ec936af652248fbd8e80ce967e88cf4249859",
+                "sha256": "4b8bcb3b018d8009c7cde84d9319097b1ce06380a05b363e06dcf72d9e5e12b0",
                 "path": "facets/runtime.facet.yaml"
               },
               "hash": "a268ee952d7442c9",
@@ -1246,7 +1301,7 @@
               ],
               "data": {
                 "role": "lock",
-                "sha256": "sha256:022aa7958329812ff5a5c8e033b391fa6feb55affaafcf89908ce53e1bb05571",
+                "sha256": "sha256:c3c7971b5f770818d9ac300c75ad797feef16142f36c751aaaa932a0f95e2583",
                 "path": "module.lock.json"
               },
               "hash": "9f755b4a524432b8",
@@ -1317,6 +1372,33 @@
           "interface": "plat.hal#i2c_bus"
         }
       ],
+      "settings": {
+        "coding_standard": {
+          "value": "by-language",
+          "from": null,
+          "file": "../../../schemas/settings.yaml"
+        },
+        "doc_depth": {
+          "value": "standard",
+          "from": null,
+          "file": "../../../schemas/settings.yaml"
+        },
+        "diagram_style": {
+          "value": "standard",
+          "from": null,
+          "file": "../../../schemas/settings.yaml"
+        },
+        "test_depth": {
+          "value": "standard",
+          "from": null,
+          "file": "../../../schemas/settings.yaml"
+        },
+        "naming": {
+          "value": "by-language",
+          "from": null,
+          "file": "../../../schemas/settings.yaml"
+        }
+      },
       "approved": false,
       "sinceApproval": null,
       "facets": [
@@ -1560,6 +1642,33 @@
       "verify": [],
       "status": "none",
       "entries": [],
+      "settings": {
+        "coding_standard": {
+          "value": "by-language",
+          "from": null,
+          "file": "../../../schemas/settings.yaml"
+        },
+        "doc_depth": {
+          "value": "standard",
+          "from": null,
+          "file": "../../../schemas/settings.yaml"
+        },
+        "diagram_style": {
+          "value": "standard",
+          "from": null,
+          "file": "../../../schemas/settings.yaml"
+        },
+        "test_depth": {
+          "value": "standard",
+          "from": null,
+          "file": "../../../schemas/settings.yaml"
+        },
+        "naming": {
+          "value": "by-language",
+          "from": null,
+          "file": "../../../schemas/settings.yaml"
+        }
+      },
       "approved": false,
       "sinceApproval": null,
       "facets": [
@@ -1807,6 +1916,33 @@
       "verify": [],
       "status": "none",
       "entries": [],
+      "settings": {
+        "coding_standard": {
+          "value": "by-language",
+          "from": null,
+          "file": "../../../schemas/settings.yaml"
+        },
+        "doc_depth": {
+          "value": "standard",
+          "from": null,
+          "file": "../../../schemas/settings.yaml"
+        },
+        "diagram_style": {
+          "value": "standard",
+          "from": null,
+          "file": "../../../schemas/settings.yaml"
+        },
+        "test_depth": {
+          "value": "standard",
+          "from": null,
+          "file": "../../../schemas/settings.yaml"
+        },
+        "naming": {
+          "value": "by-language",
+          "from": null,
+          "file": "../../../schemas/settings.yaml"
+        }
+      },
       "approved": false,
       "sinceApproval": null,
       "facets": [
@@ -2074,12 +2210,12 @@
         {
           "role": "facets",
           "path": "facets/main.facet.yaml",
-          "sha256": "0ece5fc22c5810fc5d079085daffe1de3fd60d448f294fdc3fc4b88be4f3973e"
+          "sha256": "600aac9793a889409c366c3bdb8b760c1dbe1ffd5ffc9548be84d78269b2f97d"
         },
         {
           "role": "manifest",
           "path": "module.yaml",
-          "sha256": "839ea4a59a6fd98e99f8a7662020a10ed98332e14deb9f46aba5fbc23d6627e6"
+          "sha256": "1f32597fba2163e7efd267588a1ba0b4e5d8b2382f88ddacd3dbe38379f9ce8b"
         },
         {
           "role": "source",
@@ -2087,20 +2223,55 @@
           "sha256": "2ad75d95660563887d8d3f1d0ae1dcf18c2379cbd83a5c72f5ab276351ee6949"
         }
       ],
-      "hash": "sha256:fc97063fa21c91b34dca768ce8003ae2ab100ec1d3574ccd6a133b99597dd231",
-      "closure": "sha256:6ae597206283379d03bbabf7fe60fb8af48e65d595c1ff5c459bde766fed45bc",
+      "hash": "sha256:addd44fdb497351c577593765e916161059a432c9c2198c8100ad04f2ce8a053",
+      "closure": "sha256:e552f10cb926ba49174dfc1d30fcc7fe2e55515a5226f49c4784e7c95b46e682",
       "requirements": [],
       "tests": [],
       "verify": [],
       "status": "none",
-      "entries": [],
+      "entries": [
+        {
+          "kind": "task",
+          "id": "main",
+          "title": "Main loop",
+          "period": "loop",
+          "runs": "main"
+        }
+      ],
+      "settings": {
+        "coding_standard": {
+          "value": "by-language",
+          "from": null,
+          "file": "../../../schemas/settings.yaml"
+        },
+        "doc_depth": {
+          "value": "standard",
+          "from": null,
+          "file": "../../../schemas/settings.yaml"
+        },
+        "diagram_style": {
+          "value": "standard",
+          "from": null,
+          "file": "../../../schemas/settings.yaml"
+        },
+        "test_depth": {
+          "value": "standard",
+          "from": null,
+          "file": "../../../schemas/settings.yaml"
+        },
+        "naming": {
+          "value": "by-language",
+          "from": null,
+          "file": "../../../schemas/settings.yaml"
+        }
+      },
       "approved": false,
       "sinceApproval": null,
       "facets": [
         {
           "id": "main",
           "viewpoint": "runtime",
-          "title": "Main loop",
+          "title": "Runtime · task main",
           "derived": false,
           "direction": "RIGHT",
           "nodes": [
@@ -2166,6 +2337,30 @@
               "review": "n/a"
             },
             {
+              "id": "entry:main",
+              "kind": "task",
+              "label": "Main loop",
+              "detail": "Runs: loop\n\nCalls `main`",
+              "style": {
+                "shape": "pill",
+                "icon": "timer",
+                "accent": "teal"
+              },
+              "tags": [
+                "entry",
+                "task"
+              ],
+              "data": {
+                "kind": "task",
+                "id": "main",
+                "title": "Main loop",
+                "period": "loop",
+                "runs": "main"
+              },
+              "hash": "b7b1ca36d9205145",
+              "review": "n/a"
+            },
+            {
               "id": "iface:plat.drv#sensor_api",
               "kind": "interface",
               "label": "sensor_api",
@@ -2189,6 +2384,13 @@
             }
           ],
           "edges": [
+            {
+              "id": "entry:main>self:flow",
+              "from": "entry:main",
+              "to": "self",
+              "kind": "flow",
+              "label": "loop"
+            },
             {
               "id": "self>iface:plat.drv#sensor_api:uses",
               "from": "self",
@@ -2220,6 +2422,30 @@
               "review": "n/a"
             },
             {
+              "id": "entry:main",
+              "kind": "task",
+              "label": "Main loop",
+              "detail": "Runs: loop\n\nCalls `main`",
+              "style": {
+                "shape": "pill",
+                "icon": "timer",
+                "accent": "teal"
+              },
+              "tags": [
+                "entry",
+                "task"
+              ],
+              "data": {
+                "kind": "task",
+                "id": "main",
+                "title": "Main loop",
+                "period": "loop",
+                "runs": "main"
+              },
+              "hash": "b7b1ca36d9205145",
+              "review": "n/a"
+            },
+            {
               "id": "iface:plat.drv#sensor_api",
               "kind": "interface",
               "label": "sensor_api",
@@ -2243,6 +2469,13 @@
             }
           ],
           "edges": [
+            {
+              "id": "entry:main>self:flow",
+              "from": "entry:main",
+              "to": "self",
+              "kind": "flow",
+              "label": "loop"
+            },
             {
               "id": "self>iface:plat.drv#sensor_api:uses",
               "from": "self",
@@ -2291,7 +2524,7 @@
               ],
               "data": {
                 "role": "facets",
-                "sha256": "0ece5fc22c5810fc5d079085daffe1de3fd60d448f294fdc3fc4b88be4f3973e",
+                "sha256": "600aac9793a889409c366c3bdb8b760c1dbe1ffd5ffc9548be84d78269b2f97d",
                 "path": "facets/main.facet.yaml"
               },
               "hash": "5fbc555fb1e19b3c",
@@ -2307,7 +2540,7 @@
               ],
               "data": {
                 "role": "manifest",
-                "sha256": "839ea4a59a6fd98e99f8a7662020a10ed98332e14deb9f46aba5fbc23d6627e6",
+                "sha256": "1f32597fba2163e7efd267588a1ba0b4e5d8b2382f88ddacd3dbe38379f9ce8b",
                 "path": "module.yaml"
               },
               "hash": "65fd968672e8a3fc",
@@ -2346,7 +2579,7 @@
               ],
               "data": {
                 "role": "lock",
-                "sha256": "sha256:fc97063fa21c91b34dca768ce8003ae2ab100ec1d3574ccd6a133b99597dd231",
+                "sha256": "sha256:addd44fdb497351c577593765e916161059a432c9c2198c8100ad04f2ce8a053",
                 "path": "module.lock.json"
               },
               "hash": "9f755b4a524432b8",
@@ -2384,23 +2617,50 @@
         {
           "role": "facets",
           "path": "facets/context.facet.yaml",
-          "sha256": "3094300cc84fce9e4d9ad12de899325bcd8a21173da9674f3ee04be7169f74f2"
+          "sha256": "a49f271de34c6bcc4b369bbeaf496b2d2da08ffd897653d21fa5aab6f01f6cf2"
         }
       ],
-      "hash": "sha256:dbb385aa89518f3df355ca70b399a3af7b77048cd37b6b08ee7962d8f22a042a",
-      "closure": "sha256:5be541ec96900fc0aad352d71c348081bdf08b82f49a7f9de9771675b897d059",
+      "hash": "sha256:b16d1a535eac74439f6cae88518bec7ad00063690e084df162f4700c12406db2",
+      "closure": "sha256:8350de3c4dfea85fc797cfe29351f34514604e59f26cadd3a7a8209365f52825",
       "requirements": [],
       "tests": [],
       "verify": [],
       "status": "none",
       "entries": [],
+      "settings": {
+        "coding_standard": {
+          "value": "by-language",
+          "from": null,
+          "file": "../../../schemas/settings.yaml"
+        },
+        "doc_depth": {
+          "value": "standard",
+          "from": null,
+          "file": "../../../schemas/settings.yaml"
+        },
+        "diagram_style": {
+          "value": "standard",
+          "from": null,
+          "file": "../../../schemas/settings.yaml"
+        },
+        "test_depth": {
+          "value": "standard",
+          "from": null,
+          "file": "../../../schemas/settings.yaml"
+        },
+        "naming": {
+          "value": "by-language",
+          "from": null,
+          "file": "../../../schemas/settings.yaml"
+        }
+      },
       "approved": false,
       "sinceApproval": null,
       "facets": [
         {
           "id": "context",
           "viewpoint": "overview",
-          "title": "System context",
+          "title": "Overview",
           "derived": false,
           "direction": "RIGHT",
           "nodes": [
@@ -2525,7 +2785,7 @@
               ],
               "data": {
                 "role": "facets",
-                "sha256": "3094300cc84fce9e4d9ad12de899325bcd8a21173da9674f3ee04be7169f74f2",
+                "sha256": "a49f271de34c6bcc4b369bbeaf496b2d2da08ffd897653d21fa5aab6f01f6cf2",
                 "path": "facets/context.facet.yaml"
               },
               "hash": "835da5a56354cac8",
@@ -2913,15 +3173,65 @@
         "goal": "Reliable readings.",
         "repo": null
       }
-    ]
+    ],
+    "sources": {}
   },
   "diagnostics": [
+    {
+      "level": "info",
+      "code": "doc-depth",
+      "message": "plat/drv/facets/runtime.facet.yaml: 6 block docs off doc depth 'standard' set by the dev kit (DOC-13): start none (shallower than line), bus none (shallower than section), ok none (shallower than section), icd none (shallower than section), tests none (shallower than line), done none (shallower than line)",
+      "module": "plat.drv"
+    },
     {
       "level": "info",
       "code": "requirement-unverified",
       "message": "APP-REQ-001 has no test verifying it",
       "module": "prod"
+    },
+    {
+      "level": "info",
+      "code": "doc-depth",
+      "message": "prod/app/facets/main.facet.yaml: 3 block docs off doc depth 'standard' set by the dev kit (DOC-13): boot none (shallower than line), drv none (shallower than section), show none (shallower than line)",
+      "module": "prod.app"
+    },
+    {
+      "level": "info",
+      "code": "doc-depth",
+      "message": "facets/context.facet.yaml: 2 block docs off doc depth 'standard' set by the dev kit (DOC-13): user none (shallower than line), prod none (shallower than section)",
+      "module": "workspace"
     }
   ],
-  "feedback": []
+  "feedback": [],
+  "docs": [
+    {
+      "kind": "group",
+      "id": "",
+      "title": "Mini platform",
+      "tree": "plat",
+      "children": []
+    },
+    {
+      "kind": "group",
+      "id": "",
+      "title": "Mini product",
+      "tree": "prod",
+      "children": []
+    },
+    {
+      "kind": "group",
+      "id": "unsorted",
+      "title": "Unsorted",
+      "tree": null,
+      "children": [
+        {
+          "kind": "doc",
+          "path": "plat/README.md",
+          "title": "Mini platform",
+          "module": "plat",
+          "tree": null
+        }
+      ]
+    }
+  ]
 }

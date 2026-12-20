@@ -1,18 +1,13 @@
 {
   "devkit": 1,
   "module": "foundation.layers",
-  "hash": "sha256:cf9cdc4be20c212f7bd0e99e648ded319baeb59412287886530c0538e01a1df0",
-  "closure": "sha256:ff11b0ce9aa10e40989a0b09eaf5072af0dae5bdab8f339dbc745eaa3c89b9af",
+  "hash": "sha256:d8024d7ee615f48fb758987e14d2fdeb25151da393dca2fa29df55e0ebe100d3",
+  "closure": "sha256:cdde4a0cc2aaa0b7c4b95d58b6600f3a03f162bbe997c01501cfeb70a8db24b1",
   "files": [
-    {
-      "path": "README.md",
-      "role": "docs",
-      "sha256": "d9ce90f327315d43c4ff2958ed3bfb16a1444331ead47f3e0857e49a51108653"
-    },
     {
       "path": "facets/injection.facet.yaml",
       "role": "facets",
-      "sha256": "bd13b02397731222a4ddbde23a1478149eda4db6ba70810f7c9b1eaa0fa927a4"
+      "sha256": "026cf3e118362072c2d52559f80d1fa0ba1afc26ebb8c7fa1c6aeafcb7ce1954"
     },
     {
       "path": "facets/injection.md",
@@ -22,7 +17,7 @@
     {
       "path": "facets/layers.facet.yaml",
       "role": "facets",
-      "sha256": "3c3b611a65237a0a5915c3c305b72f99fc47db1b1e00c1cc7bc5124bd615974f"
+      "sha256": "46876cafbfb6127fbec11aa3b1a8f11ff510c90f9cb1e4eeefc63434aa664434"
     },
     {
       "path": "facets/layers.md",
@@ -30,19 +25,24 @@
       "sha256": "3facfdf8c6ee1a0096a5904977b2fec59a52348abcb87374a6d690ffb27f669a"
     },
     {
+      "path": "layers.md",
+      "role": "docs",
+      "sha256": "ed76a16445d0353b1556b4b47d35dedb1648d4475261f2d1ce2ce74a6c04f391"
+    },
+    {
       "path": "module.yaml",
       "role": "manifest",
-      "sha256": "a6e6ccd825d9c4523b10a6f6ade5ab9f25bdce5f88e851b2349a73e7eb2642a2"
+      "sha256": "cea7b0038cd2cc497f105a597102098fbe18540d425899c18a6eddb57db2a94f"
     },
     {
       "path": "tiers.drawio",
       "role": "docs",
-      "sha256": "3e5aa2aacaf1b29fad68f98fd50eb183cd00d4f81e4f6777b775e8f4a6ad9c27"
+      "sha256": "efcd2d44fda31ed94dfff6113e34a6b30491259049eaa546031a5b52d5efd5f3"
     },
     {
       "path": "tiers.svg",
       "role": "docs",
-      "sha256": "0a7367d18011a23815b4cbaf14d76dd6870eee1db850f56f3a4fcbcef8392158"
+      "sha256": "d0005e4f7e0b4d020fc955c8cdd0b877d59a84f749bf755e119d12888bb8f9d1"
     }
   ]
 }

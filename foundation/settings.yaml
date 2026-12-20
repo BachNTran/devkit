@@ -1,0 +1,40 @@
+# Rule settings (LAY-13, SPEC §2.7): the dev kit's default for every rule that is a choice.
+# A core or a project overrides a key in writing, with `settings:` in a module.yaml (usually its repo
+# root): the value holds for that module and every module below it, the nearest module winning. The
+# model shows each module's value and where it came from; an unknown key or value is a warning.
+devkit: 1
+settings:
+  coding_standard:
+    default: by-language
+    summary: >-
+      The coding standard modules follow. `by-language` is the foundation standard for the module's
+      `language` (C: foundation.lang-c, C-1..11); another value names the standard module of a core or
+      project that replaces it.
+  doc_depth:
+    default: standard
+    values: [standard, none, line, section]
+    rule: DOC-13
+    summary: >-
+      How much a diagram block's doc says. `standard`: a full section for module, interface and decision
+      blocks, one line for every other block; `none`, `line` or `section`: that depth for every block.
+      validate gives the info doc-depth when a facet's blocks differ.
+  diagram_style:
+    default: standard
+    summary: >-
+      The diagram rules facets follow. `standard` is the foundation's (DIA-11 shapes, DIA-20 small
+      diagrams, DIA-21 titles, DIA-22 composition apart from implementation); another value names the
+      standard module of a core or project that replaces them.
+  test_depth:
+    default: standard
+    values: [standard, formal]
+    rule: TST-11
+    summary: >-
+      How far modules are proven. `standard`: every requirement at the lowest level that can prove it
+      (TST-1), formal proof only for critical pieces (TST-11); `formal`: every module of the scope adds
+      formal proof.
+  naming:
+    default: by-language
+    summary: >-
+      How identifiers are named. `by-language` is the naming rule of the module's language standard (C:
+      C-1, every name prefixed with the module's short name); another value names the standard module that
+      replaces it.

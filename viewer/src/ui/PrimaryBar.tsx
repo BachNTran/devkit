@@ -1,26 +1,33 @@
 // DIA-15, DIA-17: the primary bar — tabs for the main pages (docs, system, work, releases, dev kit) as one
-// designed group with a clear active tab, and a compact status cluster; repo links behind one button. Plus the two pages it opens that are not
-// a canvas: Docs (the repos' own READMEs, DOC-9) and Releases.
+// designed group with a clear active tab, and a compact status cluster; repo links behind one button. Plus the Releases page it opens
+// (the Docs page lives in DocsPage.tsx).
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { BookOpen, Boxes, ChevronRight, FlaskConical, FolderGit2, KanbanSquare, Lock, Network, Package, PanelLeftClose, PanelLeftOpen, Search, X } from 'lucide-react';
+import { BarChart3, BookOpen, Boxes, Eye, ChevronRight, FlaskConical, FolderGit2, KanbanSquare, Lock, Network, Package, PanelLeftClose, PanelLeftOpen, Search, X } from 'lucide-react';
 import { useStore, useCurrent } from '../store';
 import { statusColor, statusLabel, layerColor } from '../lib/theme';
 import { relTime, useIsPhone } from '../lib/hooks';
-import { Kbd, Mark, Md, OriginBadge } from './bits';
-import { itemOrigin, moduleOrigin, releaseOrigin, ORIGIN } from '../lib/origin';
+import { Kbd, Mark, OriginBadge } from './bits';
+import { itemOrigin, moduleOrigin, releaseOrigin } from '../lib/origin';
 import { goItem } from '../lib/actions';
 import { AgentsBadge } from './Agents';
 import { ChatBadge } from './Chat';
+import { AttentionBadge } from './Attention';
 import type { ModuleView } from '../types';
 
-type Tab = 'docs' | 'system' | 'work' | 'releases' | 'devkit';
+type Tab = 'docs' | 'system' | 'work' | 'releases' | 'devkit' | 'backlog' | 'analysis';
+type PageTab = 'docs' | 'releases' | 'devkit' | 'backlog' | 'analysis';
+const isPage = (t: string | null): t is PageTab => t === 'docs' || t === 'releases' || t === 'devkit' || t === 'backlog' || t === 'analysis';
 const TABS: { id: Tab; label: string; icon: typeof BookOpen }[] = [
   { id: 'docs', label: 'Docs', icon: BookOpen },
   { id: 'system', label: 'System', icon: Network },
   { id: 'work', label: 'Work', icon: KanbanSquare },
   { id: 'releases', label: 'Releases', icon: Package },
   { id: 'devkit', label: 'Dev kit', icon: Boxes },
+  { id: 'backlog', label: 'Review', icon: Eye },
+  { id: 'analysis', label: 'Analysis', icon: BarChart3 },
 ];
+/** The phone's bottom bar keeps five tabs; Review and Analysis are reached from search (`/`) there. */
+const PHONE_TABS = TABS.filter((t) => t.id !== 'backlog' && t.id !== 'analysis');
 
 /** The facet of the root module with this viewpoint, if the model has one. */
 function rootFacet(ix: NonNullable<ReturnType<typeof useStore.getState>['ix']>, vp: string): string | undefined {
@@ -28,7 +35,7 @@ function rootFacet(ix: NonNullable<ReturnType<typeof useStore.getState>['ix']>, 
 }
 
 export function activeTab(page: string | null, viewpoint: string | undefined): Tab {
-  if (page === 'docs' || page === 'releases' || page === 'devkit') return page;
+  if (isPage(page)) return page;
   return viewpoint === 'work' ? 'work' : 'system';
 }
 
@@ -67,7 +74,7 @@ export function usePrimaryGo() {
   const set = useStore((s) => s.set);
   const navigate = useStore((s) => s.navigate);
   return (t: Tab) => {
-    if (t === 'docs' || t === 'releases' || t === 'devkit') return set({ page: t, menu: null, panel: null, drawer: false });
+    if (isPage(t)) return set({ page: t, menu: null, panel: null, drawer: false });
     const f = rootFacet(ix, t === 'system' ? 'system' : 'work');
     set({ drawer: false });
     navigate({ module: ix.root, facet: f ?? '' });
@@ -87,7 +94,7 @@ export function PrimaryBar() {
     return (
       <nav aria-label="Pages" className="shrink-0 border-t border-line bg-[#0d1210] pb-[env(safe-area-inset-bottom)]" data-testid="primary-bar">
         <div role="tablist" className="grid h-[51px] grid-cols-5">
-          {TABS.map(({ id, label, icon: I }) => (
+          {PHONE_TABS.map(({ id, label, icon: I }) => (
             <button key={id} role="tab" aria-selected={id === active} data-testid={`tab-${id}`} onClick={() => go(id)} className="fx-btab">
               <span className="fx-btab-ico relative"><I size={17} />{id === 'devkit' && <KitVersion compact />}</span>
               {label}
@@ -101,8 +108,9 @@ export function PrimaryBar() {
 }
 
 /** WI-0059: pages by group (DIA-18), content first; a new page joins a group, so the rail grows downwards. */
-const GROUPS: { id: 'content' | 'devkit'; label: string; tabs: Tab[] }[] = [
+const GROUPS: { id: 'content' | 'hub' | 'devkit'; label: string; tabs: Tab[] }[] = [
   { id: 'content', label: 'Content', tabs: ['system', 'work', 'releases', 'docs'] },
+  { id: 'hub', label: 'For you', tabs: ['backlog', 'analysis'] },
   { id: 'devkit', label: 'Dev kit', tabs: ['devkit'] },
 ];
 
@@ -114,6 +122,7 @@ export function GlobalBar() {
       <KitVersion />
       <div className="ml-auto flex min-w-0 items-center gap-1.5">
         <StatusCluster />
+        <AttentionBadge />
         <AgentsBadge />
         <ChatBadge />
       </div>
@@ -255,7 +264,7 @@ export function QuickLinks() {
 
 // ------------------------------------------------------------------ pages
 
-function PageShell({ title, sub, children, testid }: { title: string; sub?: string; children: React.ReactNode; testid: string }) {
+export function PageShell({ title, sub, children, testid }: { title: string; sub?: string; children: React.ReactNode; testid: string }) {
   const set = useStore((s) => s.set);
   return (
     <div className="flex min-h-0 flex-1 flex-col" data-testid={testid}>
@@ -269,137 +278,104 @@ function PageShell({ title, sub, children, testid }: { title: string; sub?: stri
   );
 }
 
-/** DOC-9: the repos' own READMEs, arranged as in the module tree; nothing generated. */
-export function DocsPage() {
-  const ix = useStore((s) => s.ix)!;
-  const navigate = useStore((s) => s.navigate);
-  const phone = useIsPhone();
-  const list = useMemo(() => {
-    const out: { m: ModuleView; depth: number }[] = [];
-    const walk = (id: string, depth: number) => {
-      const m = ix.model.modules[id];
-      if (!m) return;
-      if (m.readme || m.description) out.push({ m, depth });
-      for (const c of m.children) walk(c, depth + (m.readme || m.description ? 1 : 0));
-    };
-    walk(ix.root, 0);
-    // DIA-18: the dev kit's docs, then the content's (stable: each subtree stays together)
-    const rank = (x: ModuleView) => ({ workspace: 0, devkit: 1, content: 2, mixed: 3 })[moduleOrigin(ix, x.id) ?? 'content'];
-    return out.map((e, i) => ({ ...e, i })).sort((a, b) => rank(a.m) - rank(b.m) || a.i - b.i);
-  }, [ix]);
-  const head = (k: number) => { const o = moduleOrigin(ix, list[k].m.id); return k === 0 || moduleOrigin(ix, list[k - 1].m.id) !== o ? o : undefined; };
-  const [sel, setSel] = useState(list[0]?.m.id ?? ix.root);
-  const m = ix.model.modules[sel];
-  return (
-    <PageShell title="Docs" sub="each repo's own README, as it sits in the repo" testid="docs-page">
-      <div className="flex min-h-0 flex-1 flex-col md:flex-row">
-        {phone ? (
-          <div className="shrink-0 border-b border-line p-2">
-            <select value={sel} onChange={(e) => setSel(e.target.value)} className="h-10 w-full rounded-lg border border-line2 bg-s1 px-2 text-sm text-fg" data-testid="docs-select">
-              {list.map(({ m: x, depth }) => <option key={x.id} value={x.id}>{' '.repeat(depth)}{x.title}{depth === 0 && moduleOrigin(ix, x.id) !== 'workspace' ? ` · ${ORIGIN[(moduleOrigin(ix, x.id) ?? 'content') as 'devkit'].label}` : ''}</option>)}
-            </select>
-          </div>
-        ) : (
-          <nav className="w-[260px] shrink-0 overflow-y-auto border-r border-line p-1.5" aria-label="Documents" data-testid="docs-list">
-            {list.map(({ m: x, depth }, k) => (
-              <div key={x.id}>
-              {head(k) && head(k) !== 'workspace' && <div className="mb-1 mt-3 flex items-center gap-2 px-2" data-docs-group={head(k)}><OriginBadge o={head(k)} /></div>}
-              <button onClick={() => setSel(x.id)} data-doc={x.id}
-                aria-current={x.id === sel ? 'true' : undefined}
-                className={`fx-row mb-px flex min-h-[34px] w-full items-center gap-2 pr-2 text-left text-sm ${x.id === sel ? 'is-on' : 'text-mute hover:text-fg'}`}
-                style={{ paddingLeft: 8 + depth * 12 }}>
-                <span className="h-3 w-[3px] shrink-0 rounded-full" style={{ background: layerColor(x.layer) }} />
-                <span className="truncate">{x.title}</span>
-                {!x.readme && <span className="shrink-0 text-2xs text-dim">about</span>}
-                <ChevronRight size={13} className="fx-chev" />
-              </button>
-              </div>
-            ))}
-          </nav>
-        )}
-        <article className="min-h-0 flex-1 overflow-y-auto px-4 py-4 md:px-8" data-testid="docs-body">
-          {m && (
-            <div className="mx-auto max-w-[760px]">
-              <div className="mb-3 flex flex-wrap items-center gap-2 text-2xs text-dim">
-                <OriginBadge o={moduleOrigin(ix, m.id)} />
-                <span className="font-mono">{m.path ? `${m.path}/` : ''}README.md</span>
-                <button className="fx-btn ml-auto" onClick={() => navigate({ module: m.id, facet: '' })}>Open module <ChevronRight size={13} className="text-[#5eead4]" /></button>
-              </div>
-              <div className="text-[13.5px]" data-pick={`doc:${m.path ? `${m.path}/` : ''}README.md`} data-pick-label={`${m.title} README`}>
-                <Md src={m.readme ?? m.description ?? ''} />
-              </div>
-            </div>
-          )}
-        </article>
-      </div>
-    </PageShell>
-  );
-}
+/** WRK-18: versioned releases (R-x.y.z) by version, numbered ones (REL-n) by sequence; newest first, versions above numbers. */
+const relKey = (id: string): [number, number[]] => {
+  const v = /^R-(\d+)\.(\d+)\.(\d+)/.exec(id);
+  if (v) return [1, [+v[1], +v[2], +v[3]]];
+  const n = /^REL-(\d+)/.exec(id);
+  return [0, [n ? +n[1] : 0]];
+};
+export const relCompare = (a: string, b: string) => {
+  const [ka, va] = relKey(a), [kb, vb] = relKey(b);
+  if (ka !== kb) return kb - ka;
+  for (let i = 0; i < Math.max(va.length, vb.length); i++) if ((va[i] ?? 0) !== (vb[i] ?? 0)) return (vb[i] ?? 0) - (va[i] ?? 0);
+  return 0;
+};
+/** The release's status in plain words: planning, locked (scope fixed, work going on) or shipped. */
+const relWord = (s: string) => (s === 'planning' ? 'planning' : s === 'released' ? 'shipped' : 'locked');
 
 export function ReleasesPage() {
   const ix = useStore((s) => s.ix)!;
-  const rels = [...ix.model.work.releases].reverse();
-  // DIA-20, WRK-18: one release at a time; the one in progress first
+  const all = ix.model.work.releases;
+  const repoName = (id?: string | null) => {
+    const mod = id ? ix.model.workspace.repos.find((x) => x.id === id)?.module : undefined;
+    return (mod && ix.model.modules[mod]?.title) || id || 'Workspace';
+  };
+  const groups = useMemo(() => {
+    const g = new Map<string, typeof all>();
+    for (const r of all) g.set(r.repo ?? '', [...(g.get(r.repo ?? '') ?? []), r]);
+    return [...g.entries()].map(([repo, rs]) => ({ repo, rs: [...rs].sort((a, b) => relCompare(a.id, b.id)) }));
+  }, [all]);
+  // DIA-20, WRK-18: one release open at a time; the one in progress first
   const pick = useStore((s) => s.release);
   const setPick = (id: string) => useStore.getState().set({ release: id });
-  const shown = rels.find((r) => r.id === pick) ?? rels.find((r) => r.status === 'in_progress') ?? rels[0];
+  const shown = all.find((r) => r.id === pick) ?? all.find((r) => r.status === 'in_progress') ?? groups[0]?.rs[0];
+  const order = ['done', 'review', 'in_progress', 'blocked', 'planned'];
   return (
-    <PageShell title="Releases" sub={`${rels.length} releases · scope locked before work starts`} testid="releases-page">
-      <div role="tablist" aria-label="Releases" className="no-scrollbar flex shrink-0 gap-1.5 overflow-x-auto border-b border-line px-3 py-2 md:px-5" data-testid="release-tabs">
-        {rels.map((r) => {
-          const its = (r.items ?? []).map((id) => ix.workItem(id)).filter(Boolean);
-          const d = its.filter((i) => i!.status === 'done').length;
-          return (
-            <button key={r.id} role="tab" aria-selected={r.id === shown?.id} onClick={() => setPick(r.id)} data-testid="release-tab" data-release={r.id}
-              className={`fx-click !w-auto shrink-0 !gap-2 px-3 py-1.5 ${r.id === shown?.id ? 'is-on' : ''}`}>
-              <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: statusColor(r.status) }} aria-hidden />
-              <span className="flex flex-col text-left">
-                <span className="text-sm font-medium text-fg">{r.title}</span>
-                <span className="text-2xs text-dim"><span className="font-mono">{r.id}</span> · {statusLabel(r.status)} · {d}/{its.length}</span>
-              </span>
-            </button>
-          );
-        })}
-      </div>
-      <div className="min-h-0 flex-1 overflow-y-auto p-3 md:p-5">
-        <div className="mx-auto grid max-w-[900px] gap-4">
-          {(shown ? [shown] : []).map((r) => {
-            const items = (r.items ?? []).map((id) => ix.workItem(id)).filter(Boolean);
-            const done = items.filter((i) => i!.status === 'done').length;
-            const order = ['done', 'review', 'in_progress', 'blocked', 'planned'];
+    <PageShell title="Releases" sub={`${all.length} releases in ${groups.length} project${groups.length === 1 ? '' : 's'} · scope locked before work starts`} testid="releases-page">
+      <div className="min-h-0 flex-1 overflow-y-auto p-3 md:p-5" data-testid="release-tabs">
+        <div className="mx-auto grid max-w-[900px] grid-cols-[minmax(0,1fr)] gap-5">
+          {groups.map(({ repo, rs }) => {
+            const rm = ix.model.workspace.repos.find((x) => x.id === repo)?.module;
             return (
-              <section key={r.id} className="border-b border-line pb-5 pt-1 last:border-b-0" data-testid="release" data-release={r.id}>
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-mono text-xs text-mute">{r.id}</span>
-                  <span className="text-[15px] font-semibold text-fg">{r.title}</span>
-                  <OriginBadge o={releaseOrigin(ix, r)} />
-                  {r.status !== 'planning' && <Lock size={12} className="text-dim" aria-label="scope locked" />}
-                  <span className="fx-status-chip ml-auto" style={{ ['--sc' as string]: statusColor(r.status) }}>{statusLabel(r.status)}</span>
+              <div key={repo} data-testid="release-group" data-repo={repo}>
+                <div className="mb-1.5 flex items-center gap-2 px-1">
+                  <span className="text-sm font-semibold text-fg">{repoName(repo)}</span>
+                  <OriginBadge o={rm ? moduleOrigin(ix, rm) : releaseOrigin(ix, rs[0])} />
                 </div>
-                {r.goal && <p className="mt-1 text-sm text-mute">{r.goal}</p>}
-                <div className="mt-2.5 flex h-2 overflow-hidden rounded-full bg-white/[0.06]" title={`${done}/${items.length} done`} data-testid="release-bar">
-                  {order.map((st) => {
-                    const n = items.filter((i) => i!.status === st).length;
-                    return n ? <span key={st} style={{ width: `${(100 * n) / Math.max(1, items.length)}%`, background: statusColor(st) }} /> : null;
+                <ul className="grid grid-cols-[minmax(0,1fr)] gap-1.5">
+                  {rs.map((r) => {
+                    const items = (r.items ?? []).map((id) => ix.workItem(id)).filter(Boolean);
+                    const done = items.filter((i) => i!.status === 'done').length;
+                    const open = r.id === shown?.id;
+                    return (
+                      <li key={r.id}>
+                        <button role="tab" aria-selected={open} aria-expanded={open} onClick={() => setPick(r.id)} data-testid="release-tab" data-release={r.id} data-word={relWord(r.status)}
+                          className={`fx-click min-h-[44px] !items-start px-3 py-2 text-left ${open ? 'is-on' : ''}`}>
+                          <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full" style={{ background: statusColor(r.status) }} aria-hidden />
+                          <span className="min-w-0 flex-1">
+                            <span className="flex flex-wrap items-center gap-x-2">
+                              <span className="font-mono text-xs text-mute">{r.id}</span>
+                              <span className="text-sm font-medium text-fg">{r.title}</span>
+                            </span>
+                            <span className="block truncate text-2xs text-dim" data-testid="release-goal">{r.goal ?? 'no goal written'}</span>
+                          </span>
+                          <span className="flex shrink-0 flex-col items-end gap-0.5 text-2xs text-dim">
+                            <span className="fx-status-chip" style={{ ['--sc' as string]: statusColor(r.status) }}>{relWord(r.status)}</span>
+                            <span>{done}/{items.length} done{r.status !== 'planning' && <Lock size={10} className="ml-1 inline" aria-label="scope locked" />}{r.locked_at ? ` ${relTime(r.locked_at)}` : ''}</span>
+                          </span>
+                          <ChevronRight size={14} className={`fx-chev mt-1 ${open ? 'rotate-90' : ''}`} />
+                        </button>
+                        {open && (
+                          <section className="ml-3 mt-1.5 border-l border-line pl-3" data-testid="release" data-release={r.id}>
+                            <div className="flex h-1.5 overflow-hidden rounded-full bg-white/[0.06]" title={`${done}/${items.length} done`} data-testid="release-bar">
+                              {order.map((st) => {
+                                const n = items.filter((i) => i!.status === st).length;
+                                return n ? <span key={st} style={{ width: `${(100 * n) / Math.max(1, items.length)}%`, background: statusColor(st) }} /> : null;
+                              })}
+                            </div>
+                            <ul className="mt-2 grid gap-1.5 md:grid-cols-2">
+                              {items.map((i) => (
+                                <li key={i!.id}>
+                                  <button onClick={() => goItem(i!.id)} className="fx-click min-h-[44px] px-3 py-1.5 text-sm" data-testid="release-item">
+                                    <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: statusColor(i!.status) }} title={statusLabel(i!.status)} />
+                                    <span className="min-w-0 flex-1">
+                                      <span className="block truncate text-fg/90">{i!.title}</span>
+                                      <span className="block truncate text-2xs text-dim"><span className="font-mono">{i!.id}</span> · {statusLabel(i!.status)}{i!.topic ? ` · ${i!.topic}` : ''}</span>
+                                    </span>
+                                    <OriginBadge o={itemOrigin(ix, i!)} />
+                                    <ChevronRight size={14} className="fx-chev" />
+                                  </button>
+                                </li>
+                              ))}
+                            </ul>
+                          </section>
+                        )}
+                      </li>
+                    );
                   })}
-                </div>
-                <div className="mt-1 text-2xs text-dim">{done}/{items.length} done{r.locked_at ? ` · locked ${relTime(r.locked_at)}` : ''}</div>
-                <ul className="mt-3 grid gap-1.5 md:grid-cols-2">
-                  {items.map((i) => (
-                    <li key={i!.id}>
-                      <button onClick={() => goItem(i!.id)} className="fx-click min-h-[44px] px-3 py-1.5 text-sm" data-testid="release-item">
-                        <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: statusColor(i!.status) }} title={statusLabel(i!.status)} />
-                        <span className="min-w-0 flex-1">
-                          <span className="block truncate text-fg/90">{i!.title}</span>
-                          <span className="block truncate text-2xs text-dim"><span className="font-mono">{i!.id}</span> · {statusLabel(i!.status)}{i!.topic ? ` · ${i!.topic}` : ''}</span>
-                        </span>
-                        <OriginBadge o={itemOrigin(ix, i!)} />
-                        <ChevronRight size={14} className="fx-chev" />
-                      </button>
-                    </li>
-                  ))}
                 </ul>
-              </section>
+              </div>
             );
           })}
         </div>

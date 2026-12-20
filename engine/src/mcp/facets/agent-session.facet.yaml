@@ -1,7 +1,7 @@
 devkit: 1
 id: agent-session
 viewpoint: runtime
-title: An agent working through MCP
+title: "Runtime · api mcp_tools"
 summary: How an LLM agent picks up a work item, learns the design, changes code, proves it and reports - without being able to approve.
 direction: RIGHT
 nodes:

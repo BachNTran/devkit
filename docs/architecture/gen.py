@@ -628,7 +628,7 @@ def diagram_tiers():
     n('subtitle', 'Dependencies point left. Today they are folders of one workspace.', x=32, y=56, w=900,
       h=22, kind='text', size=14, color=SUB)
     n('dk', 'Dev kit  (devkit/)', x=30, y=110, w=420, h=410, kind='container')
-    n('found', 'Foundation', 'How we build: standards, rules, schemas. Owner instructions land here.',
+    n('found', 'Software engineering foundation', 'How we build: standards, rules, schemas. Owner instructions land here.',
       x=55, y=150, w=370, h=120, cls='mint', parent='dk')
     n('plat', 'Platform', 'Engine (CLI, HTTP API, MCP), viewer, dev tools. Applies the foundation.',
       x=55, y=300, w=370, h=120, cls='lime', parent='dk')

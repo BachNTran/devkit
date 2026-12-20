@@ -1,18 +1,13 @@
 {
   "devkit": 1,
   "module": "foundation.versions",
-  "hash": "sha256:034c59d49ede7a3a4212fe9ecaee9980b6236450aa9a53f114b0295966c63de8",
-  "closure": "sha256:8fb9ab9797c3300589b8ecbde3a483fbfa39d01cbfdbdf25edd018ebb10301e3",
+  "hash": "sha256:9da0e39e548f8af612b193523bae499b8b1ee6ea5f737489d77fc4d184ca7503",
+  "closure": "sha256:84994c0753bfdf1c118d9f912df2926f2a91c429491b492576b36065cda58109",
   "files": [
-    {
-      "path": "README.md",
-      "role": "docs",
-      "sha256": "39515e8df7af62094e6160341e617ce705863b9367ba4187c12b3dfacb63fe4f"
-    },
     {
       "path": "facets/bump.facet.yaml",
       "role": "facets",
-      "sha256": "2917302a1014f3eaef187986330f64716c19a1a920193c78274eed7a493af3cc"
+      "sha256": "af2debafb8647c4e8598d9520a9131ac7de22f9810f2f57e089769f0c3c2b30d"
     },
     {
       "path": "facets/bump.md",
@@ -22,7 +17,12 @@
     {
       "path": "module.yaml",
       "role": "manifest",
-      "sha256": "cfa4e938bcf985a8efafa5ba1dbc589c8be1b1f72151e99cc6edcdaea727bdae"
+      "sha256": "a6d37009d32d1217b2f3a9d9f7b5e428f27ccddb047e09542989c7b02742c126"
+    },
+    {
+      "path": "versions.md",
+      "role": "docs",
+      "sha256": "39515e8df7af62094e6160341e617ce705863b9367ba4187c12b3dfacb63fe4f"
     }
   ]
 }

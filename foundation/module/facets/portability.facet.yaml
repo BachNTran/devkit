@@ -1,7 +1,7 @@
 devkit: 1
 id: portability
 viewpoint: workflow
-title: Moving a module to another product
+title: "Workflow · hook move"
 summary: Copy the directory and its interface modules, wire it in the new composition root, and keep the host verification you already earned.
 direction: RIGHT
 nodes:

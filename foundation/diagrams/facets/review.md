@@ -35,7 +35,7 @@ Reads the block, its edges and its `source` files. Asks in the work item's threa
 <a id="approve"></a>
 ## Human approves
 
-In the viewer (or `devkit approve <module> --node <facet>#<node>`). One block, or the whole module at once.
+On the hub only, after entering the passcode (WAY-23). One block, or the whole module at once.
 
 <a id="record"></a>
 ## Recorded in traveler

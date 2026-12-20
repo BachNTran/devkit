@@ -4,14 +4,14 @@
 // thread of any repo shows up by its kind. Read-only.
 import type { Built } from "../core/model.ts";
 import type { WorkItem } from "../core/types.ts";
-import { listChats } from "./chat.ts";
+import { listChats, readChat } from "./chat.ts";
 import { listInbox } from "./inbox.ts";
 
-export type AttentionKind = "blocked" | "question" | "decision" | "review" | "approval" | "chat" | "inbox" | "feedback";
+export type AttentionKind = "blocked" | "question" | "decision" | "review" | "approval" | "chat" | "unfiled" | "inbox" | "feedback";
 /** Impact of each kind before the release bonus: what it holds up when left alone. */
-export const ATTENTION_IMPACT: Record<AttentionKind, number> = { blocked: 5, question: 4, decision: 4, review: 3, approval: 3, chat: 2, inbox: 2, feedback: 1 };
+export const ATTENTION_IMPACT: Record<AttentionKind, number> = { blocked: 5, question: 4, decision: 4, review: 3, approval: 3, chat: 2, unfiled: 2, inbox: 2, feedback: 1 };
 export const ATTENTION_FORMULA =
-  "rank = impact × urgency; impact = kind weight (blocked 5, question 4, decision 4, review 3, approval 3, chat 2, inbox 2, feedback 1) " +
+  "rank = impact × urgency; impact = kind weight (blocked 5, question 4, decision 4, review 3, approval 3, chat 2, unfiled 2, inbox 2, feedback 1) " +
   "+ 1 when the linked item is in a locked or in_progress release; urgency = 1 + min(age in days, 14) / 7 (1 when the age is unknown)";
 
 export interface AttentionSource { type: "item" | "module" | "inbox" | "chat" | "feedback"; id: string; module?: string; item?: string; agent?: string; entry?: number }
@@ -25,7 +25,7 @@ export interface AttentionGroup { topic: string; rank: number; count: number; en
 
 const DAY = 86_400_000;
 /** Who counts as the owner in a thread or chat: `human`, `human:<name>`, `owner`. */
-const isOwner = (from: string | undefined) => /^(human|owner)(:|$)/.test(from ?? "");
+export const isOwner = (from: string | undefined) => /^(human|owner)(:|$)/.test(from ?? "");
 
 export function attention(built: Built, opts: { now?: Date } = {}): { at: string; formula: string; total: number; groups: AttentionGroup[] } {
   const now = (opts.now ?? new Date()).getTime();
@@ -71,6 +71,16 @@ export function attention(built: Built, opts: { now?: Date } = {}): { at: string
       add("chat", `${c.unread.human} unread from ${c.agent}`, c.last.at, { type: "chat", id: c.agent, agent: c.agent, ...(item ? { item: item.id } : {}) },
         `/api/chat/${encodeURIComponent(c.agent)}`, item);
     }
+  // WRK-20: an owner chat message with no item made from it and no agent answer after it has gone nowhere yet
+  for (const c of listChats(built)) {
+    const msgs = readChat(built, c.agent).messages;
+    for (const m of msgs) {
+      if (m.from !== "human" || built.model.work.sources[`chat:${c.agent}#${m.id}`] || msgs.some((x) => x.from === "agent" && x.id > m.id)) continue;
+      const item = m.item ? itemOf.get(m.item) : undefined;
+      add("unfiled", `No item or answer yet: ${m.text || "(attachment)"}`, m.at,
+        { type: "chat", id: c.agent, agent: c.agent, entry: m.id, ...(item ? { item: item.id } : {}) }, `/api/chat/${encodeURIComponent(c.agent)}`, item);
+    }
+  }
 
   const byTopic = new Map<string, AttentionEntry[]>();
   for (const e of out) byTopic.set(e.topic, [...(byTopic.get(e.topic) ?? []), e]);

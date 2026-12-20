@@ -55,3 +55,24 @@ tests:
   file: test/mcp.test.ts
   verifies:
   - ENG-REQ-408
+- id: ENG-TC-409
+  title: MCP never approves
+  env: host
+  kind: integration
+  file: test/mcp.test.ts
+  verifies:
+  - ENG-REQ-409
+- id: ENG-TC-410
+  title: Agents edit an item's sources
+  env: host
+  kind: integration
+  file: test/mcp.test.ts
+  verifies:
+  - ENG-REQ-410
+- id: ENG-TC-411
+  title: Agents share the docs tree
+  env: host
+  kind: integration
+  file: test/mcp.test.ts
+  verifies:
+  - ENG-REQ-411

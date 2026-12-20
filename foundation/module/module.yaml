@@ -5,6 +5,9 @@ kind: standard
 layer: foundation
 summary: What a module is, what it contains, how it is developed, and why an unchanged module is never re-tested.
 default_facet: workflow
+entries:                    # MOD-12, DIA-21: the routines the trust and portability facets show
+  - { kind: hook, id: verify, title: verify, trigger: "a module's verification is asked for", runs: "devkit verify" }
+  - { kind: hook, id: move, title: move, trigger: "a module is copied to another product", runs: "the new composition root" }
 artifacts:
-  docs: [README.md]
+  docs: [module.md]
   facets: [facets/*]

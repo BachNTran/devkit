@@ -99,7 +99,7 @@ record trail: releases, versions, release reports, approvals, travelers
 | file | written by | committed | purpose |
 |---|---|---|---|
 | `module.lock.json` | `devkit lock` | yes | file hashes, module hash, closure hash |
-| `traveler.json` | `devkit verify`, `devkit approve` | yes | verification records and approvals |
+| `traveler.json` | `devkit verify` (approvals: the hub, SPEC §4.10) | yes | verification records and approvals |
 
 Never edit either by hand; a hand-edited traveler is a forged signature.
 

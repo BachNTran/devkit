@@ -10,6 +10,7 @@ import { IconButton } from './bits';
 import { HubNoteButton } from './HubNote';
 import { ProgressButton } from './Progress';
 import { Away } from './Away';
+import { AttentionBadge } from './Attention';
 
 function Breadcrumb() {
   const ix = useStore((s) => s.ix)!;
@@ -290,6 +291,7 @@ export function TopBar() {
       {live && !phone && <span className="mr-1 inline-flex items-center gap-1.5 text-2xs text-mute"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#a3e635]" />live</span>}
       {phone ? (
         <>
+          <AttentionBadge compact />
           <IconButton label="Search" data-testid="search" onClick={() => set({ palette: true })}><Search size={17} /></IconButton>
           <Diagnostics />
         </>

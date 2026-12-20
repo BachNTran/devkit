@@ -1,7 +1,7 @@
 devkit: 1
 id: bump
 viewpoint: workflow
-title: Version increment rules
+title: Workflow
 summary: Patch on every change, minor at a checkpoint, major for a breaking change.
 direction: RIGHT
 nodes:

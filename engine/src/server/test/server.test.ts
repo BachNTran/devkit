@@ -4,7 +4,7 @@ import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { makeGitRepo, read, tempCopy, write } from "../../../test/helpers.ts";
 import { INBOX_LIMITS } from "../../write/inbox.ts";
-import { serve, type ServeOptions } from "../index.ts";
+import { serve, watchTree, type ServeOptions } from "../index.ts";
 
 let server: http.Server | null = null;
 afterEach(() => { server?.close(); server = null; });
@@ -22,6 +22,18 @@ async function start(viewerDir?: string) {
   return { root, port, api, send };
 }
 
+/** The hub's own origin, as a browser on it sends it. */
+const ownOrigin = (port: number) => ({ Origin: `http://127.0.0.1:${port}` });
+/** Set the passcode (first time) or log in, from the hub's own origin; returns the approver headers. */
+async function approver(port: number, passcode = "test passcode 1"): Promise<Record<string, string>> {
+  const st = JSON.parse((await raw(port, "GET", "/api/approver", ownOrigin(port))).text);
+  const r = st.passcode
+    ? await raw(port, "POST", "/api/approver/login", ownOrigin(port), JSON.stringify({ passcode }))
+    : await raw(port, "POST", "/api/approver/setup", ownOrigin(port), JSON.stringify({ passcode, confirm: passcode }));
+  if (r.status !== 200) throw new Error(`approver login: ${r.status} ${r.text}`);
+  return { ...ownOrigin(port), Authorization: `Bearer ${JSON.parse(r.text).token}` };
+}
+
 describe("http api", () => {
   it("ENG-TC-301 serves model, module, diagnostics", async () => {
     const { api } = await start();
@@ -35,8 +47,8 @@ describe("http api", () => {
   });
 
   it("ENG-TC-301 approve, thread post and facet upsert write files; bad input is a 400", async () => {
-    const { root, api, send } = await start();
-    expect((await send("POST", "/api/approve", { module: "plat.drv", by: "human:dev" })).status).toBe(200);
+    const { root, port, api, send } = await start();
+    expect((await raw(port, "POST", "/api/approve", await approver(port), JSON.stringify({ module: "plat.drv" }))).status).toBe(200);
     expect((await api("/api/modules/plat.drv")).body.approved).toBe(true);
     expect((await api("/api/diff?module=plat.drv&path=src/drv.c")).body).toMatchObject({ change: "same", patch: "" });
     expect((await api("/api/diff?module=plat.hal&path=x")).status).toBe(400);
@@ -62,7 +74,7 @@ describe("http api", () => {
     expect((await send("PUT", "/api/drafts", { module: "plat.drv", facet: "runtime", draft: { nodes: [{ op: "bogus", id: "x" }] } })).status).toBe(400);
     expect((await send("DELETE", "/api/drafts?module=plat.drv&facet=runtime", undefined)).body.removed).toBe(true);
     expect(fs.existsSync(path.join(root, "plat/drv/facets/runtime.draft.yaml"))).toBe(false);
-    expect((await send("POST", "/api/approve", { module: "plat.drv" })).status).toBe(400);
+    expect((await send("POST", "/api/approve", { module: "plat.drv" })).status).toBe(403); // no hub origin, no passcode
     expect((await send("POST", "/api/work/WI-0001/thread", { from: "human", kind: "answer", text: "yes" })).body.entry.answers).toBe(1);
     const f = (await api("/api/modules/prod.app")).body.facets[0];
     const put = await send("PUT", "/api/modules/prod.app/facets/main", { ...f, title: "Main loop v2", layout: { boot: { x: 1, y: 2 } } });
@@ -103,7 +115,7 @@ describe("http api", () => {
     const r = await send("POST", "/api/inbox", { text: "Make this one block", url: "#x", targets: [{ kind: "module", module: "plat.drv" }], images: [img, img] });
     expect(r.status).toBe(200);
     const id = r.body.entry.id as string;
-    expect(fs.readdirSync(path.join(root, "work/inbox")).sort()).toEqual([`${id}-1.png`, `${id}-2.png`, `${id}.yaml`]);
+    expect(fs.readdirSync(path.join(root, ".devkit/records/inbox")).sort()).toEqual([`${id}-1.png`, `${id}-2.png`, `${id}.yaml`]);
     expect((await api("/api/inbox")).body.map((e: { id: string }) => e.id)).toEqual([id]);
     expect((await send("POST", "/api/inbox", { text: "" })).status).toBe(400);
     expect((await send("POST", "/api/inbox", { text: "x", images: [{ type: "image/svg+xml", data: "PHN2Zz4=" }] })).status).toBe(400);
@@ -116,6 +128,37 @@ describe("http api", () => {
     expect(r.body).toMatchObject({ created: true, item: "WI-0003" });
     expect((await api("/api/work/WI-0003")).body).toMatchObject({ status: "planned", place: { block: "cmd" } });
     expect((await send("POST", "/api/ask", { module: "plat.drv", facet: "runtime", block: "nope", text: "x" })).status).toBe(400);
+  });
+
+  it("ENG-TC-326 an ask records the source it was made from; a bad or unknown source is a 400", async () => {
+    const { root, api, send } = await start();
+    const { postChat } = await import("../../write/chat.ts");
+    const { buildWorkspace } = await import("../../core/model.ts");
+    postChat(buildWorkspace(root), "director", { from: "human", text: "The read needs a timeout" });
+    const r = await send("POST", "/api/ask", { module: "plat.drv", text: "Add a read timeout", from: [{ chat: "director#1" }] });
+    expect(r.status).toBe(200);
+    expect((await api(`/api/work/${r.body.item}`)).body.from).toEqual([{ chat: "director#1" }]);
+    expect((await api("/api/model")).body.work.sources["chat:director#1"]).toEqual([{ id: r.body.item, status: "planned" }]);
+    expect((await send("POST", "/api/ask", { module: "plat.drv", text: "x", from: [{ chat: "director#9" }] })).status).toBe(400);
+    expect((await send("POST", "/api/ask", { module: "plat.drv", text: "x", from: [{ chat: 1 }] })).status).toBe(400);
+    expect((await send("POST", "/api/ask", { module: "plat.drv", text: "x", from: "director#1" })).status).toBe(400);
+  });
+
+  it("ENG-TC-327 docs tree: one op per call, answered with the new tree; own origin only", async () => {
+    const { root, port, send } = await start();
+    const r = await send("POST", "/api/docs/tree", { op: "create", tree: "workspace", title: "Guides" });
+    expect(r.status).toBe(200);
+    expect(r.body).toMatchObject({ tree: "workspace", file: "docs.tree.yaml", group: "guides" });
+    expect(r.body.docs[0]).toMatchObject({ kind: "group", id: "guides", tree: "workspace", children: [] });
+    const own = await raw(port, "POST", "/api/docs/tree", ownOrigin(port), JSON.stringify({ op: "move", tree: "workspace", doc: "plat/README.md", parent: "guides", index: null }));
+    expect(own.status).toBe(200);
+    expect(JSON.parse(own.text).docs[0].children).toMatchObject([{ kind: "doc", path: "plat/README.md" }]);
+    expect((await raw(port, "POST", "/api/docs/tree", { Origin: "http://evil.example" }, JSON.stringify({ op: "create", tree: "workspace", title: "Evil" }))).status).toBe(403);
+    expect((await send("POST", "/api/docs/tree", { op: "explode", tree: "workspace" })).status).toBe(400);
+    expect((await send("POST", "/api/docs/tree", { op: "rename", tree: "workspace", group: "nope", title: "Y" })).status).toBe(400);
+    expect((await send("POST", "/api/docs/tree", { op: "move", tree: "workspace", doc: "../x.md" })).status).toBe(400);
+    expect((await send("POST", "/api/docs/nope", {})).status).toBe(404);
+    expect(read(root, "docs.tree.yaml")).not.toContain("Evil");
   });
 });
 
@@ -158,8 +201,8 @@ describe("http api: import and limits", () => {
 
   it("ENG-TC-311 a body over the cap is a 413; the inbox caps unfiled notes", async () => {
     const { port } = await startWith({ maxBody: 1000, maxInboxBody: 2000 });
-    const big = JSON.stringify({ module: "plat.drv", by: "x", pad: "y".repeat(5000) });
-    const r = await raw(port, "POST", "/api/approve", {}, big);
+    const big = JSON.stringify({ module: "plat.drv", text: "x", pad: "y".repeat(5000) });
+    const r = await raw(port, "POST", "/api/feedback", {}, big);
     expect(r.status).toBe(413);
     expect((await raw(port, "POST", "/api/inbox", {}, big)).status).toBe(413);
     expect((await raw(port, "GET", "/api/model")).status).toBe(200); // still up
@@ -175,21 +218,23 @@ describe("http api: import and limits", () => {
 
   it("ENG-TC-312 only the hub's own origin (or an allowed one) may call it from a browser", async () => {
     const { port } = await startWith({ allowOrigins: ["http://localhost:5173"] });
-    const approve = JSON.stringify({ module: "plat.drv", by: "human:dev" });
+    const note = JSON.stringify({ module: "plat.drv", text: "a note" });
     const evil = { Origin: "http://evil.example" };
     const g = await raw(port, "GET", "/api/model", evil);
     expect(g.status).toBe(200);
     expect(g.headers["access-control-allow-origin"]).toBeUndefined();
-    expect((await raw(port, "POST", "/api/approve", evil, approve)).status).toBe(403);
-    expect((await raw(port, "OPTIONS", "/api/approve", evil)).status).toBe(403);
+    expect((await raw(port, "POST", "/api/feedback", evil, note)).status).toBe(403);
+    expect((await raw(port, "POST", "/api/approve", evil, JSON.stringify({ module: "plat.drv" }))).status).toBe(403);
+    expect((await raw(port, "OPTIONS", "/api/feedback", evil)).status).toBe(403);
     const own = { Origin: `http://127.0.0.1:${port}` };
-    const o = await raw(port, "POST", "/api/approve", own, approve);
+    const o = await raw(port, "POST", "/api/feedback", own, note);
     expect(o.status).toBe(200);
     expect(o.headers["access-control-allow-origin"]).toBe(own.Origin);
-    const dev = await raw(port, "OPTIONS", "/api/approve", { Origin: "http://localhost:5173" });
+    const dev = await raw(port, "OPTIONS", "/api/feedback", { Origin: "http://localhost:5173" });
     expect(dev.status).toBe(204);
     expect(dev.headers["access-control-allow-origin"]).toBe("http://localhost:5173");
-    expect((await raw(port, "POST", "/api/approve", {}, approve)).status).toBe(200); // no Origin: CLI, agents
+    expect(dev.headers["access-control-allow-headers"]).toMatch(/Authorization/);
+    expect((await raw(port, "POST", "/api/feedback", {}, note)).status).toBe(200); // no Origin: CLI, agents
   });
 
   it("ENG-TC-313 a bad URL encoding is a 400 and the server stays up; static files stay inside the viewer dir", async () => {
@@ -281,7 +326,7 @@ describe("http api: hosts and bodies (WI-0034)", () => {
     expect(fb.status).toBe(400);
     expect(JSON.parse(fb.text).error).toMatch(/^bad request: text/);
     expect(fs.existsSync(path.join(root, "plat/drv/feedback.yaml"))).toBe(false);
-    expect(JSON.parse((await raw(port, "POST", "/api/approve", {}, JSON.stringify({ module: "plat.drv" }))).text).error).toMatch(/bad request: by/);
+    expect(JSON.parse((await raw(port, "POST", "/api/approve", await approver(port), JSON.stringify({ scope: "module" }))).text).error).toMatch(/bad request: module/);
     expect((await raw(port, "POST", "/api/work/WI-0001/thread", {}, JSON.stringify({ from: "human", kind: "note", text: 5 }))).status).toBe(400);
     expect((await raw(port, "GET", "/api/inbox?status=bogus")).status).toBe(400);
     expect((await raw(port, "DELETE", "/api/drafts?module=plat.drv")).status).toBe(400);
@@ -381,5 +426,94 @@ describe("http api: usage (WI-0047, WI-0055)", () => {
       expect((await raw(port, "GET", "/api/usage?release=R-9")).status).toBe(400);
       expect((await raw(port, "GET", "/api/usage?to=later")).status).toBe(400);
     } finally { if (old === undefined) delete process.env.DEVKIT_CLAUDE_LOGS; else process.env.DEVKIT_CLAUDE_LOGS = old; }
+  });
+});
+
+describe("http api: only the owner approves (WI-0035)", () => {
+  it("ENG-TC-323 approve and revoke need a passcode session from the hub's own origin; by is set by the server", async () => {
+    const { root, port } = await startWith({});
+    const own = ownOrigin(port);
+    const body = JSON.stringify({ module: "plat.drv", by: "agent:sneaky" });
+    expect(JSON.parse((await raw(port, "GET", "/api/approver", own)).text)).toEqual({ passcode: false, session: false });
+    // no passcode yet: login is refused, approve is refused
+    expect((await raw(port, "POST", "/api/approver/login", own, JSON.stringify({ passcode: "whatever long" }))).status).toBe(409);
+    expect((await raw(port, "POST", "/api/approve", own, body)).status).toBe(401);
+    // setup: own origin only, at least 8 characters, typed twice
+    expect((await raw(port, "POST", "/api/approver/setup", {}, JSON.stringify({ passcode: "owner pass 1", confirm: "owner pass 1" }))).status).toBe(403);
+    expect((await raw(port, "POST", "/api/approver/setup", { Origin: "http://evil.example" }, JSON.stringify({ passcode: "owner pass 1", confirm: "owner pass 1" }))).status).toBe(403);
+    expect((await raw(port, "POST", "/api/approver/setup", own, JSON.stringify({ passcode: "short", confirm: "short" }))).status).toBe(400);
+    expect((await raw(port, "POST", "/api/approver/setup", own, JSON.stringify({ passcode: "owner pass 1", confirm: "owner pass 2" }))).status).toBe(400);
+    const setup = await raw(port, "POST", "/api/approver/setup", own, JSON.stringify({ passcode: "owner pass 1", confirm: "owner pass 1" }));
+    expect(setup.status).toBe(200);
+    expect(setup.text).not.toContain("owner pass 1");
+    expect((await raw(port, "POST", "/api/approver/setup", own, JSON.stringify({ passcode: "taken over!", confirm: "taken over!" }))).status).toBe(409);
+    const hashFile = fs.readFileSync(path.join(root, ".devkit/approver.json"), "utf8");
+    expect(hashFile).not.toContain("owner pass 1");
+    // a session token from login; without it (or without the own origin) nothing is approved
+    const login = await raw(port, "POST", "/api/approver/login", own, JSON.stringify({ passcode: "owner pass 1" }));
+    expect(login.status).toBe(200);
+    const { token, expires } = JSON.parse(login.text);
+    expect(token).toMatch(/^[A-Za-z0-9_-]{40,}$/);
+    expect(Date.parse(expires) - Date.now()).toBeGreaterThan(29 * 60_000);
+    expect(login.text).not.toContain(JSON.parse(hashFile).hash);
+    const auth = { ...own, Authorization: `Bearer ${token}` };
+    expect((await raw(port, "POST", "/api/approve", { Authorization: `Bearer ${token}` }, body)).status).toBe(403); // a token alone (curl, an agent) is not the hub
+    expect((await raw(port, "POST", "/api/approve", { ...own, Authorization: "Bearer forged" }, body)).status).toBe(401);
+    expect(JSON.parse((await raw(port, "GET", "/api/approver", auth)).text)).toEqual({ passcode: true, session: true });
+    const ok = await raw(port, "POST", "/api/approve", auth, body);
+    expect(ok.status).toBe(200);
+    expect(JSON.parse(ok.text).approvals[0].by).toBe("human:owner"); // never the body's `by`
+    expect(JSON.parse(fs.readFileSync(path.join(root, ".devkit/reviews.json"), "utf8")).modules["plat.drv"][0].by).toBe("human:owner");
+    // rate limit: the fifth wrong passcode in a minute, then even the right one waits
+    for (let i = 0; i < 4; i++) expect((await raw(port, "POST", "/api/approver/login", own, JSON.stringify({ passcode: `wrong pass ${i}` }))).status).toBe(401);
+    expect((await raw(port, "POST", "/api/approver/login", own, JSON.stringify({ passcode: "wrong pass 5" }))).status).toBe(429);
+    const locked = await raw(port, "POST", "/api/approver/login", own, JSON.stringify({ passcode: "owner pass 1" }));
+    expect(locked.status).toBe(429);
+    expect(locked.headers["retry-after"]).toMatch(/^\d+$/);
+    // a token survives the lockout of other logins
+    expect((await raw(port, "POST", "/api/revoke", auth, JSON.stringify({ module: "plat.drv" }))).status).toBe(200);
+  });
+
+  it("ENG-TC-324 revoke removes a module, all-block or block approval and tells open viewers", async () => {
+    const { port } = await startWith({});
+    const auth = await approver(port);
+    const post = (p: string, b: unknown) => raw(port, "POST", p, auth, JSON.stringify(b));
+    expect((await post("/api/approve", { module: "plat.drv", scope: "all-nodes" })).status).toBe(200);
+    expect((await post("/api/approve", { module: "plat.drv" })).status).toBe(200);
+    const events: string[] = [];
+    const sse = http.get({ host: "127.0.0.1", port, path: "/api/events" }, (res) => res.on("data", (d) => events.push(String(d))));
+    await new Promise((r) => setTimeout(r, 100));
+    const one = await post("/api/revoke", { module: "plat.drv", scope: "facet:runtime#cmd" });
+    expect(one.status).toBe(200);
+    expect(JSON.parse(one.text).revoked.map((a: { scope: string }) => a.scope)).toEqual(["facet:runtime#cmd"]);
+    await new Promise((r) => setTimeout(r, 500));
+    sse.destroy();
+    expect(events.join("")).toMatch(/event: changed/);
+    const m = JSON.parse((await raw(port, "GET", "/api/modules/plat.drv")).text);
+    expect(m.facets.find((f: { id: string }) => f.id === "runtime").nodes.find((n: { id: string }) => n.id === "cmd").review).toBe("new");
+    expect(m.approved).toBe(true);
+    expect((await post("/api/revoke", { module: "plat.drv", scope: "facet:runtime#cmd" })).status).toBe(400); // nothing to revoke
+    expect((await post("/api/revoke", { module: "plat.drv" })).status).toBe(200);
+    expect(JSON.parse((await raw(port, "GET", "/api/modules/plat.drv")).text).approved).toBe(false);
+    expect((await post("/api/revoke", { module: "nope" })).status).toBe(400);
+    expect((await raw(port, "POST", "/api/revoke", {}, JSON.stringify({ module: "plat.drv", scope: "all-nodes" }))).status).toBe(403);
+  });
+});
+
+describe("watcher", () => {
+  it("ENG-TC-325 watches the records dir inside .devkit/ and nothing else there", async () => {
+    const root = tempCopy();
+    write(root, ".devkit/records/agents/.keep", "");
+    const seen: string[] = [];
+    const w = watchTree(root, (f) => seen.push(f));
+    try {
+      await new Promise((r) => setTimeout(r, 50));
+      write(root, ".devkit/write.lock", "{}");
+      write(root, ".devkit/reviews.json", "{}");
+      write(root, ".devkit/records/agents/w1.yaml", "id: w1\n");
+      await new Promise((r) => setTimeout(r, 300));
+    } finally { w.close(); }
+    expect(seen).toContain(path.join(".devkit", "records", "agents", "w1.yaml"));
+    expect(seen.filter((f) => !f.startsWith(path.join(".devkit", "records")))).toEqual([]);
   });
 });

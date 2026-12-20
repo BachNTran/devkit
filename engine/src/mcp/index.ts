@@ -9,13 +9,14 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { z } from "zod";
 import { buildWorkspace } from "../core/model.ts";
 import { openQuestions } from "../core/work.ts";
-import { approve } from "../write/approve.ts";
 import { upsertFacet } from "../write/facetfile.ts";
-import { postThread } from "../write/workfile.ts";
+import { postThread, setItemSources } from "../write/workfile.ts";
 import { resolveFeedback } from "../write/feedback.ts";
 import { discardDraft } from "../write/drafts.ts";
 import { fileInbox, inboxDir, listInbox } from "../write/inbox.ts";
 import { verifyModule } from "../write/verify.ts";
+import { editDocsTree, type DocsTreeOp } from "../write/doctree.ts";
+import type { DocsNode } from "../core/types.ts";
 
 type Result = { content: { type: "text"; text: string }[]; isError?: boolean };
 const ok = (x: unknown): Result => ({ content: [{ type: "text", text: JSON.stringify(x) }] });
@@ -87,12 +88,12 @@ export function createMcpServer(root: string): McpServer {
   }, guard(async ({ module, env, force }) => (await verifyModule(buildWorkspace(root), module, { env, force }))
     .map((o) => ({ ...o, output: o.outcome === "fail" ? o.output?.slice(-2000) : undefined }))));
 
+  // WAY-5, WAY-23: agents never approve. The tool stays so an agent that looks for it gets the reason, not silence.
   server.registerTool("devkit_approve", {
-    description: "Record a HUMAN approval of a module or block. Agents cannot approve: this tool refuses unless `by` is a human identity starting with 'human:' given to you by that human. Never invent one; ask the human in the work thread instead.",
-    inputSchema: { module: z.string(), scope: z.string().optional().describe("module | all-nodes | facet:<facetId>#<nodeId>"), by: z.string() },
-  }, guard(({ module, scope, by }) => {
-    if (!by?.startsWith("human:")) throw new Error("refused: approvals must come from a human (by must start with 'human:'); agents cannot approve");
-    return approve(buildWorkspace(root), module, { scope, by });
+    description: "Agents cannot approve. This tool always refuses, whatever `by` says: only the owner approves or revokes, by a click on the hub after entering the passcode (WAY-23). Ask the owner in the work thread instead.",
+    inputSchema: { module: z.string().optional(), scope: z.string().optional(), by: z.string().optional() },
+  }, guard(() => {
+    throw new Error("refused: agents cannot approve over MCP; ask the owner to approve on the hub (click plus passcode, WAY-23)");
   }));
 
   server.registerTool("devkit_work_list", {
@@ -126,6 +127,11 @@ export function createMcpServer(root: string): McpServer {
     inputSchema: { id: z.string(), from: z.string(), text: z.string(), files: z.array(z.string()).optional() },
   }, guard(({ id, from, text, files }) => postThread(buildWorkspace(root), id, { from, kind: "report", text, files })));
 
+  server.registerTool("devkit_work_from", {
+    description: "Record where a work item came from (WRK-20): the owner's chat message ({chat: \"<agent>#<message id>\"}), inbox note ({inbox: \"IN-...\"}) or feedback entry ({feedback: \"FB-...\"}) you made it from, so the owner sees the item and its status on that message. Adds to the item's `from` (each source once); replace: true sets the whole list ([] clears it). Every source must exist. Filing an inbox note with devkit_inbox_file records it for you.",
+    inputSchema: { id: z.string(), from: z.array(z.record(z.string(), z.string())), replace: z.boolean().optional() },
+  }, guard(({ id, from, replace }) => ({ id, from: setItemSources(buildWorkspace(root), id, from, { replace }) })));
+
   server.registerTool("devkit_work_open_questions", {
     description: "List open questions across work items (item, thread index, from, text). Use to see what is waiting on an answer before starting or resuming work.",
     inputSchema: { release: z.string().optional() },
@@ -140,6 +146,21 @@ export function createMcpServer(root: string): McpServer {
     description: "Mark one feedback item resolved, with a `resolution` saying what you changed (or why nothing changed). Writes the module's feedback.yaml.",
     inputSchema: { module: z.string(), id: z.string(), resolution: z.string() },
   }, guard(({ module, id, resolution }) => resolveFeedback(buildWorkspace(root), { module, id, resolution, by: "agent" })));
+
+  // DOC-14: the owner arranges the docs; agents read and place docs in the same tree, so both share one structure
+  const outline = (nodes: DocsNode[]): unknown[] => nodes.map((n) => n.kind === "doc"
+    ? { doc: n.path, title: n.title, module: n.module }
+    : { group: n.id, title: n.title, tree: n.tree, items: outline(n.children) });
+  server.registerTool("devkit_docs_tree", {
+    description: "The docs tree the owner arranged (DOC-14): groups of any depth, each doc a markdown path relative to the workspace root; repo trees nest in it, docs placed nowhere sit in Unsorted (tree null). Read it to find where a doc belongs. Without op: the outline (no text; read the files). With op, one change: create {tree, title, parent?, index?}, rename {tree, group, title}, move {tree, group | doc, parent?, index?} (moving a doc into a tree places it), remove {tree, group | doc} (a removed group's entries move up). tree is \"workspace\" or a repo id; a repo tree holds only docs inside that repo; parent \"\" or none is the top level. Put a new doc where the owner would look for it, never rearrange his groups unasked.",
+    inputSchema: {
+      op: z.enum(["create", "rename", "move", "remove"]).optional(), tree: z.string().optional(), title: z.string().optional(),
+      group: z.string().optional(), doc: z.string().optional(), parent: z.string().optional(), index: z.number().int().min(0).optional(),
+    },
+  }, guard(({ op, tree, ...rest }) => {
+    if (!op) return outline(model().docs);
+    return editDocsTree(buildWorkspace(root), { op, tree: tree ?? "", ...rest } as DocsTreeOp);
+  }));
 
   server.registerTool("devkit_drafts_list", {
     description: "List canvas drafts: sketches a human made on a facet (added, edited, removed blocks and links), kept beside the facet as <facet>.draft.yaml. Each one waits for an agent to formalize it (DIA-9).",
@@ -173,7 +194,7 @@ export function createMcpServer(root: string): McpServer {
   }));
 
   server.registerTool("devkit_inbox_file", {
-    description: "Mark an inbox entry filed once you made work items from it: give the work item ids in `items`, or a `note` saying why none was needed. The entry and its images stay in the inbox as the record.",
+    description: "Mark an inbox entry filed once you made work items from it: give the work item ids in `items`, or a `note` saying why none was needed. Each existing item in `items` gets {inbox: <id>} in its `from` (WRK-20). The entry and its images stay in the inbox as the record.",
     inputSchema: { id: z.string(), items: z.array(z.string()).optional(), note: z.string().optional() },
   }, guard(({ id, items, note }) => fileInbox(buildWorkspace(root), { id, items, note, by: "agent" })));
 

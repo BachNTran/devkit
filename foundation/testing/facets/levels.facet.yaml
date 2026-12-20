@@ -1,7 +1,7 @@
 devkit: 1
 id: levels
 viewpoint: tests
-title: Three levels, inside the module
+title: Tests
 summary: Each level proves something the one before cannot. Each is a verify env with its own record in the traveler.
 direction: RIGHT
 nodes:

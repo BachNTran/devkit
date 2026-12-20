@@ -1,7 +1,7 @@
 devkit: 1
 id: scope
 viewpoint: docs
-title: Documentation placement
+title: Docs
 summary: Each doc sits at the scope it describes; children and rules are linked, never repeated.
 direction: RIGHT
 nodes:
@@ -15,11 +15,11 @@ nodes:
     doc: facets/scope.md#repo
   - id: mod
     kind: doc
-    label: Module README
+    label: Module doc
     doc: facets/scope.md#mod
   - id: std
     kind: doc
-    label: Standard README
+    label: Standard doc
     doc: facets/scope.md#std
   - id: notes
     kind: doc

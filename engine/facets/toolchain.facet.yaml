@@ -1,7 +1,7 @@
 devkit: 1
 id: toolchain
 viewpoint: toolchain
-title: Install, test and run the engine
+title: Toolchain
 summary: From a clean checkout to a served model. Every node's detail is the exact command.
 direction: DOWN
 nodes:

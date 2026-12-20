@@ -9,7 +9,8 @@ import { discover, MODULE_FILE, ROOT_ID, WORKSPACE_FILE } from "./discover.ts";
 import { foundationPath, loadFacets, loadModule, Reader } from "./parse.ts";
 import { checkRepoFields, loadWork, resolveRepoWork } from "./repos.ts";
 import { readReviews } from "./reviews.ts";
-import { SchemaValidator } from "./schema.ts";
+import { BUNDLED_SCHEMA_DIR, SchemaValidator } from "./schema.ts";
+import type { Defaults } from "./settings.ts";
 import type { FacetDraft, FeedbackFile, FacetFile, LayoutFile, LockFile, ModuleManifest, Release, Requirement, TestCase, TravelerFile, VersionManifest, WorkItem, WorkspaceFile } from "./types.ts";
 
 // kept here so importers of the loader keep working
@@ -62,6 +63,7 @@ export interface LoadedWorkspace {
   items: WorkParsed<WorkItem>[];     // workspace work first, then each repo's, in repo order
   releases: WorkParsed<Release>[];
   schemaSource: string;
+  settings: Defaults;          // rule setting defaults: <foundation>/settings.yaml, else the bundled copy (SPEC §2.7)
 }
 
 export function loadWorkspace(rootDir: string, diags = new Diagnostics()): LoadedWorkspace {
@@ -78,6 +80,7 @@ export function loadWorkspace(rootDir: string, diags = new Diagnostics()): Loade
     repos: Array.isArray(raw?.repos) ? raw!.repos.filter((x) => x && typeof x.id === "string" && typeof x.path === "string") : [],
     work: raw?.work, facets: raw?.facets, foundation: raw?.foundation,
     ...(raw?.envs && typeof raw.envs === "object" ? { envs: raw.envs } : {}),
+    ...(Array.isArray(raw?.entries) ? { entries: raw!.entries } : {}),
   };
 
   // --- root module (synthesized from the workspace file) ---
@@ -87,7 +90,7 @@ export function loadWorkspace(rootDir: string, diags = new Diagnostics()): Loade
     manifestFile: wsPath,
     manifest: {
       devkit: 1, id: ROOT_ID, title: file.title ?? file.name, kind: "workspace", layer: "workspace" as never,
-      summary: file.summary ?? "", artifacts: { facets: [`${rootFacetsDir}/*`] },
+      summary: file.summary ?? "", artifacts: { facets: [`${rootFacetsDir}/*`] }, ...(file.entries ? { entries: file.entries } : {}),
     },
     nestedDirs: [], requirements: [], tests: [], facets: [], marks: { devkit: 1, module: ROOT_ID, approvals: readReviews(root)[ROOT_ID] ?? [] },
   };
@@ -130,5 +133,10 @@ export function loadWorkspace(rootDir: string, diags = new Diagnostics()): Loade
 
   // --- work: the workspace's, then each repo's (SPEC §4.1) ---
   const { items, releases } = loadWork([{ repo: null, dir: workDir }, ...repos.map((x) => ({ repo: x.id, dir: x.workDir }))], r);
-  return { root, file, modules, workDir, repos, items, releases, schemaSource: schemas.source };
+  // --- rule setting defaults (SPEC §2.7, LAY-13) ---
+  const settingsFile = [path.join(path.resolve(root, foundationPath(wsPath)), "settings.yaml"), path.join(BUNDLED_SCHEMA_DIR, "settings.yaml")]
+    .find((f) => fs.existsSync(f));
+  const data = settingsFile ? r.read<NonNullable<Defaults>["data"]>(settingsFile, "settings") : undefined;
+  const settings: Defaults = settingsFile && data ? { file: settingsFile, data } : null;
+  return { root, file, modules, workDir, repos, items, releases, schemaSource: schemas.source, settings };
 }

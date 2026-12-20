@@ -4,6 +4,7 @@ import { useLive } from '../../store';
 import type { Feedback } from '../../types';
 import { relTime } from '../../lib/hooks';
 import { Section } from '../bits';
+import { MadeItems } from '../Chat';
 
 export function FeedbackList({ items, testid, showBlock }: { items: Feedback[]; testid?: string; showBlock?: boolean }) {
   const live = useLive();
@@ -22,6 +23,7 @@ export function FeedbackList({ items, testid, showBlock }: { items: Feedback[]; 
             </div>
             <div className={`whitespace-pre-wrap text-sm [overflow-wrap:anywhere] ${f.status === 'open' ? 'text-fg/90' : 'text-mute'}`}>{f.text}</div>
             {f.resolution && <div className="mt-1.5 border-l-2 border-[#a3e635]/50 pl-2 text-xs text-mute">{f.resolution}{f.resolved_by ? ` — ${f.resolved_by}` : ''}</div>}
+            <MadeItems source={`feedback:${f.id}`} />
           </li>
         ))}
       </ul>

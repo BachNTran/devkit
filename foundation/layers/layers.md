@@ -109,6 +109,10 @@ its own manifest, in writing, for its whole scope; the engine applies the
 nearest override and shows where a value came from. Owner, 2026-12-20 (hub chat): "devkit has rules and
 instruction (coding standard overridden at higher project level) with default
 of course".
+The defaults are `devkit/foundation/settings.yaml` (coding standard, doc depth,
+diagram style, test depth, naming); an override is `settings:` in a core's or
+project's `module.yaml`, and the model shows each module's value with the module
+that set it (SPEC §2.7, WI-0070).
 
 ## Facets
 

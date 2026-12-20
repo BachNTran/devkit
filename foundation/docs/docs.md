@@ -10,8 +10,8 @@ with a picture, because a diagram is fast to read and text is slow.
 | workspace | `README.md` at the root | what is in the workspace, where to start, the tiers | rules, module internals |
 | tier repo (dev kit, core, project) | `<repo>/README.md` | what this repo holds, its children, how to build and test it | a child's internals: link the child |
 | module | `<module>/<module-name>.md` (DOC-12) | what it is for, its interface, how to test it, its facets | rules that apply to every module |
-| standard | `foundation/<standard>/README.md` | numbered rules with the reason for each | examples longer than a few lines |
-| open issues | `NOTES.md` beside the README | deviations, gaps, known problems | decisions already made: move them into a rule |
+| standard | `foundation/<standard>/<standard>.md` (DOC-12) | numbered rules with the reason for each | examples longer than a few lines |
+| open issues | `NOTES.md` beside the module doc | deviations, gaps, known problems | decisions already made: move them into a rule |
 | session handoff | `handoff/` at the root | status and history for the next session | anything a later session must follow: put it in a standard |
 
 ## Rules
@@ -37,7 +37,7 @@ it is. Then a table or bullets. Put long reasons and history at the end or in
 `NOTES.md`. No preamble and no restating the title.
 
 **DOC-5 — Write for the scope's reader.** A repo README is read by someone
-deciding whether to open it; a module README by someone about to change it; a
+deciding whether to open it; a module doc (DOC-12) by someone about to change it; a
 standard by someone checking their work against it. Say what that reader needs
 and stop.
 
@@ -47,7 +47,7 @@ makes a doc wrong, fix the doc in the same change.
 **DOC-7 — A block's text lives in markdown.** What you read when you click
 a block is a section of a markdown file, not text in the facet: the facet holds
 structure (ids, kinds, labels, links), `doc: facets/<facet>.md#<node>` points
-at the words. A module block shows that module's README. Owner, 2026-12-19:
+at the words. A module block shows that module's doc (DOC-12). Owner, 2026-12-19:
 "when I click on it and it displays some text, that should be from the
 markdown document".
 
@@ -93,7 +93,9 @@ decision blocks; a line for routine steps). A core or project may override it
 for its scope; every module in that scope then follows the same depth, so all
 future modules look alike. Owner, 2026-12-20 (hub chat): "I don't mind it creates those. just that we need
 to be consistent for all future modules". Replaces the earlier wording of this
-rule (WAY-13).
+rule (WAY-13). The setting is `doc_depth` (SPEC §2.7): `standard` is the
+default above, `none`, `line` or `section` one depth for every block; `devkit
+validate` gives the info `doc-depth` for each facet whose blocks differ (WI-0070).
 
 **DOC-14 — The docs are a structured, owner-arranged wiki.** The docs of a
 workspace form one tree the owner arranges: groups of any depth (for example a

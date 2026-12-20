@@ -6,7 +6,6 @@ import { releaseFile, reposOf } from "../core/access.ts";
 import { findWorkspaceRoot } from "../core/loader.ts";
 import { buildWorkspace, type Built } from "../core/model.ts";
 import type { Diagnostic } from "../core/types.ts";
-import { approve } from "../write/approve.ts";
 import { WriteError } from "../write/files.ts";
 import { writeLock } from "../write/lock.ts";
 import { attest, verifyModule } from "../write/verify.ts";
@@ -17,6 +16,8 @@ import { buildReport, renderReport } from "../core/report.ts";
 import { agentsFeed, beatAgent, logAgent, postAgent, type ActivityKind, type AgentState } from "../write/agents.ts";
 import { listChats, postChat, readChat, type ChatFrom } from "../write/chat.ts";
 import { json as toJson, safeWrite, writeAtomic } from "../write/files.ts";
+import { commitRecords, initRecords, migrateRecords, RECORDS_BRANCH } from "../write/records.ts";
+import { writeAutopilotState } from "../write/autopilot.ts";
 
 const HELP = `devkit — turn module files into a navigable model
 
@@ -29,8 +30,8 @@ usage: devkit <command> [options]      (workspace = --root <dir> or nearest devk
                                             run non-manual verify envs; unchanged => skipped
   verify <moduleId> --attest <env> --by <name> --result pass|fail [--summary "..."]
   verify <moduleId> --env <env> --attest pass|fail --by <name> [--note "..."]
-                                            record a manual env result
-  approve <moduleId> [--node <facetId>#<nodeId> | --all-nodes] --by <name>
+                                            record a manual env result, as agent:<name> (never a human's)
+  approve ...                               refused: the owner approves on the hub, with the passcode
   version [<repo>]                          repo version(s) and modules changed since its manifest
   version <repo> bump patch|minor|major [--by <name>]
   version <repo> set <MAJOR.MINOR.PATCH> [--by <name>]
@@ -50,6 +51,11 @@ usage: devkit <command> [options]      (workspace = --root <dir> or nearest devk
   agent [list] [--json]                     every agent, its item, release, doing, state, last report
   chat [list] | chat <agent> [--json] | chat <agent> post "<text>" [--item WI-n] [--as agent|human]
                                             the hub's chat with an agent (SPEC §4.6); post defaults to --as agent
+  records init [<repo>]                     records branch (devkit/records) checked out at <repo>/.devkit/records (LAY-12)
+  records commit [<repo>] [-m "<message>"]  commit the records worktree, on the records branch only (never on main)
+  records migrate [--dry-run]               move work/chat, work/agents, work/inbox into the records dir
+  autopilot state [--json]                  write <records dir>/autopilot/state.json (run, releases, questions, agents)
+                                            and print its one-line summary; tools/watchdog.sh reads it (WAY-22)
   export -o <file> [--now <iso>]            write model.json (--now fixes generatedAt, for reproducible files)
   serve [--port 4477] [--host 127.0.0.1] [--viewer <dist>] [--allow-origin <origin>,...] [--allow-host <name>,...]
                                             HTTP API (+ static viewer); browsers only from its own origin
@@ -58,13 +64,13 @@ usage: devkit <command> [options]      (workspace = --root <dir> or nearest devk
 `;
 
 type Args = { _: string[]; flags: Record<string, string | true> };
-const BOOL = ["all", "force", "all-nodes", "help", "json", "verbose", "allow-file"] as const;
-const STRING = ["root", "env", "attest", "by", "result", "summary", "note", "node", "port", "host", "viewer", "out", "template",
-  "id", "path", "branch", "role", "item", "release", "doing", "state", "as", "allow-origin", "allow-host", "now", "editor-url", "editor-token-file"] as const;
+const BOOL = ["all", "force", "all-nodes", "help", "json", "verbose", "allow-file", "dry-run"] as const;
+const STRING = ["root", "kind", "env", "attest", "by", "result", "summary", "note", "node", "port", "host", "viewer", "out", "template",
+  "id", "path", "branch", "role", "item", "release", "doing", "state", "as", "allow-origin", "allow-host", "now", "editor-url", "editor-token-file", "message"] as const;
 const OPTIONS: ParseArgsConfig["options"] = {
   ...Object.fromEntries(BOOL.map((k) => [k, { type: "boolean" as const }])),
   ...Object.fromEntries(STRING.map((k) => [k, { type: "string" as const }])),
-  o: { type: "string", short: "o" }, help: { type: "boolean", short: "h" },
+  o: { type: "string", short: "o" }, message: { type: "string", short: "m" }, help: { type: "boolean", short: "h" },
 };
 
 /** node:util parseArgs with the CLI's options; an unknown option is an error (exit 2), not a silent flag. */
@@ -168,16 +174,9 @@ export async function main(argv: string[]): Promise<number> {
       }
       return failed ? 1 : 0;
     }
-    case "approve": {
-      const b = buildWorkspace(root);
-      const id = args._[1];
-      if (!id) throw new WriteError("usage: devkit approve <moduleId> [--node <facetId>#<nodeId> | --all-nodes] --by <name>");
-      const by = str(args.flags.by);
-      if (!by) throw new WriteError("approve needs --by <name>");
-      const scope = args.flags["all-nodes"] ? "all-nodes" : str(args.flags.node) ?? "module";
-      for (const a of approve(b, id, { scope, by })) console.log(`approved ${id} ${a.scope} @ ${a.hash.replace(/^sha256:/, "").slice(0, 12)} by ${a.by}`);
-      return 0;
-    }
+    case "approve":
+      // WAY-5, WAY-23: no CLI path records an approval; a shell is where agents run
+      throw new WriteError("refused: only the owner approves, on the hub with the passcode (WAY-23); the CLI never approves");
     case "version": {
       const b = buildWorkspace(root);
       const [, repoId, action, arg] = args._;
@@ -286,6 +285,36 @@ export async function main(argv: string[]): Promise<number> {
       if (args.flags.json) { console.log(JSON.stringify(t, null, 2)); return 0; }
       for (const m of t.messages) console.log(`#${m.id} ${m.at} ${m.from}${m.item ? ` [${m.item}]` : ""}: ${m.text}`);
       console.log(`unread: owner ${t.unread.human}, agent ${t.unread.agent}`);
+      return 0;
+    }
+    case "records": {
+      const b = buildWorkspace(root);
+      const sub = args._[1], repo = args._[2];
+      const rel = (d: string) => path.relative(root, d) || ".";
+      if (sub === "init") {
+        const r = initRecords(b, repo);
+        console.log(`${r.created ? "created" : "already set up:"} ${rel(r.dir)} on ${r.branch}${r.ignoreAdded ? " (added /.devkit/ to .gitignore)" : ""}`);
+        for (const k of r.kept) console.log(`kept (already in the records dir): ${k}`);
+        return 0;
+      }
+      if (sub === "commit") {
+        const r = commitRecords(b, { repo, message: str(args.flags.message) });
+        console.log(r.committed ? `committed ${r.files} file(s) to ${RECORDS_BRANCH} (${r.commit}); push: git push origin ${RECORDS_BRANCH}` : "nothing to commit");
+        return 0;
+      }
+      if (sub === "migrate") {
+        const r = migrateRecords(b, { dryRun: !!args.flags["dry-run"] });
+        for (const f of r.moved) console.log(`${r.dryRun ? "would move" : "moved"} ${f}`);
+        for (const f of r.kept) console.log(`kept (already in the records dir): ${f}`);
+        console.log(`${r.moved.length} file(s) ${r.dryRun ? "to move" : "moved"} to ${rel(r.dir)}, ${r.kept.length} kept`);
+        return 0;
+      }
+      throw new WriteError("usage: devkit records init|commit|migrate [<repo>] [-m \"<message>\"] [--dry-run]");
+    }
+    case "autopilot": {
+      if (args._[1] !== "state" || args._[2]) throw new WriteError("usage: devkit autopilot state [--json]");
+      const { state } = writeAutopilotState(buildWorkspace(root));
+      console.log(args.flags.json ? JSON.stringify(state, null, 2) : state.summary);
       return 0;
     }
     case "export": {

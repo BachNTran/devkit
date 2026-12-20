@@ -54,6 +54,8 @@ repos:                      # each is a repo root (here: folders; in real life s
   - { id: thermo, path: projects/thermo-alarm }
 work: work                  # work items + releases dir
 facets: facets              # optional authored facets for the workspace root module
+entries:                    # optional (MOD-12): the root module's entry points, as in a module.yaml (§2)
+  - { kind: hook, id: command, title: devkit command, trigger: "a person, the hub or an agent asks" }
 ```
 
 The engine synthesizes a root module with id `workspace` from this file. Each
@@ -130,6 +132,36 @@ git's credential helper or an SSH key on the server. Allowed: `https:`,
 `ssh://u:p@`, `u:p@host:path`) is refused. `file:` (a local path) only from the
 CLI with `--allow-file`, never over HTTP.
 
+### 1.4 Records — `<repo>/.devkit/records/` on the `devkit/records` branch (LAY-12, WI-0054)
+
+Each repo keeps three storage layers (LAY-12): source on its main branch,
+generated output ignored and rebuilt, and **records**: what the engine writes at
+run time that is not source. Records are the chat threads (§4.6), agent status
+and activity (§4.5), the director inbox (§4.2) and seen marks (§4.8). They live
+on a branch of their own, `devkit/records`, checked out as a git worktree at
+`<repo>/.devkit/records/`, which is ignored on main. The branch is pushed with
+the repo (`git push origin devkit/records`) and never merged into main.
+
+- **Which repo.** A repo's records dir is `<dir>/.devkit/records`, where `<dir>`
+  is the nearest dir from the repo up to the workspace root that holds `.git`,
+  else the workspace root. The engine's own record stores use the workspace's.
+- **`devkit records init [<repo>]`** makes sure `.devkit/` is ignored on main
+  (it adds `/.devkit/` to `.gitignore` when it is not), creates the branch
+  (from `origin/devkit/records` when there is one, else as a root commit of the
+  empty tree, so it shares no history with main) and checks it out there. Records
+  written before init (a plain folder) move into the worktree.
+- **First use.** Every records writer creates the dir on its first write: as the
+  worktree when the workspace root is a git repo, else as a plain folder.
+- **`devkit records commit [<repo>] [-m <message>]`** commits every change in the
+  worktree, and only when the worktree is on `devkit/records`; it never commits on
+  main and never pushes.
+- **`devkit records migrate [--dry-run]`** moves `chat/`, `agents/` and `inbox/`
+  from the workspace work dir into the records dir (initialising it first). A file
+  already in the records dir is never overwritten; it stays where it was and is listed.
+
+The data dir (§2.4) stays apart: the approver passcode hash, approvals and the
+approved copies are kept there, outside any branch an agent can commit to.
+
 ## 2. Module manifest — `<dir>/module.yaml`
 
 ```yaml
@@ -162,7 +194,7 @@ artifacts:                  # role -> list of paths/globs relative to the module
   tests: [test/**/*]
   fakes: [fakes/*]
   build: [CMakeLists.txt]
-  docs: [README.md]
+  docs: [sht3x.md]           # the module doc is named after the module (DOC-12)
   facets: [facets/*]
 verify:                     # verification environments
   - env: host
@@ -191,6 +223,9 @@ Rules
   port, board, app, tool, script, firmware, api, protocol; another kind is the info `module-kind-nonstandard`.
 - `requires[].interface` and `implements[]` are `"<moduleId>#<interfaceId>"`. Unresolved => diagnostic error.
 - `implements` counts like `requires` for the closure hash, and shows as a `provides` edge to that interface in derived facets.
+- The module doc (DOC-12) is `<module-name>.md`, the name being the last segment of the id (`fw.drv.sht3x` -> `sht3x.md`); the
+  model carries it as `readme` with its file as `readmeFile`. Repo and workspace roots keep `README.md`. A module that has
+  only a `README.md` is still read, with the info `doc-readme-name`.
 
 ### 2.1 Requirements — `requirements.yaml`
 
@@ -239,8 +274,8 @@ record per-case results: `DEVKIT-TC <TC-ID> PASS` or `DEVKIT-TC <TC-ID> FAIL`.
       "by": "engine", "summary": "9/9 cases", "cases": { "SHT3X-TC-001": "pass" } }
   ],
   "approvals": [
-    { "scope": "module", "hash": "sha256:…", "by": "human", "at": "…" },
-    { "scope": "facet:runtime#poll", "hash": "…", "by": "human", "at": "…" }
+    { "scope": "module", "hash": "sha256:…", "by": "human:owner", "at": "…" },
+    { "scope": "facet:runtime#poll", "hash": "…", "by": "human:owner", "at": "…" }
   ] }
 ```
 Latest record per env wins. Each env has a **verification key** (MOD-8): the
@@ -298,7 +333,8 @@ Review marks do not live in the repos. Approvals are written to
 `<data dir>/reviews.json` (`{modules: {<id>: [approval…]}}`), never to
 `traveler.json`; approvals already inside a traveler are still read when the
 data dir has none for that module. Data dir = `$DEVKIT_DATA`, else
-`<root>/.devkit` (ignored by git).
+`<root>/.devkit` (ignored by git). Review marks are not records (§1.4): they
+stay in the data dir, beside the passcode hash.
 
 ### 2.5 Feedback — `<module>/feedback.yaml` (written by the viewer and agents, committed, never hashed)
 
@@ -342,6 +378,41 @@ writer that waits 5 s gives up with an error). `devkit verify` re-hashes after a
 run and records nothing if the env's key moved during it (outcome `changed`),
 kills the run's whole process group on timeout, and keeps only the last 64 kB of
 output (case lines are parsed as they stream).
+
+### 2.7 Rule settings — `<foundation>/settings.yaml` and `settings:` in `module.yaml` (LAY-13, DOC-13, WI-0070)
+
+Every rule that is a choice has a dev kit default, in `<foundation>/settings.yaml` (else the engine's
+bundled copy, `engine/schemas/settings.yaml`):
+
+```yaml
+devkit: 1
+settings:
+  doc_depth:                        # key: [a-z][a-z0-9_]*
+    default: standard
+    values: [standard, none, line, section]   # optional: the allowed values; else any non-empty string
+    rule: DOC-13                    # optional: the rule it chooses for
+    summary: How much a diagram block's doc says.
+```
+
+The dev kit's keys: `coding_standard` (default `by-language`), `doc_depth` (`standard`), `diagram_style`
+(`standard`), `test_depth` (`standard`) and `naming` (`by-language`); the file says what each value means. A
+core or project overrides a key in writing, in a `module.yaml` (usually its repo root):
+
+```yaml
+settings: { doc_depth: line, coding_standard: acme.std.c }
+```
+
+The value holds for that module and every module below it; the nearest module up the parent chain wins,
+then the default. The model gives every module `settings`: per key `{value, from, file}`, `from` being
+the module that set it (`null` for the default) and `file` that module.yaml or the defaults file, relative
+to the workspace root. A key the defaults do not know warns `setting-unknown`, a value outside the key's
+`values` `setting-invalid`; neither overrides.
+
+**Doc depth (DOC-13).** A block doc is `none` (no text), `line` (one paragraph, no list, table, heading or
+code) or `section` (anything more). `doc_depth` is `none`, `line` or `section` for every block, or
+`standard`: `section` for module, interface and decision blocks, `line` for every other block. validate
+gives the info `doc-depth` once per authored facet, naming each non-group block whose doc (the resolved
+`doc`, else `detail`) is deeper or shallower than its module's setting.
 
 ## 3. Facets — `<module>/facets/<id>.facet.yaml`
 
@@ -399,7 +470,7 @@ usually `facets/<facet>.md`). The section starts at `<a id="<anchor>"></a>` (or
 at a heading whose slug is `<anchor>`) and runs to the next anchor or a heading
 of the same or higher level; its first heading is dropped (the block label is
 the title). A `module` node without `doc` shows the target module's
-`README.md`. `detail` is legacy inline text: it still works, the engine warns
+main doc (`<module-name>.md`, DOC-12). `detail` is legacy inline text: it still works, the engine warns
 `inline-detail`, and the viewer shows it only when there is no `doc`.
 
 ### 3.2 Drafts — `<module>/facets/<facet>.draft.yaml` (viewer-written, committed, never hashed)
@@ -448,6 +519,21 @@ Edge kinds: `flow data uses provides verifies traces contains event`.
 Viewpoints (standard): `overview` (structure/context), `runtime`, `interfaces`
 (ICD), `requirements`, `tests`, `anatomy` (files/artifacts), `toolchain`,
 `docs`, `workflow` (a process/philosophy), `work`. Custom viewpoints allowed.
+
+**Titles (DIA-21, WI-0067).** A facet's `title` is its viewpoint alone for the whole module
+(`Overview`, `Tests`), or `<Viewpoint> · <entry kind> <name>` for one entry point (MOD-12):
+`Runtime · api sht3x_measure()`, `Runtime · task monitor`, `Runtime · hook tick ISR`; a level below the
+routine may follow as ` · <what>` (`Runtime · api i2c_write() · transaction`). The viewpoint is compared
+without case, `-` or `_`; the entry kind is `task`, `hook` or `api`. Any other title of an authored facet
+is the warning `facet-title-convention`. A `runtime` facet must name an entry point of its module: the
+name (up to the next ` · `), or its first word, without a trailing `(…)`, is one of that kind's `id`,
+`title` or `runs`, or for an api one of its interface's operations; otherwise, and whenever the module
+declares no entry point at all, the warning `runtime-facet-no-entry`. Derived facets are not checked.
+
+**Composition (DIA-22, WI-0073).** An `overview` or `system` facet shows composition: which modules there
+are and how they are wired, through their interfaces. Control flow belongs to a `runtime` facet of the
+module that runs it, so an authored `overview` or `system` facet holding `start`, `decision` or `end`
+nodes is the warning `composition-has-control-flow`, naming them. Derived facets are not checked.
 
 Optional layout: `<module>/facets/<id>.layout.json` = `{ "nodes": { "<id>": {"x":0,"y":0} } }`.
 
@@ -501,6 +587,10 @@ touches: [fw.drv.sht3x]
 topic: sensor-reads         # optional (WRK-10): a flow or theme, lowercase slug; the work view groups by it
 owner: "agent:fw-worker"
 summary: ...
+from:                       # optional (WRK-20): the owner sources the item was made from, set by the engine
+  - { chat: "director#31" }         # message 31 of the director's chat thread (§4.6)
+  - { inbox: IN-20261219-a1b2 }     # an inbox note (§4.2)
+  - { feedback: FB-20261219-a1b2 }  # a feedback entry (§2.5)
 thread:                     # the focused per-item conversation
   - { at: "2026-12-10T10:00:00Z", from: orchestrator, kind: note, text: "..." }
   - { at: "...", from: "agent:fw-worker", kind: question, open: true, text: "..." }
@@ -511,6 +601,16 @@ Thread kinds: `note question answer decision report ask status`. A `report` list
 `files` every file the reporter created or changed, relative to the workspace root (WRK-11);
 MCP `devkit_work_report`. The derived `work` facet puts each topic's items in a `group`
 node `topic:<topic>`.
+
+**Sources (WRK-20, WI-0064).** `from` lists what the item was made from, each entry one of
+`{chat: "<agent>#<message id>"}`, `{inbox: IN-…}`, `{feedback: FB-…}`. The engine sets it: an ask with
+`from` (§4.4), filing an inbox note with items (§4.2), and MCP `devkit_work_from {id, from, replace?}`
+(adds each source once; `replace: true` sets the list, `[]` removes it). Every write checks that the
+source exists (the chat message in its thread, the inbox note, the feedback entry); a malformed or
+unknown one is refused. The model's `work.sources` maps each source key — `chat:<agent>#<n>`,
+`inbox:<id>`, `feedback:<id>` — to the items made from it, `{id, status}` in item order; the hub shows
+them as status chips on the chat message, inbox note or feedback entry, and each item shows
+`from: <source>` linking back. Feedback ids are unique per module file; the key leaves the module out.
 `work/releases/R-0.2.0.yaml`
 ```yaml
 id: R-0.2.0
@@ -543,7 +643,7 @@ merged set. A repo's work dir is never part of any module's artifacts or hash.
 Writes (thread posts) go to the file where the item lives. In the model, each
 item and release carries `repo`: the repo id, or `null` for the workspace's.
 
-### 4.2 Director inbox — `<workspace work dir>/inbox/IN-*.yaml` (hub-written, never hashed)
+### 4.2 Director inbox — `<records dir>/inbox/IN-*.yaml` (hub-written, records §1.4, never hashed)
 
 The hub's feedback button (WI-0029): the owner picks any elements of the page
 (one or a group of blocks, modules, facets, items, docs, or any element), writes
@@ -565,6 +665,7 @@ targets:                        # kind: block | module | facet | item | doc | el
 images: [IN-20261219-a1b2-1.png] # png | jpg | webp | gif, at most 4, 5 MB each
 filed: { at: "…", by: agent, items: [WI-0031] }   # set by the director; or `note:` when no item was needed
 ```
+Filing with `items` also adds `{inbox: <id>}` to the `from` of each of those items that exists (WRK-20).
 API: `POST /api/inbox {text, url?, targets?, images?: [{type?, data}]}` (`data` is
 base64 or a `data:` URL) -> `{entry}`; `GET /api/inbox?status=new|filed|all`. MCP:
 `devkit_inbox_list`, `devkit_inbox_file {id, items?, note?}`. A static viewer
@@ -581,7 +682,7 @@ given with `devkit serve --allow-origin <origin>[,<origin>…]`
 may call it from a browser: such a request gets its origin echoed in
 `Access-Control-Allow-Origin`; any other origin gets no CORS header on a read
 and 403 on a write. Requests without an `Origin` (CLI, curl, agents) are not
-affected. **Hosts:** the API answers only when the `Host` header names
+affected, except the approval routes (§4.10), which need the own origin. **Hosts:** the API answers only when the `Host` header names
 loopback (`localhost`, `127.0.0.1`, `::1`), the bind address, or a name given
 with `--allow-host <name>[,<name>…]` (or `DEVKIT_ALLOW_HOSTS`); anything else is
 403, so a DNS-rebinding page (its own name pointed at this address) gets
@@ -597,7 +698,8 @@ served only from inside the viewer dir (403 otherwise).
 ### 4.4 Contextual work requests (WRK-12)
 
 The owner right-clicks a block, a module or an empty canvas spot and writes one
-sentence. `POST /api/ask {module, facet?, block?, text, item?}`:
+sentence. `POST /api/ask {module, facet?, block?, text, item?, from?}` (`from`: the sources it is made from,
+§4, recorded on the new or the open item; a bad or unknown source is a 400):
 - with `item` (an open item): appends `{kind: ask, from: human, text, place}` to its thread;
 - without: writes a new item in the work dir of the module's repo (§4.1), else the
   workspace's, with the next free `WI-` number:
@@ -633,7 +735,7 @@ release still `planning` or its scope changed, an item not `done`, a module not
 `verified` (or `none`) or not approved. `ready` = no blockers; the command exits
 1 while not ready.
 
-### 4.5 Live agent status — `<workspace work dir>/agents/<id>.yaml` (WRK-14, WI-0043; runtime, never hashed, ignored by git)
+### 4.5 Live agent status — `<records dir>/agents/<id>.yaml` (WRK-14, WI-0043; records §1.4, never hashed, never on main)
 
 ```yaml
 devkit: 1
@@ -668,7 +770,7 @@ the SSE stream (`GET /api/events`) sends `event: agents` with the same feed as
 `data` whenever an agent file or log changes, so each log append is pushed (agent files never trigger `changed`);
 without SSE, poll `GET /api/agents`.
 
-### 4.6 Chat with agents — `<workspace work dir>/chat/<agent>.yaml` (WI-0018; runtime, never hashed, ignored by git)
+### 4.6 Chat with agents — `<records dir>/chat/<agent>.yaml` (WI-0018; records §1.4, never hashed, never on main)
 
 ```yaml
 devkit: 1
@@ -717,19 +819,21 @@ own and no project-specific kinds. Each source gives one kind:
 | `feedback` | an open feedback entry (§2.5) | the entry |
 | `inbox` | an unfiled inbox note (§4.2) | the note |
 | `chat` | a chat thread with agent messages the owner has not read (§4.6) | the last message |
+| `unfiled` | an owner chat message that no item names in `from` and no later agent message answers (WRK-20) | the message |
 
 The owner is a `from` of `human`, `human:<name>` or `owner`. **Rank** = impact × urgency:
 impact is the kind's weight (blocked 5, question 4, decision 4, review 3, approval 3, chat 2,
-inbox 2, feedback 1) plus 1 when the linked item is in a `locked` or `in_progress` release;
+unfiled 2, inbox 2, feedback 1) plus 1 when the linked item is in a `locked` or `in_progress` release;
 urgency = 1 + min(age in days, 14) / 7, so 1 to 3 (1 when the age is unknown). The linked item
-is the item itself, the chat's last message `item`, or the first item an inbox note targets.
+is the item itself, the chat's last message `item` (an unfiled message's own `item`), or the first item an inbox note targets.
+Open feedback and new inbox notes keep their own kinds: they are listed until resolved or filed.
 **Topic** is the linked item's `topic`, else `general`.
 
 `GET /api/attention` -> `{at, formula, total, groups: [{topic, rank, count, entries}]}`; groups
 highest rank first (a group's rank is its top entry's), entries highest rank first. An entry is
 `{kind, title, topic, rank, impact, urgency, at, age, source, link}`: `age` in seconds (`null` with
 no `at`), `source` `{type: item|module|feedback|inbox|chat, id, module?, item?, agent?, entry?}`
-(`entry` = the thread index), `link` the API path that returns the source.
+(`entry` = the thread index; the message id for `unfiled`), `link` the API path that returns the source.
 
 ### 4.8 Review backlog — `GET /api/backlog`, `POST /api/seen` (WRK-16, WI-0046)
 
@@ -744,7 +848,7 @@ new|changed, seen, changed?, links: {modules, docs, facets, files}, link}`: `fac
 `<module>#<facet>`, `docs` and `files` relative to the workspace root (an item's `files` are its
 reports' files, WRK-11; a doc's `facets` are those with a block whose text comes from it), `link`
 the API path of the source. **Seen marks** are records (LAY-12), never source and never hashed:
-`<workspace>/.devkit/records/seen/<owner>.json` holds, per item, module and doc, the state it had
+`<records dir>/seen/<owner>.json` (§1.4) holds, per item, module and doc, the state it had
 when marked and the time (`{devkit, owner, items, modules, docs}`; a module also keeps its file
 hashes, so a later change lists its files). Owner ids are `[a-z0-9._-]`, default `human`.
 
@@ -791,6 +895,81 @@ cache_read}, cost, unpriced}` (`messages` may be a fraction after a split). `fro
 times or days (`to` inclusive; a bare day is the whole day); `item` and `release` keep only their
 share of each message. An unknown item or release, or a bad date, is a 400.
 
+### 4.10 Approvals on the hub — `POST /api/approve`, `POST /api/revoke` (WAY-5, WAY-23, WI-0035)
+
+Only the owner approves, and only by a click on the hub after entering a passcode. No MCP tool, CLI
+command or API call without a hub session records or removes an approval: `devkit_approve` always
+refuses, and `devkit approve` exits 2 with the reason.
+
+**Passcode.** Set once from the hub: the first approve with no passcode set asks to create one (at
+least 8 characters, typed twice). Only a salted scrypt hash (N 2^15, r 8, p 1, 16-byte salt) is
+kept, in `<data dir>/approver.json` (mode 0600, outside the repo when `DEVKIT_DATA` is set). The
+passcode and its hash are never returned or logged. To reset it, the owner deletes that file on the
+machine that runs the hub.
+
+**Routes.** All four writes below answer only a browser on the hub's own origin (§4.3): a request
+without an `Origin` (curl, an agent, the CLI) or with another one is a 403.
+- `GET /api/approver` -> `{passcode: boolean, session: boolean}` (is one set; is the sent token valid).
+- `POST /api/approver/setup {passcode, confirm}` -> `{token, expires}`; 400 if short or the two
+  differ; 409 once a passcode is set.
+- `POST /api/approver/login {passcode}` -> `{token, expires}`; 401 on a wrong passcode; 409 when
+  none is set; the fifth wrong passcode from one address within a minute, and every try after it in
+  that minute, is a 429 with `Retry-After`. The compare is constant-time.
+- `POST /api/approve {module, scope?}` and `POST /api/revoke {module, scope?}` need
+  `Authorization: Bearer <token>` (401 without a valid one). `scope` is `module` (default),
+  `all-nodes` or `facet:<facetId>#<nodeId>`. The approval records `by: "human:owner"`; a `by` in the
+  body is ignored. Approve answers `{approvals}`, revoke `{revoked}` (the marks it removed; none is a
+  400). Both send the SSE `changed` event.
+
+A token lives 30 minutes and is kept in the hub's memory only (a restart logs out). The viewer asks
+for the passcode once per browser session (a small dialog), keeps the token in `sessionStorage`,
+and asks again when the engine answers 401.
+
+**Manual attestation.** `devkit verify --attest` stays for manual envs (TST-5). The engine cannot
+tell who ran the procedure from a shell, so the record says `by: "agent:<name>"`, and a `--by` that
+claims a human (`human`, `human:<name>`, `owner`) is refused.
+
+### 4.11 Autopilot state and watchdog — `<records dir>/autopilot/state.json` (WAY-22, WI-0074; records §1.4, never hashed)
+
+`devkit autopilot state [--json]` writes one small file that says whether the director has work it can
+do now, from the stores above, and prints its one-line summary (`--json`: the state):
+
+```json
+{ "devkit": 1, "at": "…", "status": "running",
+  "summary": "autopilot running · REL-13 2 in progress, 0 blocked · 1 open question · last: engine 3 min ago · stale: none",
+  "releases": [ { "id": "REL-13", "title": "…", "status": "locked", "items": 4, "done": 1, "inProgress": ["WI-0070"], "blocked": [] } ],
+  "questions": [ { "kind": "question", "item": "WI-0070", "entry": 2, "at": "…", "text": "WI-0070: …" } ],
+  "owner": { "at": "…", "what": "chat director#41" },
+  "activity": { "agent": "engine", "at": "…", "doing": "…" },
+  "finished": [ { "id": "viewer", "at": "…" } ],
+  "stale": [] }
+```
+
+`status` is `running` when an unfinished agent (§4.5) has reported in the last 15 minutes, `stale` when
+every unfinished agent is silent longer, else `waiting` when an owner question or decision is open (as
+the attention queue lists them, §4.7) or an active item is blocked, else `idle`. `releases` are the
+`locked` and `in_progress` releases; the summary names only those with items in progress or blocked.
+`owner` is the owner's latest word: a thread entry by the owner, a chat message from `human`, or an inbox
+note. `activity` is the agent that reported last; `finished` the agents with state `done`, newest first
+(at most 10); `stale` the unfinished agents silent for 15 minutes.
+
+`tools/watchdog.sh [--no-refresh] [--state <file>] [--every <minutes>]` is the cheap check: no
+model, no tokens. It refreshes the file (the command `DEVKIT_AUTOPILOT_REFRESH`, default `devkit
+autopilot state` in the dev container; `--no-refresh` when something else keeps it fresh), reads only
+that file, and prints one line `wake: <reasons> · <summary>` when the director should resume, nothing
+otherwise. Reasons: `answer arrived (<what>)` when `owner.at` is newer than in the last state it saw,
+`agent finished (<ids>)` for agents newly in `finished`, `run stale (<ids> silent 15 min)` when `status`
+turns `stale`. The last state seen is kept beside the file (`watchdog.seen.json`), so each reason wakes
+once; the first check only records what it sees, except a stale run. One check per call suits cron or a
+systemd timer; `--every <minutes>` repeats until a check wakes, then exits 0. Exit 2 on a usage error, a
+failed refresh or a missing file.
+
+**In a session.** The director starts the watchdog as a background task before it goes quiet
+(`tools/watchdog.sh --every 30`, run in the background), so the session is woken only when the
+task ends with its wake line; it then reads that line and the state file, not its whole context, and
+resumes from them. Outside a session, a timer runs the one-shot form and hands any wake line to whatever
+starts the director (`claude --continue` with the line as the prompt).
+
 ## 5. Engine output — `model.json` (the ONLY thing the viewer reads)
 
 Typed once in `contract/model.ts`; the file formats of §1–§4 and their fixed sets are generated
@@ -805,9 +984,11 @@ interface Model {
                devkit: DevkitView };                       // §1.2
   modules: Record<string, ModuleView>;
   work: { items: (WorkItem & { repo: string | null })[];   // as in §4, plus the repo it lives in (§4.1)
-          releases: (Release & { repo: string | null })[] };
+          releases: (Release & { repo: string | null })[];
+          sources: Record<string, { id: string; status: string }[]> };  // §4 sources: key -> items made from it
   diagnostics: { level: "error"|"warn"|"info"; code: string; message: string; module?: string }[];
   feedback: (FeedbackItem & { module: string })[];         // §2.5, oldest first
+  docs: DocsNode[];                                        // §5.4: the docs tree, repo trees nested, then Unsorted
 }
 interface RepoView {                // one per repo of the workspace file, in file order
   id: string; path: string; module: string;  // module = id of the repo's root module ("" if missing)
@@ -847,9 +1028,13 @@ interface ModuleView {
   approved: boolean;                // module-scope approval matches current hash
   entries: { kind: "task"|"hook"|"api"; id: string; title: string; summary?: string;
              period?: string; trigger?: string; runs?: string; interface?: string }[];  // MOD-12, §2
+  settings: Record<string, { value: string; from: string | null; file: string }>;  // §2.7: from = the module that set it
+                                    // (null: the dev kit default), file = that module.yaml or the defaults file
   sinceApproval: { at: string; by: string;
                    changed: { path: string; change: "added"|"modified"|"removed" }[] } | null;  // §2.4; null = never approved
-  readme?: string;                  // markdown of the module's README.md, if any
+  readme?: string;                  // markdown of the module's main doc, if any (DOC-12)
+  readmeFile?: string;              // its file, module-relative: <module-name>.md (the last segment of the id); README.md at
+                                    // repo and workspace roots, or a module not renamed yet (info doc-readme-name)
   facets: FacetView[];              // authored first (file-name order), then derived in §3.1 order
   defaultFacet: string;
 }
@@ -916,6 +1101,52 @@ the data dir outside the repo. `devkit serve --editor-url <url>
 `{configured: false}`); like every read it is given to the hub's own origin
 only (§4.3). "Open in editor" on a module opens `?folder=<root>`; on a file it
 adds `payload=[["openFile","vscode-remote://<host><root>/<path>"]]`.
+
+### 5.4 Docs tree — `docs.tree.yaml` (DOC-14, WI-0069; hub- and agent-written, committed, never hashed)
+
+The owner arranges the docs as one tree: groups of any depth, in his order. The
+workspace root and each repo root may hold a `docs.tree.yaml`; each `doc` is a
+markdown file relative to that dir (a repo tree holds only docs inside its repo).
+
+```yaml
+devkit: 1
+title: Platform docs          # repo tree only: its group's title (default: the repo module's title)
+items:
+  - { doc: README.md, title: Start here }   # title default: the file's first heading
+  - group: Development
+    id: development           # unique in the file; default: the title as a slug (-2, -3 when taken)
+    items:
+      - group: Test
+        items: [ { doc: testkit/testkit.md } ]
+  - { repo: core }            # workspace tree only: where that repo's own tree goes
+```
+
+The model's `docs` is the workspace tree, each repo tree as a group (`id: ""`,
+`tree: <repo id>`) where `repo:` places it or else after it in repo order, then
+`Unsorted` (`id: unsorted`, `tree: null`): every module doc and `docs` artifact
+no tree places. A leaf that is missing, not markdown or outside its tree's dir
+warns `docs-tree-missing` and is left out; a doc or repo placed twice
+`docs-tree-duplicate`; a repo placed by a repo tree or unknown `docs-tree-repo`.
+
+```ts
+type DocsNode = DocsGroup | DocsLeaf;
+interface DocsGroup { kind: "group"; id: string; title: string; tree: string | null; children: DocsNode[] }
+interface DocsLeaf  { kind: "doc"; path: string;   // relative to the workspace root
+                      title: string; module: string; tree: string | null;
+                      markdown?: string }          // absent when the file is its module's doc (readme)
+```
+
+Writes, one operation each, under the write lock, checked against
+`docstree.schema.json`; every group's id is pinned in the file, so a rename
+keeps it: `POST /api/docs/tree {op, tree, title?, group?, doc?, parent?, index?}`
+(own origin only, §4.3; answers the result plus the new `docs`) and the MCP tool
+`devkit_docs_tree` (without `op`: the outline, no text). `tree` is `workspace`
+or a repo id; `parent` a group id (none or `""`: the top level); `doc` is
+workspace-relative; `index` is the place in the target list once the moved
+entry is taken out (default: the end). Ops: `create {title, parent?, index?}`,
+`rename {group, title}`, `move {group | doc, parent?, index?}` (a doc not yet in
+that tree is placed), `remove {group | doc}` (a removed group's entries take its
+place). The hub's Docs page shows the tree and edits it (WI-0068).
 
 ## 6. Repos in this sample workspace
 

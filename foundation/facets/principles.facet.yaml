@@ -1,7 +1,7 @@
 devkit: 1
 id: principles
 viewpoint: overview
-title: The principles
+title: Overview
 summary: The whole philosophy on one screen. Open any block for the standard that elaborates it.
 direction: DOWN
 nodes:

@@ -22,12 +22,14 @@ const NAMES = {
   "layout": { "": "LayoutFile" },
   "lock": { "": "LockFile" },
   "traveler": { "": "TravelerFile" },
-  "workitem": { "": "WorkItemFile", "/properties/thread/items": "ThreadEntry", "/properties/place": "Place", "/properties/thread/items/properties/place": "Place" },
+  "workitem": { "": "WorkItemFile", "/properties/thread/items": "ThreadEntry", "/properties/place": "Place", "/properties/thread/items/properties/place": "Place", "/properties/from/items": "ItemSource" },
   "release": { "": "ReleaseFile" },
   "feedback": { "": "FeedbackFile", "/properties/items/items": "FeedbackItem" },
   "draft": { "": "FacetDraft", "/properties/nodes/items": "DraftNodeOp", "/properties/edges/items": "DraftEdgeOp", "/properties/marks/items": "SketchMark" },
   "version": { "": "VersionManifestFile" },
   "inbox": { "": "InboxEntry", "/properties/targets/items": "InboxTarget" },
+  "docstree": { "": "DocsTreeFile", "/$defs/node": "DocsTreeNode" },
+  "settings": { "": "SettingsFile" },
 };
 /** Fixed sets: name -> [schema file, JSON pointer to the schema holding the `enum`]. */
 const SETS = {

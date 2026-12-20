@@ -1,7 +1,7 @@
 devkit: 1
 id: release-routine
 viewpoint: workflow
-title: The release routine
+title: "Workflow · task release-routine"
 summary: From a locked scope to one report — what is discovered, which envs run or are skipped and why, who attests the manual ones (TST-12).
 direction: DOWN
 nodes:

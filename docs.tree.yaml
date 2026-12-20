@@ -1,0 +1,37 @@
+# The dev kit's docs tree (DOC-14, SPEC §5.4); paths are relative to this dir.
+devkit: 1
+items:
+  - doc: README.md
+  - doc: SPEC.md
+  - doc: GLOSSARY.md
+  - group: Foundation
+    id: foundation
+    items:
+      - doc: foundation/foundation.md
+      - doc: foundation/module/module.md
+      - doc: foundation/layers/layers.md
+      - doc: foundation/docs/docs.md
+      - doc: foundation/diagrams/diagrams.md
+      - doc: foundation/testing/testing.md
+      - doc: foundation/review/review.md
+      - doc: foundation/versions/versions.md
+      - doc: foundation/work/work.md
+      - doc: foundation/working/working.md
+      - doc: foundation/lang-c/c.md
+      - doc: foundation/schemas/schemas.md
+      - doc: foundation/NOTES.md
+  - group: Platform
+    id: platform
+    items:
+      - doc: engine/engine.md
+      - doc: contract/contract.md
+      - doc: docs/architecture/architecture.md
+      - doc: viewer/viewer.md
+      - doc: engine/NOTES.md
+      - doc: viewer/NOTES.md
+  - group: Research
+    id: research
+    items:
+      - doc: research/prior-art.md
+      - doc: research/teams-and-testing.md
+      - doc: research/design-review-2026-12.md

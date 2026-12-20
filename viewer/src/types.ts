@@ -6,8 +6,8 @@ import type {
 
 export type {
   Model, ModuleView, FacetView, NodeView, EdgeView, RepoView, DevkitView, Diagnostic, EntryView, SinceApproval,
-  ModuleStatus, EnvStatus, TestResult, WorkItem, Release, FeedbackItem, NodeStyle, Place, ThreadEntry,
-  DraftNodeOp, DraftEdgeOp, SketchMark,
+  ModuleStatus, EnvStatus, TestResult, WorkItem, Release, FeedbackItem, NodeStyle, Place, ThreadEntry, ItemSource,
+  DraftNodeOp, DraftEdgeOp, SketchMark, DocsNode, DocsGroup, DocsLeaf,
 } from '../../contract/index.ts';
 
 export type Layer = ModuleView['layer'];
@@ -52,10 +52,41 @@ export interface AgentsFeed {
 }
 
 // SPEC §4.6 — chat with agents (WI-0018), from /api/chat and SSE `chat`; never in model.json
-export interface ChatMessage { id: number; at: string; from: 'human' | 'agent'; text: string; item?: string }
+/** WI-0048: a pasted or attached file, stored beside the thread; served by GET /api/chat/<agent>/files/<file>. */
+export interface ChatAttachment { name: string; file: string; type: string; bytes: number; image: boolean }
+export interface ChatMessage { id: number; at: string; from: 'human' | 'agent'; text: string; item?: string; attachments?: ChatAttachment[] }
 export interface ChatSummary { agent: string; messages: number; last?: ChatMessage; unread: { human: number; agent: number } }
 export interface ChatFeed { at: string; agent?: string; threads: ChatSummary[] }
 export interface ChatThread {
   devkit?: 1; agent: string; messages: ChatMessage[]; read: { human: number; agent: number }; unread: { human: number; agent: number };
 }
 
+
+// SPEC §4.7 — the attention queue (WRK-15, WI-0045), from GET /api/attention; never in model.json
+export type AttentionKind = 'blocked' | 'question' | 'decision' | 'review' | 'approval' | 'chat' | 'unfiled' | 'inbox' | 'feedback';
+export interface AttentionEntry {
+  kind: AttentionKind; title: string; topic: string; rank: number; impact: number; urgency: number;
+  at: string | null; age: number | null;
+  source: { type: 'item' | 'module' | 'feedback' | 'inbox' | 'chat'; id: string; module?: string; item?: string; agent?: string; entry?: number };
+  link: string;
+}
+export interface AttentionGroup { topic: string; rank: number; count: number; entries: AttentionEntry[] }
+export interface AttentionFeed { at: string; formula: string; total: number; groups: AttentionGroup[] }
+
+// SPEC §4.8 — the review backlog (WRK-16, WI-0046), from GET /api/backlog; never in model.json
+export interface BacklogEntry {
+  kind: 'item' | 'module' | 'doc'; id: string; title: string; change: 'new' | 'changed'; seen: string | null; changed?: string[];
+  links: { modules: string[]; docs: string[]; facets: string[]; files: string[] }; link: string;
+}
+export interface BacklogFeed { at: string; owner: string; total: number; entries: BacklogEntry[] }
+
+// SPEC §4.9 — usage and cost (WRK-17, WRK-19, WI-0047, WI-0055), from GET /api/usage; never in model.json
+export interface UsageTally { messages: number; tokens: { input: number; output: number; cache_write: number; cache_read: number }; cost: number; unpriced: number }
+export interface UsageSplit { director: UsageTally; agent: UsageTally; total: UsageTally }
+export interface UsageFeed {
+  at: string; filter: Record<string, string | null>; logs: { found: boolean; files: number }; rates: { file: string; count: number };
+  total: UsageTally; byRole: { director: UsageTally; agent: UsageTally };
+  byItem: (UsageSplit & { item: string; release?: string; agents: string[] })[];
+  byRelease: (UsageSplit & { release: string })[];
+  unattributed: UsageTally; unpricedModels: string[];
+}

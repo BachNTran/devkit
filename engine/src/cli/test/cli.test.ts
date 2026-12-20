@@ -27,13 +27,12 @@ describe("cli", () => {
     expect(v.out).toContain("plat.drv [hw:bench] manual");
     v = facet(root, "verify", "--all");
     expect(v.out).toContain("plat.drv [host] skipped (unchanged)");
-    expect(facet(root, "verify", "plat.drv", "--attest", "hw:bench", "--by", "human:dev", "--result", "pass").code).toBe(0);
+    expect(facet(root, "verify", "plat.drv", "--attest", "hw:bench", "--by", "bench", "--result", "pass").code).toBe(0);
     expect(facet(root, "status").out).toMatch(/plat\.drv\s+platform\s+verified/);
-    expect(facet(root, "verify", "plat.drv", "--env", "hw:bench", "--attest", "fail", "--by", "human:dev", "--note", "no reading").out)
+    expect(facet(root, "verify", "plat.drv", "--env", "hw:bench", "--attest", "fail", "--by", "bench", "--note", "no reading").out)
       .toContain("recorded plat.drv [hw:bench] fail");
     expect(facet(root, "status").out).toMatch(/plat\.drv\s+platform\s+failed/);
-    expect(facet(root, "verify", "plat.drv", "--attest", "hw:bench", "--by", "human:dev", "--result", "pass").code).toBe(0);
-    expect(facet(root, "approve", "plat.drv", "--node", "runtime#cmd", "--by", "human:dev").out).toContain("approved plat.drv facet:runtime#cmd");
+    expect(facet(root, "verify", "plat.drv", "--attest", "hw:bench", "--by", "bench", "--result", "pass").code).toBe(0);
     expect(facet(root, "lock", "--all").out).toContain("same    plat.drv");
     const out = path.join(root, "out/model.json");
     expect(facet(root, "export", "-o", out).code).toBe(0);
@@ -44,6 +43,20 @@ describe("cli", () => {
     expect(facet(root, "validate").code).toBe(0); // a failed test is status, not a diagnostic
     expect(facet(root, "bogus").code).toBe(2);
     expect(facet(root, "approve", "plat.drv").code).toBe(2);
+  });
+
+  it("ENG-TC-208 approve refuses; an attestation is recorded as the agent's, never a human's", () => {
+    const root = tempCopy();
+    const a = facet(root, "approve", "plat.drv", "--node", "runtime#cmd", "--by", "human:dev");
+    expect(a.code).toBe(2);
+    expect(a.out).toMatch(/only the owner approves, on the hub with the passcode/);
+    expect(fs.existsSync(path.join(root, ".devkit/reviews.json"))).toBe(false);
+    const t = facet(root, "verify", "plat.drv", "--attest", "hw:bench", "--by", "bench", "--result", "pass");
+    expect(t).toMatchObject({ code: 0 });
+    expect(t.out).toContain("recorded plat.drv [hw:bench] pass by agent:bench");
+    const h = facet(root, "verify", "plat.drv", "--attest", "hw:bench", "--by", "human:dev", "--result", "pass");
+    expect(h.code).toBe(2);
+    expect(h.out).toMatch(/claims a human/);
   });
 });
 
@@ -160,5 +173,50 @@ describe("cli chat (WI-0018)", () => {
     expect(show.out).toMatch(/#1 .* agent \[WI-0001\]: Working on WI-0001/);
     expect(JSON.parse(facet(root, "chat", "director", "--json").out).messages).toHaveLength(2);
     expect(facet(root, "chat", "director", "post").code).toBe(2);
+  });
+});
+
+describe("cli records (WI-0054)", () => {
+  it("ENG-TC-209 records init, migrate, commit", () => {
+    const root = tempCopy();
+    const env = { ...process.env, GIT_AUTHOR_NAME: "t", GIT_AUTHOR_EMAIL: "t@t", GIT_COMMITTER_NAME: "t", GIT_COMMITTER_EMAIL: "t@t" };
+    const git = (...a: string[]) => spawnSync("git", a, { cwd: root, encoding: "utf8", env });
+    git("init", "-q", "-b", "main"); git("add", "."); git("commit", "-q", "-m", "source");
+    fs.mkdirSync(path.join(root, "work/chat"), { recursive: true });
+    fs.writeFileSync(path.join(root, "work/chat/director.yaml"), "devkit: 1\nagent: director\nmessages: []\nread: { human: 0, agent: 0 }\n");
+    expect(facet(root, "records", "migrate", "--dry-run").out).toContain("would move work/chat/director.yaml");
+    expect(facet(root, "records", "migrate").out).toContain("1 file(s) moved to .devkit/records, 0 kept");
+    expect(facet(root, "records", "init").out).toContain("already set up: .devkit/records on devkit/records");
+    expect(facet(root, "records", "commit", "-m", "first").out).toContain("committed 1 file(s) to devkit/records");
+    expect(facet(root, "records", "commit").out).toContain("nothing to commit");
+    expect(git("log", "-1", "--format=%s", "devkit/records").stdout.trim()).toBe("first");
+    expect(facet(root, "records", "bogus").code).toBe(2);
+  });
+
+  it("ENG-TC-210 autopilot state prints one line or the JSON; the watchdog wakes once per reason, else prints nothing", () => {
+    const root = tempCopy();
+    const r = facet(root, "autopilot", "state");
+    expect(r).toMatchObject({ code: 0 });
+    expect(r.out.trim()).toMatch(/^autopilot waiting · R-0\.1\.0 1 in progress, 0 blocked · 1 open question · last: no agent · stale: none$/);
+    const file = path.join(root, ".devkit/records/autopilot/state.json");
+    expect(JSON.parse(facet(root, "autopilot", "state", "--json").out)).toEqual(JSON.parse(fs.readFileSync(file, "utf8")));
+    expect(facet(root, "autopilot", "bogus").code).toBe(2);
+    // the watchdog reads only the file (no refresh here); each change of the state is a reason once
+    const dog = (...a: string[]) => spawnSync("bash", [path.join(ENGINE_DIR, "../tools/watchdog.sh"), "--no-refresh", "--state", file, ...a], { encoding: "utf8" });
+    const put = (patch: object) => fs.writeFileSync(file, JSON.stringify({ ...JSON.parse(fs.readFileSync(file, "utf8")), ...patch }));
+    expect(dog()).toMatchObject({ status: 0, stdout: "" }); // first check: records what it sees
+    expect(fs.existsSync(path.join(root, ".devkit/records/autopilot/watchdog.seen.json"))).toBe(true);
+    expect(dog().stdout).toBe("");
+    put({ owner: { at: "2026-12-20T10:00:00.000Z", what: "WI-0001 answer" } });
+    expect(dog().stdout).toMatch(/^wake: answer arrived \(WI-0001 answer\) · autopilot waiting/);
+    expect(dog().stdout).toBe("");
+    put({ finished: [{ id: "w1", at: "2026-12-20T10:05:00.000Z" }] });
+    expect(dog("--every", "1")).toMatchObject({ status: 0, stdout: expect.stringMatching(/^wake: agent finished \(w1\) · /) }); // a wake ends the loop
+    put({ status: "stale", stale: ["w2"], owner: { at: "2026-12-20T10:20:00.000Z", what: "chat director#4" } });
+    expect(dog().stdout.trim()).toMatch(/^wake: answer arrived \(chat director#4\); run stale \(w2 silent 15 min\) · /);
+    expect(dog().stdout).toBe(""); // still stale: woken once
+    expect(dog("--bogus").status).toBe(2);
+    fs.rmSync(file);
+    expect(dog()).toMatchObject({ status: 2, stderr: expect.stringContaining("no state file") });
   });
 });
