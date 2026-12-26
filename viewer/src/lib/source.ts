@@ -1,6 +1,6 @@
 import bundled, { modelSource } from 'virtual:facet-model';
 import type { DocsTreeOp } from './docs';
-import type { DocsNode, AgentsFeed, AttentionFeed, BacklogFeed, ChatFeed, UsageFeed, ChatMessage, ChatThread, FacetDraft, FeedbackItem, FileDiff, Model } from '../types';
+import type { ChecksFeed, ChecksRequest, DocsNode, AgentsFeed, AttentionFeed, BacklogFeed, ChatFeed, UsageFeed, ChatMessage, ChatThread, FacetDraft, FeedbackItem, FileDiff, Model } from '../types';
 
 export const LIVE = import.meta.env.VITE_DEVKIT_LIVE === '1';
 
@@ -76,6 +76,24 @@ export function watchAttention(onFeed: (f: AttentionFeed) => void): () => void {
   return () => { stop = true; clearInterval(timer); offs.forEach((f) => f()); };
 }
 
+/** SPEC §4.12 — run-checks requests: pulled now, on every records change (`changed`) and every 30 s. */
+export const fetchChecks = (): Promise<ChecksFeed | null> => fetch('/api/checks').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+export function watchChecks(onFeed: (f: ChecksFeed) => void): () => void {
+  if (!LIVE) return () => {};
+  let stop = false;
+  const pull = () => fetchChecks().then((f) => { if (f && !stop) onFeed(f); });
+  pull();
+  const timer = setInterval(pull, 30_000);
+  const off = onEvent('changed', pull);
+  return () => { stop = true; clearInterval(timer); off(); };
+}
+/** Queue a run for the director (never runs anything here); `queued: false` when one already waits. */
+export async function postChecksRequest(at: { module?: string; facet?: string } = {}): Promise<{ request: ChecksRequest; queued: boolean }> {
+  const res = await fetch('/api/checks/request', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(at) });
+  if (!res.ok) throw await errOf(res, 'POST /api/checks/request');
+  return (await res.json()) as { request: ChecksRequest; queued: boolean };
+}
+
 /** SPEC §4.8 — the review backlog of the default owner, and marking entries seen. */
 export async function fetchBacklog(): Promise<BacklogFeed> {
   const res = await fetch('/api/backlog');
@@ -147,12 +165,37 @@ export async function approverEnter(passcode: string, confirm?: string): Promise
   if (!res.ok) throw await errOf(res, `POST /api/approver/${setup ? 'setup' : 'login'}`);
   keepToken(((await res.json()) as { token: string }).token);
 }
-async function approverPost(path: string, body: unknown): Promise<void> {
+async function approverSend(method: 'POST' | 'DELETE', path: string, body?: unknown): Promise<unknown> {
   const t = approverToken();
   if (!t) throw new NeedPasscode('approve needs passcode');
-  const res = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${t}` }, body: JSON.stringify(body) });
+  const res = await fetch(path, {
+    method, headers: { authorization: `Bearer ${t}`, ...(body !== undefined ? { 'content-type': 'application/json' } : {}) },
+    ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+  });
   if (res.status === 401) { keepToken(null); throw new NeedPasscode('approve needs passcode'); }
-  if (!res.ok) throw await errOf(res, `POST ${path}`);
+  if (!res.ok) throw await errOf(res, `${method} ${path}`);
+  return res.json();
+}
+const approverPost = async (path: string, body: unknown): Promise<void> => { await approverSend('POST', path, body); };
+
+/** SPEC §4.13, WI-0079: the user's own API key. Only whether one is set and its last 4 ever come back. */
+export interface SecretsStatus { anthropicKey: boolean; last4?: string }
+export async function fetchSecrets(): Promise<SecretsStatus> {
+  const res = await fetch('/api/secrets');
+  if (!res.ok) throw await errOf(res, 'GET /api/secrets');
+  return (await res.json()) as SecretsStatus;
+}
+/** Passcode session needed (run through asApprover). The key is sent once and never kept in the page. */
+export const putAnthropicKey = (key: string) => approverSend('POST', '/api/secrets/anthropic-key', { key }) as Promise<SecretsStatus>;
+export const deleteAnthropicKey = () => approverSend('DELETE', '/api/secrets/anthropic-key') as Promise<SecretsStatus & { removed: boolean }>;
+/** SPEC §5.3, WI-0077: where the editor is; its url and token come only with an approver session. */
+export async function fetchEditorAccess(): Promise<{ configured: boolean; session?: boolean; url?: string; root?: string; token?: string }> {
+  const t = approverToken();
+  const res = await fetch('/api/editor', { headers: t ? { authorization: `Bearer ${t}` } : {} }).catch(() => null);
+  if (!res?.ok) return { configured: false };
+  const e = await res.json();
+  if (t && e.configured && !e.session) keepToken(null); // the approver session expired
+  return e;
 }
 /** The engine records `by: human:owner` itself; the body names no one. */
 export const postApprove = (module: string, scope: string) => approverPost('/api/approve', { module, scope });

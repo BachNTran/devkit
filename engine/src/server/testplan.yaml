@@ -167,3 +167,24 @@ tests:
   file: test/server.test.ts
   verifies:
   - ENG-REQ-327
+- id: ENG-TC-328
+  title: Run-checks requests over the API
+  env: host
+  kind: integration
+  file: test/server.test.ts
+  verifies:
+  - ENG-REQ-328
+- id: ENG-TC-329
+  title: Editor access needs the passcode session
+  env: host
+  kind: integration
+  file: test/server.test.ts
+  verifies:
+  - ENG-REQ-329
+- id: ENG-TC-330
+  title: The API key over the API
+  env: host
+  kind: integration
+  file: test/server.test.ts
+  verifies:
+  - ENG-REQ-330

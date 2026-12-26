@@ -1,8 +1,8 @@
 {
   "devkit": 1,
   "module": "engine",
-  "hash": "sha256:83bde3a3fe3a39d9f0dbdb71f97c680ef3b8cf2c608939ee8f18693f2b209881",
-  "closure": "sha256:ef153047bcf225a7902f6945179ec0856d4ccd7f0f2acd7c6f07f4c872a2d5a6",
+  "hash": "sha256:68a5ca29f50444489dc99399e51677721ab30900dc940ebd4030dfa16e287d22",
+  "closure": "sha256:b834871f96eea0d12188f0e5c5084639e305e6f4c5b2aefd2637f204e7010d9d",
   "files": [
     {
       "path": "NOTES.md",
@@ -57,7 +57,7 @@
     {
       "path": "scripts/check-boundaries.mjs",
       "role": "source",
-      "sha256": "508b0a71c5730ddde628a3108af6b4d14ec90d8eb42bae06e019288592738377"
+      "sha256": "b833e146364913f1dbe5ae8faca10d303137c9f6e718d56c2a61f81f13c11c8b"
     },
     {
       "path": "scripts/devkit-tc.mjs",

@@ -1,8 +1,8 @@
 {
   "devkit": 1,
   "module": "engine.write",
-  "hash": "sha256:64b0dda215b89d9403fad0ef71f8414bd00b03bd649048e811c1b2605d51c669",
-  "closure": "sha256:8573e5a6df198e7e7e5a0b7bf0860d4e5037666701e065c8714fc67635deb818",
+  "hash": "sha256:f382494a61e143cee6a551eb1949baa86b3dce1a032068da1f4ec2bce676ff43",
+  "closure": "sha256:0f2c313427314f81dfe3dcfd61167ac589bfa14f5636130ae92dde1863085cc1",
   "files": [
     {
       "path": "agents.ts",
@@ -40,6 +40,11 @@
       "sha256": "d6472325938c682855eb3596aedf33acba4516d56fa701f41058f622685bba5a"
     },
     {
+      "path": "checks.ts",
+      "role": "source",
+      "sha256": "27b8fa390edfe80ff700b6a4ecd7040c0f9a7a503fc97c97107ddfac0d748a7e"
+    },
+    {
       "path": "diff.ts",
       "role": "source",
       "sha256": "4d8db054904c0cac8a84f8e480c6076db354ad2c857366826a38e41a96ee41ba"
@@ -67,7 +72,7 @@
     {
       "path": "files.ts",
       "role": "source",
-      "sha256": "1463c0eb4ca75c929efb8589491572019ee96b28e6365d008ed093299aeefd50"
+      "sha256": "f94c9e163047766f457ff0845025104bfad28456a5fed9b49555c29e1db378ca"
     },
     {
       "path": "importrepo.ts",
@@ -92,7 +97,7 @@
     {
       "path": "module.yaml",
       "role": "manifest",
-      "sha256": "6a223b956df273fc26f5dc9c56f2330560205097f80a5d8e31ba389fb2acd4d9"
+      "sha256": "2bedd7ed9c35a57990a0e9db78fab59993a8977c8b69b60c0d5e91e3dad2419f"
     },
     {
       "path": "passcode.ts",
@@ -107,7 +112,12 @@
     {
       "path": "requirements.yaml",
       "role": "requirements",
-      "sha256": "c13cc3c0a778af22ee9f8df4b2b6d7a9a96d74573f5c2a5a73773795b418fcad"
+      "sha256": "48293fcc796d5dd35c5201c1bb49f0b5dce91ea2742d8b61ad7c771be31a9107"
+    },
+    {
+      "path": "secrets.ts",
+      "role": "source",
+      "sha256": "1277388c02b4960720b996bdd99c74f1d7eb5fae841fa585a9250cd4684d8685"
     },
     {
       "path": "site.ts",
@@ -117,12 +127,12 @@
     {
       "path": "test/write.test.ts",
       "role": "tests",
-      "sha256": "ddd7dea23e87093cac4c4341352bc0617bba6ca8f483021ee675a6b42e627038"
+      "sha256": "6db4e91418bf7124bc1451b1d6e433f650720e60e329a8c109f0a8113d7f9ebf"
     },
     {
       "path": "testplan.yaml",
       "role": "testplan",
-      "sha256": "f26efdc922fd10ffbe78abf374917bcd695711818bcd96c557b70995a8faa2cb"
+      "sha256": "cf728ffc15443ee138edee5900ae1b3da5b9a4f841521f42a6b3387396d6ad04"
     },
     {
       "path": "traveler.ts",

@@ -31,7 +31,7 @@ requirements:
   text: "GET /api/file?module=&path= shall serve one artifact of a module as JSON (SPEC §5.2), 404 for an unknown module or a path that is not one of its artifacts."
 - id: ENG-REQ-315
   title: Where the editor is
-  text: "GET /api/editor shall return {configured: false} without an editor, else {configured: true, url, root, token?} from --editor-url and --editor-token-file (SPEC §5.3)."
+  text: "GET /api/editor shall return {configured: false} without an editor, else {configured: true, session, url, root, token?} from --editor-url and --editor-token-file, the url, root and token only to an approver session (ENG-REQ-329) (SPEC §5.3)."
 - id: ENG-REQ-316
   title: Agents over the API
   text: "GET /api/agents shall return {at, agents, releases}; POST /api/agents shall post a status (400 on bad input, own origin only); a change to an agent file shall send an SSE `agents` event with the whole feed and shall not make the model reload (SPEC §4.5)."
@@ -71,3 +71,12 @@ requirements:
 - id: ENG-REQ-327
   title: Docs tree API
   text: "POST /api/docs/tree shall run one docs tree operation (op, tree, title?, group?, doc?, parent?, index?) for a request without an Origin or from the hub's own origin and answer the result with the new `docs` of the model; a cross-origin request shall be refused (403), a body that does not match or an operation the write layer refuses shall be a 400 (SPEC §4.3, §5.4, DOC-14, WI-0069)."
+- id: ENG-REQ-328
+  title: Run-checks requests over the API
+  text: "POST /api/checks/request {module?, facet?} shall queue a run-checks request for the director, from the hub's own browser origin only (403 without an Origin or with another one), and answer {request, queued}; GET /api/checks shall return {at, pending, last}; an unknown module or facet is a 400; the engine never runs the checks itself (SPEC §4.12, WI-0076)."
+- id: ENG-REQ-329
+  title: Editor access needs the passcode session
+  text: "GET /api/editor shall hand out the editor's url, root and token only with a valid approver session token (Authorization: Bearer, from POST /api/approver/login or setup) and answer {configured: true, session: false} without one; with no editor it answers {configured: false} (SPEC §5.3, WAY-23, WI-0077)."
+- id: ENG-REQ-330
+  title: The API key over the API
+  text: "GET /api/secrets shall return only {anthropicKey: boolean, last4?}; POST /api/secrets/anthropic-key {key} shall store the key and DELETE /api/secrets/anthropic-key remove it, both only from the hub's own browser origin (403 otherwise) with a valid approver session (401 without); no answer, error or log shall carry the key, and it shall never appear in the model (SPEC §4.13, WAY-23, WI-0079)."

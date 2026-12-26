@@ -1,8 +1,8 @@
 {
   "devkit": 1,
   "module": "devkit",
-  "hash": "sha256:d206ce46ea430e413b5f2680abe35f9b04e6ff95fdf15f6ff1f57f2ca040cf6d",
-  "closure": "sha256:c2a7c5bdbd820266900992d188958f345c58ffcd4a44c6972a10ac2ca0bee3de",
+  "hash": "sha256:84f55bc578cf6ebf953c291f33466d7bb09f823eaac46358742717bd9055151e",
+  "closure": "sha256:306e51e212d80fb3113f00d9c91de76084669cac90be2927885a20030e1e8d31",
   "files": [
     {
       "path": "GLOSSARY.md",
@@ -17,7 +17,7 @@
     {
       "path": "SPEC.md",
       "role": "deliverable",
-      "sha256": "113f056fa6281f0f7a5082fe109874880fad0934187710759378902788baaab0"
+      "sha256": "f3028744d87514a59de6240f9eade1e0a2977b24accad22665451203ab7f8776"
     },
     {
       "path": "docs/architecture/architecture.md",
@@ -77,7 +77,7 @@
     {
       "path": "module.yaml",
       "role": "manifest",
-      "sha256": "948661516163be3b4cb5fe5248982915d8020abf75814342bcbe2b6208e9c48b"
+      "sha256": "1c31b1a432dc5e8411db233c69a14d79375a9a0113fb496ed4af02d75ba1827c"
     },
     {
       "path": "research/prior-art.md",

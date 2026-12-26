@@ -71,6 +71,12 @@ export interface AttentionEntry {
   link: string;
 }
 export interface AttentionGroup { topic: string; rank: number; count: number; entries: AttentionEntry[] }
+/** SPEC §4.12 — a run-checks request and the hub's view of them (GET /api/checks). */
+export interface ChecksRequest {
+  id: string; at: string; by: string; status: 'pending' | 'done'; module?: string; facet?: string;
+  done?: { at: string; by: string; result: 'pass' | 'fail'; summary?: string };
+}
+export interface ChecksFeed { at: string; pending: ChecksRequest[]; last: ChecksRequest | null }
 export interface AttentionFeed { at: string; formula: string; total: number; groups: AttentionGroup[] }
 
 // SPEC §4.8 — the review backlog (WRK-16, WI-0046), from GET /api/backlog; never in model.json

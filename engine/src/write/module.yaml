@@ -18,6 +18,8 @@ provides:
       - { name: approve, signature: "approve(built, moduleId, { scope?, by })", summary: "Approve module | all-nodes | facet:<f>#<n>; only the HTTP API calls it, with by human:owner" }
       - { name: revoke, signature: "revoke(built, moduleId, { scope? }): Approval[]", summary: "Remove a module | all-nodes | facet:<f>#<n> approval" }
       - { name: setPasscode, signature: "setPasscode(root, passcode, confirm): Promise<void>", summary: "Store the approver passcode once, as a salted scrypt hash in <data dir>/approver.json; checkPasscode, hasPasscode beside it" }
+      - { name: requestChecks, signature: "requestChecks(built, { module?, facet? }): { request, queued }", summary: "Queue a run-checks request, <records dir>/checks/CR-*.yaml (SPEC §4.12); finishChecks, listChecks, checksFeed beside it" }
+      - { name: setAnthropicKey, signature: "setAnthropicKey(root, key): SecretsStatus", summary: "Store the user's API key in <data dir>/secrets.json, mode 0600 (SPEC §4.13); secretsStatus, removeAnthropicKey, anthropicKey beside it" }
       - { name: upsertFacet, signature: "upsertFacet(built, moduleId, facetId, body)", summary: Validate then write a facet (+ layout) }
       - { name: postThread, signature: "postThread(built, itemId, { from, kind, text, open?, answers? })", summary: "Append to a work thread, in the work dir the item lives in" }
       - { name: setItemSources, signature: "setItemSources(built, itemId, from, { replace? }): ItemSource[]", summary: "Record where an item came from (WRK-20); askWork takes `from`, fileInbox records the note" }

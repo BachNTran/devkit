@@ -2,7 +2,7 @@ devkit: 1
 id: devkit
 title: Dev Kit
 kind: repo
-version: 0.4.7
+version: 0.4.9
 layer: platform
 summary: What you install once on a computer so Claude Code (and you) can build any project — the foundation plus the platform that runs it.
 description: |

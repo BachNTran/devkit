@@ -2,7 +2,7 @@
   "devkit": 1,
   "module": "engine.core",
   "hash": "sha256:07b0ed41201e8a763ced8d8a57a6820f1ac842e31291033378703379d387d6f1",
-  "closure": "sha256:65fb9faeade6ef82015f735e664cd379002bb10001c2742c627a2e1365f13f47",
+  "closure": "sha256:cac50085559ff96b2b7fe29eb56e3f3401c7c828c96f1708bacfc8e11a42462f",
   "files": [
     {
       "path": "access.ts",

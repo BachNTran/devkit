@@ -27,8 +27,10 @@ items:
       - doc: contract/contract.md
       - doc: docs/architecture/architecture.md
       - doc: viewer/viewer.md
+      - doc: vscode/vscode.md
       - doc: engine/NOTES.md
       - doc: viewer/NOTES.md
+      - doc: vscode/NOTES.md
   - group: Research
     id: research
     items:

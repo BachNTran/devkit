@@ -258,3 +258,17 @@ tests:
   file: test/write.test.ts
   verifies:
   - ENG-REQ-141
+- id: ENG-TC-142
+  title: Run-checks requests
+  env: host
+  kind: unit
+  file: test/write.test.ts
+  verifies:
+  - ENG-REQ-142
+- id: ENG-TC-143
+  title: The user's API key in the data dir only
+  env: host
+  kind: unit
+  file: test/write.test.ts
+  verifies:
+  - ENG-REQ-143

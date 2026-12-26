@@ -1,0 +1,28 @@
+requirements:
+- id: VSC-REQ-001
+  title: HTTP API only
+  text: "The extension shall read and write the dev kit only through the engine's HTTP API at the configured hub URL (`devkit.hubUrl`, http or https only), and shall report the engine's error text when a call fails."
+- id: VSC-REQ-002
+  title: Live updates
+  text: "The extension shall follow the SSE stream `GET /api/events` (`changed`, `agents`, `chat`) read with fetch, and reconnect with backoff when it drops."
+- id: VSC-REQ-003
+  title: Module tree
+  text: "A side bar shall list each repo and its modules nested as in the model, with a status icon and the dev kit / content mark in words (DIA-18)."
+- id: VSC-REQ-004
+  title: Where the active file is
+  text: "The status bar shall show the active file's module, its status and tests passed of planned, and the attention count as \"Needs you\" (SPEC §4.7)."
+- id: VSC-REQ-005
+  title: Diagram and doc beside the code
+  text: "A panel shall show the module's facets, one as a diagram, and its doc; a block shall show its text and open each of its `source:` entries at its line; all model text shall be escaped and only the panel's own script shall run."
+- id: VSC-REQ-006
+  title: Ask and note from the editor
+  text: "A command shall send one sentence on the selection as `POST /api/ask` placed on the module (and the block whose source names the file, when there is one) with the file and lines in the text; another shall send a note to the inbox (`POST /api/inbox`)."
+- id: VSC-REQ-007
+  title: Approvals only on the hub
+  text: "The extension shall never call an approval route or send a passcode or token; \"Approve\" shall open the module's hub page (WAY-5, WAY-23)."
+- id: VSC-REQ-008
+  title: Agents and chat
+  text: "A view shall list the agents (SPEC §4.5) and a chat view shall show and send messages of the director's or an agent's thread (SPEC §4.6)."
+- id: VSC-REQ-009
+  title: Desktop and browser
+  text: "The extension shall build to a Node bundle and a browser bundle with no Node module in it, packaged as a .vsix in dist/."

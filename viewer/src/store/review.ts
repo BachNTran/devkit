@@ -8,11 +8,11 @@ export const reviewSlice: Slice<'approvals' | 'approver' | 'replies' | 'approve'
   approver: LIVE && hasApproverSession(),
   replies: {},
 
-  asApprover: async (run) => {
+  asApprover: async (run, why) => {
     const ask = async () => {
       try {
         const st = await approverStatus();
-        set({ dialog: { kind: 'passcode', setup: !st.passcode, then: run }, approver: false });
+        set({ dialog: { kind: 'passcode', setup: !st.passcode, then: run, why }, approver: false });
       } catch (e) {
         get().say(String((e as Error).message ?? e), 'err');
       }

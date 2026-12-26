@@ -1,0 +1,75 @@
+{
+  "name": "devkit-devkit",
+  "displayName": "Dev Kit",
+  "description": "The Dev Kit in the editor: modules, facets, docs, status, asks, notes, agents and the director chat, through the hub's HTTP API.",
+  "version": "0.1.0",
+  "publisher": "devkit",
+  "private": true,
+  "license": "MIT",
+  "type": "commonjs",
+  "engines": { "vscode": "^1.90.0" },
+  "categories": ["Other"],
+  "activationEvents": ["onStartupFinished"],
+  "main": "./dist/node.js",
+  "browser": "./dist/web.js",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json",
+    "test": "vitest run",
+    "package": "node tools/pack.mjs"
+  },
+  "contributes": {
+    "configuration": {
+      "title": "Dev Kit",
+      "properties": {
+        "devkit.hubUrl": {
+          "type": "string",
+          "default": "http://127.0.0.1:4477",
+          "description": "Address of the Dev Kit hub (the engine's HTTP API, `devkit serve`). From the hub's editor container use the hub's private network address, e.g. http://<hub-host>:4477."
+        }
+      }
+    },
+    "viewsContainers": {
+      "activitybar": [ { "id": "devkit", "title": "Dev Kit", "icon": "media/icon.svg" } ]
+    },
+    "views": {
+      "devkit": [
+        { "id": "devkit.modules", "name": "Modules" },
+        { "id": "devkit.agents", "name": "Agents" },
+        { "id": "devkit.chat", "name": "Chat", "type": "webview" }
+      ]
+    },
+    "commands": [
+      { "command": "devkit.refresh", "title": "Dev Kit: Refresh", "icon": "$(refresh)" },
+      { "command": "devkit.showPanel", "title": "Dev Kit: Show module diagram and doc", "icon": "$(type-hierarchy)" },
+      { "command": "devkit.openInHub", "title": "Dev Kit: Open module in hub", "icon": "$(link-external)" },
+      { "command": "devkit.approveOnHub", "title": "Dev Kit: Approve on the hub (passcode there)", "icon": "$(verified)" },
+      { "command": "devkit.askAgent", "title": "Dev Kit: Ask an agent to work on the selection" },
+      { "command": "devkit.addNote", "title": "Dev Kit: Add a note for the director" },
+      { "command": "devkit.chatWith", "title": "Dev Kit: Chat with agent" }
+    ],
+    "menus": {
+      "view/title": [
+        { "command": "devkit.refresh", "when": "view == devkit.modules", "group": "navigation" }
+      ],
+      "view/item/context": [
+        { "command": "devkit.showPanel", "when": "view == devkit.modules && viewItem == module", "group": "inline" },
+        { "command": "devkit.openInHub", "when": "view == devkit.modules && viewItem == module", "group": "inline" },
+        { "command": "devkit.approveOnHub", "when": "view == devkit.modules && viewItem == module" }
+      ],
+      "editor/context": [
+        { "command": "devkit.askAgent", "group": "devkit@1" },
+        { "command": "devkit.addNote", "group": "devkit@2" }
+      ],
+      "commandPalette": [
+        { "command": "devkit.chatWith", "when": "false" }
+      ]
+    }
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "@types/vscode": "1.90.0",
+    "esbuild": "0.28.2",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  }
+}

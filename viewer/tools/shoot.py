@@ -107,6 +107,31 @@ SSE = {'mode': 'normal', 'model_gets': 0}
 # SPEC §4.10 approvals: the fake keeps a test passcode in memory (a fake, never a real one) and its tokens;
 # every approve/revoke post is kept with its Origin and Authorization headers
 APPROVER = {'passcode': None, 'tokens': set(), 'posts': [], 'logins': 0}
+# SPEC §4.12 run-checks requests: one run the director reported; POST /api/checks/request queues one (hub origin only)
+CHECKS = {'requests': [{'id': 'CR-20261219-0001', 'at': '2026-12-19T10:00:00Z', 'by': 'human', 'status': 'done',
+                        'done': {'at': '2026-12-19T10:10:00Z', 'by': 'agent:director', 'result': 'pass', 'summary': 'all checks passed'}}], 'posts': []}
+EDITOR = {'info': {'configured': True, 'url': 'http://10.0.0.5:4478', 'root': '/ws', 'token': 'fake-editor-token'}, 'gets': []}
+# SPEC §4.13 the user's API key: the fake keeps only a fake test key; every write is kept with its headers
+SECRETS = {'key': None, 'posts': []}
+def secrets_status():
+    return {'anthropicKey': True, 'last4': SECRETS['key'][-4:]} if SECRETS['key'] else {'anthropicKey': False}
+def secrets_write(self, method, body):
+    auth = self.headers.get('Authorization') or ''
+    SECRETS['posts'].append({'method': method, 'body': body, 'origin': self.headers.get('Origin'), 'auth': auth})
+    if not self.headers.get('Origin'):
+        return self.send_json({'error': 'entering a key happens on the hub only'}, 403)
+    if auth.replace('Bearer ', '') not in APPROVER['tokens']:
+        return self.send_json({'error': 'the API key needs the passcode: log in on the hub'}, 401)
+    if method == 'DELETE':
+        had = SECRETS['key'] is not None; SECRETS['key'] = None
+        return self.send_json(dict(secrets_status(), removed=had))
+    if not re.match(r'^sk-ant-[A-Za-z0-9_-]{16,400}$', body.get('key', '')):
+        return self.send_json({'error': 'that is not an Anthropic API key (sk-ant-…, letters, digits, - and _ only)'}, 400)
+    SECRETS['key'] = body['key']
+    return self.send_json(secrets_status())
+def checks_feed():
+    done = sorted((r for r in CHECKS['requests'] if r['status'] == 'done'), key=lambda r: r['done']['at'])
+    return {'at': '2026-12-19T12:00:00Z', 'pending': [r for r in CHECKS['requests'] if r['status'] == 'pending'], 'last': done[-1] if done else None}
 def chat_reset():
     CHAT['messages'] = [
         {'id': 1, 'at': '2026-12-19T11:00:00Z', 'from': 'human', 'text': 'Where are we on the CRC work?'},
@@ -244,6 +269,14 @@ class FakeEngine(BaseHTTPRequestHandler):
                 self.send_response(404); self.end_headers(); return
             self.send_response(200); self.send_header('Content-Type', f[0]); self.send_header('Content-Length', str(len(f[1]))); self.end_headers(); self.wfile.write(f[1])
             return
+        if p == '/api/checks':
+            return self.send_json(checks_feed())
+        if p == '/api/secrets':
+            return self.send_json(secrets_status())
+        if p == '/api/editor':  # SPEC §5.3, WI-0077: the link and its (fake) token only to an approver session
+            t = (self.headers.get('Authorization') or '').replace('Bearer ', '')
+            EDITOR['gets'].append(t in APPROVER['tokens'])
+            return self.send_json(dict(EDITOR['info'], session=True) if t in APPROVER['tokens'] else {'configured': True, 'session': False})
         if p == '/api/approver':
             t = (self.headers.get('Authorization') or '').replace('Bearer ', '')
             return self.send_json({'passcode': APPROVER['passcode'] is not None, 'session': t in APPROVER['tokens']})
@@ -313,6 +346,18 @@ def _post(self):
         if auth.replace('Bearer ', '') not in APPROVER['tokens']:
             return self.send_json({'error': 'approve needs the passcode: log in on the hub'}, 401)
         return self.send_json({'approvals': [dict(body, by='human:owner')]} if p == '/api/approve' else {'revoked': [body]})
+    if p == '/api/secrets/anthropic-key':
+        return secrets_write(self, 'POST', body)
+    if p == '/api/checks/request':
+        CHECKS['posts'].append({'body': body, 'origin': self.headers.get('Origin')})
+        if not self.headers.get('Origin'):
+            return self.send_json({'error': 'checks are asked for on the hub only'}, 403)
+        waiting = [r for r in CHECKS['requests'] if r['status'] == 'pending']
+        if waiting:
+            return self.send_json({'request': waiting[0], 'queued': False})
+        r = dict({'id': f"CR-20261219-{len(CHECKS['requests']) + 1:04d}", 'at': '2026-12-19T12:03:00Z', 'by': 'human', 'status': 'pending'}, **body)
+        CHECKS['requests'].append(r)
+        return self.send_json({'request': r, 'queued': True})
     if p == '/api/seen':
         BACKLOG['seen'].append(body)
         keep = [] if body.get('all') else [e for e in BACKLOG['entries'] if e['id'] not in (body.get(e['kind'] + 's') or [])]
@@ -330,6 +375,11 @@ def _post(self):
         return self.send_json({'read': CHAT['read'], 'unread': chat_summary()['threads'][0]['unread']})
     self.send_response(404); self.end_headers()
 FakeEngine.do_POST = _post
+def _delete(self):
+    if self.path.split('?')[0] == '/api/secrets/anthropic-key':
+        return secrets_write(self, 'DELETE', None)
+    self.send_response(404); self.end_headers()
+FakeEngine.do_DELETE = _delete
 
 
 def fake_engine():
@@ -1698,6 +1748,157 @@ def checks(browser):
         check('phone: a new session asks for the passcode in a dialog that fits, fields at least 44 px tall',
               box is not None and box['x'] >= 0 and box['x'] + box['width'] <= 390 and field is not None and field['height'] >= 44, f'{box} {field}')
         page.screenshot(path=os.path.join(SHOTS, 'phone-37-passcode.png'))
+        ctx.close()
+
+        # ---------------- WI-0077: the editor link and token only after the passcode, kept for the tab (SPEC §5.3) ----------------
+        ctx = browser.new_context(**DESK)
+        ctx.add_init_script("window.__opened = []; window.open = (u) => { window.__opened.push(String(u)); return null; };")
+        page = ctx.new_page()
+        page.on('pageerror', lambda e: errors.append(f'checks-editor: pageerror {e}'))
+        page.goto(base + '#fw-drv-sht3x--runtime')
+        wait_ready(page)
+        settle(page, 600)
+        ed = page.locator('[data-testid="module-artifacts"] [data-testid="open-in-editor"]')
+        check('without a session "Open in editor" is a locked button: no link, no token in the page', ed.count() == 1 and ed.get_attribute('data-locked') == '1'
+              and ed.get_attribute('href') is None and 'fake-editor-token' not in page.content(), f'{ed.count()}')
+        logins0 = APPROVER['logins']
+        ed.click()
+        settle(page, 300)
+        dlg = page.locator('[data-testid="dialog-passcode"]')
+        check('Open in editor asks for the passcode first', dlg.count() == 1 and 'editor' in dlg.inner_text().lower() and not page.evaluate('window.__opened.length'))
+        page.screenshot(path=os.path.join(SHOTS, 'desktop-43-editor-passcode.png'))
+        dlg.locator('[data-testid="passcode"]').fill('fake-pass-1')
+        dlg.locator('[data-testid="passcode"]').press('Enter')
+        settle(page, 600)
+        opened = page.evaluate('window.__opened')
+        check('the right passcode opens the editor with its token and the module folder; the link stays',
+              dlg.count() == 0 and len(opened) == 1 and opened[0].startswith('http://10.0.0.5:4478/?tkn=fake-editor-token') and 'folder=%2Fws' in opened[0]
+              and ed.get_attribute('data-locked') is None and 'tkn=fake-editor-token' in (ed.get_attribute('href') or '') and APPROVER['logins'] == logins0 + 1, str(opened))
+        APPROVER['tokens'].clear()  # the 30-minute approver session ends; the editor access is kept for the tab
+        page.reload()
+        wait_ready(page)
+        settle(page, 600)
+        check('after a reload in the same tab the editor link is there at once: asked once per tab',
+              'tkn=fake-editor-token' in (ed.get_attribute('href') or '') and page.locator('[data-testid="dialog-passcode"]').count() == 0 and APPROVER['logins'] == logins0 + 1)
+        ctx.close()
+        ctx = browser.new_context(**DESK)
+        page = ctx.new_page()
+        page.on('pageerror', lambda e: errors.append(f'checks-editor-2: pageerror {e}'))
+        page.goto(base + '#fw-drv-sht3x--runtime')
+        wait_ready(page)
+        settle(page, 600)
+        ed = page.locator('[data-testid="module-artifacts"] [data-testid="open-in-editor"]')
+        check('a new tab without a session is locked again', ed.count() == 1 and ed.get_attribute('data-locked') == '1')
+        ctx.close()
+
+        # ---------------- WI-0079: the user's API key on the Dev kit page, behind the passcode (SPEC §4.13) ----------------
+        KEY1, KEY2 = 'sk-ant-fake-key-for-tests-0000wxyz', 'sk-ant-fake-key-for-tests-1111abcd'  # fakes, never real keys
+        ctx = browser.new_context(**DESK)
+        page = ctx.new_page()
+        page.on('pageerror', lambda e: errors.append(f'checks-apikey: pageerror {e}'))
+        page.goto(base + '#workspace--overview')
+        wait_ready(page)
+        settle(page, 400)
+        page.locator('[data-testid="tab-devkit"]').click()
+        settle(page, 400)
+        ak = page.locator('[data-testid="settings-apikey"]')
+        check('the Dev kit page has Settings with the API key: not set', ak.count() == 1 and ak.get_attribute('data-set') == '0' and 'not set' in ak.inner_text())
+        ak.locator('[data-testid="apikey-set"]').click()
+        settle(page, 150)
+        inp = ak.locator('[data-testid="apikey-input"]')
+        check('the key input is masked', inp.count() == 1 and inp.get_attribute('type') == 'password' and inp.get_attribute('autocomplete') == 'off')
+        inp.fill('sk-ant-not a key')
+        ak.locator('[data-testid="apikey-save"]').click()
+        settle(page, 300)
+        dlg = page.locator('[data-testid="dialog-passcode"]')
+        box = dlg.bounding_box() if dlg.count() else None
+        top = page.evaluate("(p) => { const e = document.elementFromPoint(p.x, p.y); return !!e && !!e.closest('[data-testid=dialog-passcode]'); }",
+                            {'x': box['x'] + box['width'] / 2, 'y': box['y'] + 20} if box else {'x': 0, 'y': 0})
+        check('saving without a session asks for the passcode, above the Dev kit page, and sends nothing yet',
+              dlg.count() == 1 and 'API key' in dlg.inner_text() and top and not SECRETS['posts'], dlg.inner_text() if dlg.count() else 'none')
+        dlg.locator('[data-testid="passcode"]').fill('fake-pass-1')
+        dlg.locator('[data-testid="passcode"]').press('Enter')
+        settle(page, 500)
+        err = ak.locator('[data-testid="apikey-error"]')
+        check('a malformed key is refused with a message that does not repeat it; the field stays for a fix',
+              err.count() == 1 and 'not an Anthropic API key' in err.inner_text() and 'not a key' not in err.inner_text() and inp.count() == 1 and SECRETS['key'] is None)
+        inp.fill(KEY1)
+        ak.locator('[data-testid="apikey-save"]').click()
+        settle(page, 500)
+        post = SECRETS['posts'][-1]
+        check('the key is sent once with the session from the hub origin; the page then shows only its last 4',
+              post['method'] == 'POST' and post['body'] == {'key': KEY1} and post['auth'].startswith('Bearer tok-') and bool(post['origin'])
+              and dlg.count() == 0 and inp.count() == 0 and '····wxyz' in ak.inner_text() and KEY1 not in page.content()
+              and page.evaluate("JSON.stringify({...sessionStorage}) + JSON.stringify({...localStorage})").find('sk-ant-') == -1, ak.inner_text())
+        page.screenshot(path=os.path.join(SHOTS, 'desktop-44-apikey.png'))
+        n0 = len(SECRETS['posts'])
+        ak.locator('[data-testid="apikey-set"]').click()
+        settle(page, 150)
+        inp.fill(KEY2)
+        inp.press('Enter')
+        settle(page, 500)
+        check('Replace with the session: no second passcode prompt, last 4 updated', len(SECRETS['posts']) == n0 + 1 and dlg.count() == 0
+              and SECRETS['key'] == KEY2 and '····abcd' in ak.inner_text())
+        ak.locator('[data-testid="apikey-remove"]').click()
+        settle(page, 500)
+        check('Remove deletes the key in the engine; the page says not set', SECRETS['posts'][-1]['method'] == 'DELETE' and SECRETS['key'] is None
+              and ak.get_attribute('data-set') == '0' and ak.locator('[data-testid="apikey-remove"]').count() == 0)
+        ctx.close()
+        ctx = browser.new_context(**PHONE)
+        page = ctx.new_page()
+        page.on('pageerror', lambda e: errors.append(f'checks-apikey-phone: pageerror {e}'))
+        page.goto(base + '#workspace--overview')
+        wait_ready(page)
+        settle(page, 400)
+        page.locator('[data-testid="tab-devkit"]').tap()
+        settle(page, 400)
+        ak = page.locator('[data-testid="settings-apikey"]')
+        ak.locator('[data-testid="apikey-set"]').tap()
+        settle(page, 200)
+        b = ak.locator('[data-testid="apikey-input"]').bounding_box()
+        check('phone: the key field fits the screen and is thumb-sized', b is not None and b['x'] >= 0 and b['x'] + b['width'] <= 390 and b['height'] >= 40, str(b))
+        page.screenshot(path=os.path.join(SHOTS, 'phone-38-apikey.png'))
+        ctx.close()
+
+        # ---------------- WI-0076: run checks is a queued request for the director, not a chat message (SPEC §4.12) ----------------
+        ctx = browser.new_context(**DESK)
+        page = ctx.new_page()
+        page.on('pageerror', lambda e: errors.append(f'checks-run: pageerror {e}'))
+        page.goto(base + '#fw-drv-sht3x--runtime')
+        wait_ready(page)
+        settle(page, 400)
+        chat0 = len(CHAT['posts'])
+        search(page, 'Ask the director to run the checks')
+        post = CHECKS['posts'][-1] if CHECKS['posts'] else {}
+        toast = page.locator('[data-testid="toast"]')
+        check('the run-checks command queues a request in the engine, from the hub origin, with where it was asked; no chat message',
+              post.get('body') == {'module': 'fw.drv.sht3x', 'facet': 'runtime'} and bool(post.get('origin')) and len(CHAT['posts']) == chat0
+              and toast.count() == 1 and 'Asked the director' in toast.inner_text(), f"{post} chat {len(CHAT['posts']) - chat0}")
+        page.locator('[data-testid="tab-releases"]').click()
+        settle(page, 500)
+        st = page.locator('[data-testid="checks-status"]')
+        check('Releases shows the last checks result and the request waiting for the director, run disabled while it waits',
+              st.count() == 1 and st.get_attribute('data-result') == 'pass' and 'all checks passed' in st.inner_text()
+              and st.locator('[data-testid="checks-waiting"]').count() == 1 and st.locator('[data-testid="checks-run"]').is_disabled(), st.inner_text() if st.count() else 'none')
+        n0 = len(CHECKS['posts'])
+        search(page, 'Ask the director to run the checks')
+        check('asking again while one waits queues no second request', len([r for r in CHECKS['requests'] if r['status'] == 'pending']) == 1
+              and len(CHECKS['posts']) == n0 + 1 and 'already waiting' in page.locator('[data-testid="toast"]').inner_text())
+        # the director reports with `devkit checks done <id> --result fail`
+        for r in CHECKS['requests']:
+            if r['status'] == 'pending':
+                r['status'] = 'done'; r['done'] = {'at': '2026-12-19T12:09:00Z', 'by': 'agent:director', 'result': 'fail', 'summary': 'engine tests: 1 failed'}
+        page.reload()
+        wait_ready(page)
+        page.locator('[data-testid="tab-releases"]').click()
+        settle(page, 500)
+        check('the reported result shows on Releases: failed, with its summary, run enabled again', st.get_attribute('data-result') == 'fail'
+              and 'engine tests: 1 failed' in st.inner_text() and st.locator('[data-testid="checks-waiting"]').count() == 0
+              and not st.locator('[data-testid="checks-run"]').is_disabled(), st.inner_text())
+        page.screenshot(path=os.path.join(SHOTS, 'desktop-42-checks.png'))
+        st.locator('[data-testid="checks-run"]').click()
+        settle(page, 500)
+        check('Run checks on Releases queues a request and shows it waiting', CHECKS['posts'][-1]['body'] == {} and st.locator('[data-testid="checks-waiting"]').count() == 1)
         ctx.close()
         srv.shutdown()
     else:

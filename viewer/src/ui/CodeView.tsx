@@ -5,15 +5,17 @@
 import { useEffect, useState } from 'react';
 import { create } from 'zustand';
 import { Code2, ExternalLink, X } from 'lucide-react';
-import { editorInfo, editorLink, fetchArtifact, highlight, splitRef, type ArtifactText, type EditorInfo } from '../lib/code';
+import { editorInfo, editorLink, fetchArtifact, highlight, splitRef, unlockEditor, type ArtifactText, type EditorInfo } from '../lib/code';
 import { useStore, useLive } from '../store';
 
 const useCode = create<{ open: { module: string; ref: string } | null }>(() => ({ open: null }));
 export const openCode = (module: string, ref: string) => useCode.setState({ open: { module, ref } });
 
+// one editor state for every "Open in editor" on the page, so unlocking one unlocks them all
+const useEditorState = create<{ e: EditorInfo | null }>(() => ({ e: null }));
 function useEditor(): EditorInfo | null {
-  const [e, setE] = useState<EditorInfo | null>(null);
-  useEffect(() => { let on = true; editorInfo().then((x) => on && setE(x)); return () => { on = false; }; }, []);
+  const e = useEditorState((s) => s.e);
+  useEffect(() => { if (!e) editorInfo().then((x) => useEditorState.setState({ e: x })); }, [e]);
   return e;
 }
 
@@ -31,6 +33,19 @@ export function CodeLink({ module, path: ref, className = '' }: { module: string
 export function OpenInEditor({ rel, label = 'Editor' }: { rel?: string; label?: string }) {
   const e = useEditor();
   const href = e ? editorLink(e, rel) : null;
+  if (e?.configured && !href) {
+    // WI-0077: no link without the passcode; asked once, then the link is kept for this tab
+    const open = () => useStore.getState().asApprover(async () => {
+      const x = await unlockEditor();
+      useEditorState.setState({ e: x });
+      const to = editorLink(x, rel);
+      if (to) window.open(to, 'devkit-editor', 'noopener');
+    }, 'The editor needs the passcode');
+    return (
+      <button type="button" onClick={open} data-testid="open-in-editor" data-locked="1" title="Open in the hub's editor (asks for the passcode)"
+        className="inline-flex items-center gap-1 text-2xs text-dim hover:text-fg"><ExternalLink size={11} />{label}</button>
+    );
+  }
   if (!href) return null;
   return (
     <a href={href} target="devkit-editor" rel="noopener" data-testid="open-in-editor" title="Open in the hub's editor"

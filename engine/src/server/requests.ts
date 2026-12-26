@@ -16,6 +16,8 @@ export const REQUESTS = {
   approve: z.object({ module: id, scope: optId }),
   passcodeSetup: z.object({ passcode: z.string().max(LIMITS.name), confirm: z.string().max(LIMITS.name) }),
   passcodeLogin: z.object({ passcode: z.string().min(1).max(LIMITS.name) }),
+  checksRequest: z.object({ module: optId, facet: optId }), // SPEC §4.12: where the owner asked from
+  anthropicKey: z.object({ key: z.string().min(1).max(500) }), // SPEC §4.13: never echoed, not even in a 400
   feedback: z.object({ module: id, facet: optId, block: optId, text }),
   resolve: z.object({ module: id, id, resolution: text }),
   draft: z.object({ module: id, facet: id, draft: z.unknown() }),

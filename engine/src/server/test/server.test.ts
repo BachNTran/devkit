@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import http from "node:http";
+import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { makeGitRepo, read, tempCopy, write } from "../../../test/helpers.ts";
@@ -272,9 +273,24 @@ describe("http api: code and editor", () => {
     const tok = path.join(fs.mkdtempSync(path.join(path.dirname(s.root), "devkit-tok-")), "editor-token");
     fs.writeFileSync(tok, "abc123\n");
     s = await startWith({ editorUrl: "http://10.0.0.5:4478/", editorTokenFile: tok });
-    expect(JSON.parse((await raw(s.port, "GET", "/api/editor")).text)).toEqual({ configured: true, url: "http://10.0.0.5:4478", root: s.root, token: "abc123" });
+    expect(JSON.parse((await raw(s.port, "GET", "/api/editor", await approver(s.port))).text)).toEqual({ configured: true, session: true, url: "http://10.0.0.5:4478", root: s.root, token: "abc123" });
     const evil = await raw(s.port, "GET", "/api/editor", { Origin: "http://evil.example" });
     expect(evil.headers["access-control-allow-origin"]).toBeUndefined(); // a foreign page cannot read the token
+  });
+
+  it("ENG-TC-329 the editor link and token only to a passcode session", async () => {
+    const tok = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "devkit-tok-")), "editor-token");
+    fs.writeFileSync(tok, "fake-editor-token\n");
+    const { port } = await startWith({ editorUrl: "http://10.0.0.5:4478/", editorTokenFile: tok });
+    for (const h of [{}, ownOrigin(port), { ...ownOrigin(port), Authorization: "Bearer forged" }]) {
+      const r = await raw(port, "GET", "/api/editor", h);
+      expect(JSON.parse(r.text)).toEqual({ configured: true, session: false });
+      expect(r.text).not.toContain("fake-editor-token");
+      expect(r.text).not.toContain("10.0.0.5");
+    }
+    const auth = await approver(port);
+    expect(JSON.parse((await raw(port, "GET", "/api/editor", auth)).text)).toMatchObject({ session: true, url: "http://10.0.0.5:4478", token: "fake-editor-token" });
+    expect((await raw(port, "GET", "/api/model")).text).not.toContain("fake-editor-token");
   });
 });
 
@@ -515,5 +531,55 @@ describe("watcher", () => {
     } finally { w.close(); }
     expect(seen).toContain(path.join(".devkit", "records", "agents", "w1.yaml"));
     expect(seen.filter((f) => !f.startsWith(path.join(".devkit", "records")))).toEqual([]);
+  });
+});
+
+describe("http api: run checks and the API key (WI-0076, WI-0079)", () => {
+  it("ENG-TC-328 POST /api/checks/request queues a request from the hub only; GET /api/checks shows it", async () => {
+    const { root, port } = await startWith({});
+    const own = ownOrigin(port);
+    expect(JSON.parse((await raw(port, "GET", "/api/checks")).text)).toMatchObject({ pending: [], last: null });
+    expect((await raw(port, "POST", "/api/checks/request", {}, "{}")).status).toBe(403); // curl, an agent
+    expect((await raw(port, "POST", "/api/checks/request", { Origin: "http://evil.example" }, "{}")).status).toBe(403);
+    expect((await raw(port, "POST", "/api/checks/request", own, JSON.stringify({ module: "nope" }))).status).toBe(400);
+    expect((await raw(port, "POST", "/api/checks/nope", own, "{}")).status).toBe(404);
+    const r = await raw(port, "POST", "/api/checks/request", own, JSON.stringify({ module: "plat.drv", facet: null }));
+    expect(r.status).toBe(200);
+    const { request, queued } = JSON.parse(r.text);
+    expect(queued).toBe(true);
+    expect(request).toMatchObject({ by: "human", status: "pending", module: "plat.drv" });
+    expect(fs.existsSync(path.join(root, ".devkit/records/checks", `${request.id}.yaml`))).toBe(true);
+    expect(JSON.parse((await raw(port, "POST", "/api/checks/request", own, "{}")).text)).toMatchObject({ queued: false, request: { id: request.id } });
+    expect(JSON.parse((await raw(port, "GET", "/api/checks")).text).pending.map((x: { id: string }) => x.id)).toEqual([request.id]);
+  });
+
+  it("ENG-TC-330 the API key: set, replace, remove with the passcode from the hub; reads show only last 4", async () => {
+    const FAKE = "sk-ant-fake-key-for-tests-0000wxyz"; // a fake, never a real key
+    const { root, port } = await startWith({});
+    const own = ownOrigin(port);
+    const key = JSON.stringify({ key: FAKE });
+    expect(JSON.parse((await raw(port, "GET", "/api/secrets")).text)).toEqual({ anthropicKey: false });
+    expect((await raw(port, "POST", "/api/secrets/anthropic-key", {}, key)).status).toBe(403);
+    expect((await raw(port, "POST", "/api/secrets/anthropic-key", { Origin: "http://evil.example" }, key)).status).toBe(403);
+    expect((await raw(port, "POST", "/api/secrets/anthropic-key", own, key)).status).toBe(401);
+    expect((await raw(port, "DELETE", "/api/secrets/anthropic-key", own)).status).toBe(401);
+    const auth = await approver(port);
+    const bad = await raw(port, "POST", "/api/secrets/anthropic-key", auth, JSON.stringify({ key: "sk-ant-oops not a key" }));
+    expect(bad.status).toBe(400);
+    expect(bad.text).not.toContain("oops");
+    const set = await raw(port, "POST", "/api/secrets/anthropic-key", auth, key);
+    expect(set.status).toBe(200);
+    expect(JSON.parse(set.text)).toEqual({ anthropicKey: true, last4: "wxyz" });
+    expect(fs.statSync(path.join(root, ".devkit/secrets.json")).mode & 0o777).toBe(0o600);
+    for (const p of ["/api/secrets", "/api/model", "/api/agents", "/api/attention", "/api/checks", "/api/editor", "/api/approver"]) {
+      const r = await raw(port, "GET", p, auth);
+      expect(r.text, p).not.toContain(FAKE);
+    }
+    expect(JSON.parse((await raw(port, "GET", "/api/secrets")).text)).toEqual({ anthropicKey: true, last4: "wxyz" });
+    expect(JSON.parse((await raw(port, "POST", "/api/secrets/anthropic-key", auth, JSON.stringify({ key: FAKE.replace("wxyz", "abcd") }))).text).last4).toBe("abcd");
+    const del = await raw(port, "DELETE", "/api/secrets/anthropic-key", auth);
+    expect(JSON.parse(del.text)).toEqual({ removed: true, anthropicKey: false });
+    expect(fs.existsSync(path.join(root, ".devkit/secrets.json"))).toBe(false);
+    expect((await raw(port, "POST", "/api/secrets/nope", auth, key)).status).toBe(404);
   });
 });

@@ -5,7 +5,7 @@ import { useStore, effectiveReview, approvalKey, draftKey } from '../store';
 import { drillTarget } from './model';
 import { goItem } from './actions';
 import { sibling } from './related';
-import { LIVE, postChatMessage } from './source';
+import { LIVE, postChecksRequest } from './source';
 import { mergeDraft, normDraft } from './draft';
 
 export type Group = 'Block' | 'Navigate' | 'Pages' | 'Panels' | 'Releases';
@@ -152,14 +152,8 @@ export function buildCommands(all = false): Command[] {
   });
   if (s.agents) out.push({ id: 'agents', title: 'Open or close Agents', group: 'Panels', run: panel('agents') });
   out.push({
-    id: 'run-checks', title: 'Ask the director to run the checks', group: 'Panels', hint: 'sends a chat message',
-    run: () => {
-      if (!LIVE) return S().say('Running checks needs the live hub', 'warn');
-      const where = mod ? ` (from ${mod.title}${facet ? ` · ${facet.title}` : ''})` : '';
-      postChatMessage('director', `Please run the checks: tools/check.sh${where}.`)
-        .then(() => S().say('Asked the director to run the checks'))
-        .catch((e) => S().say(String(e?.message ?? e), 'err'));
-    },
+    id: 'run-checks', title: 'Ask the director to run the checks', group: 'Panels', hint: 'queues a request; result on Releases',
+    run: () => void runChecks(mod?.id, facet?.id),
   });
 
   // ---- releases
@@ -167,6 +161,14 @@ export function buildCommands(all = false): Command[] {
     out.push({ id: `release:${r.id}`, title: `Release ${r.id} · ${r.title}`, group: 'Releases', hint: r.status, run: () => S().set({ page: 'releases', release: r.id, menu: null, panel: null }) });
   }
   return out;
+}
+
+/** SPEC §4.12: queue a checks run for the director (the hub never runs them itself); the result shows on Releases. */
+export function runChecks(module?: string, facet?: string): Promise<void> {
+  if (!LIVE) return Promise.resolve(S().say('Running checks needs the live hub', 'warn'));
+  return postChecksRequest({ module, facet })
+    .then((r) => S().say(r.queued ? 'Asked the director to run the checks' : 'A checks run is already waiting for the director'))
+    .catch((e) => S().say(String(e?.message ?? e), 'err'));
 }
 
 function facetStep(d: 1 | -1) {

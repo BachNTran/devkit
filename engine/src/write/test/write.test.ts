@@ -32,6 +32,8 @@ import { rateFor, usage } from "../usage.ts";
 import { editDocsTree } from "../doctree.ts";
 import { commitRecords, initRecords, migrateRecords, recordsDir, RECORDS_BRANCH } from "../records.ts";
 import { execFileSync } from "node:child_process";
+import { checksDir, checksFeed, finishChecks, listChecks, requestChecks } from "../checks.ts";
+import { anthropicKey, removeAnthropicKey, secretsFile, secretsStatus, setAnthropicKey } from "../secrets.ts";
 
 const traveler = (root: string, dir: string): TravelerFile => JSON.parse(read(root, `${dir}/traveler.json`));
 
@@ -1059,5 +1061,75 @@ describe("autopilot state (WAY-22, WI-0074)", () => {
     expect(autopilotFile(b)).toBe(w.file);
     expect(w.state.status).toBe("idle");
     expect(JSON.parse(read(root, ".devkit/records/autopilot/state.json"))).toEqual(w.state);
+  });
+});
+
+describe("run-checks requests (WI-0076)", () => {
+  it("ENG-TC-142 queues one request at a time, the director reports it, the feed shows the last result", () => {
+    const root = tempCopy();
+    const b = buildWorkspace(root);
+    expect(checksFeed(b)).toMatchObject({ pending: [], last: null });
+    expect(() => requestChecks(b, { module: "nope" })).toThrow(/unknown module/);
+    expect(() => requestChecks(b, { module: "plat.drv", facet: "nope" })).toThrow(/unknown facet/);
+    const one = requestChecks(b, { module: "plat.drv", facet: "runtime", now: new Date("2026-12-24T10:00:00Z") });
+    expect(one).toMatchObject({ queued: true, request: { id: expect.stringMatching(/^CR-20261224-[0-9a-f]{4}$/), by: "human", status: "pending", module: "plat.drv", facet: "runtime" } });
+    expect(fs.existsSync(path.join(checksDir(b), `${one.request.id}.yaml`))).toBe(true);
+    expect(checksDir(b).startsWith(recordsDir(b))).toBe(true);
+    // asking again while one waits gives the same request, never a second
+    expect(requestChecks(b)).toMatchObject({ queued: false, request: { id: one.request.id } });
+    expect(listChecks(b, "pending")).toHaveLength(1);
+    expect(() => finishChecks(b, { id: one.request.id, result: "ok" })).toThrow(/pass or fail/);
+    expect(() => finishChecks(b, { id: "CR-20261224-zzzz", result: "pass" })).toThrow(/no checks request/);
+    expect(() => finishChecks(b, { id: "../../x", result: "pass" })).toThrow(/no checks request/);
+    expect(() => finishChecks(b, { id: one.request.id, result: "pass", summary: "x".repeat(20_001) })).toThrow(/over/);
+    const done = finishChecks(b, { id: one.request.id, result: "fail", summary: "engine tests: 1 failed", now: new Date("2026-12-24T10:05:00Z") });
+    expect(done).toMatchObject({ status: "done", done: { by: "agent", result: "fail", summary: "engine tests: 1 failed", at: "2026-12-24T10:05:00.000Z" } });
+    expect(() => finishChecks(b, { id: one.request.id, result: "pass" })).toThrow(/already reported/);
+    const two = requestChecks(b, { now: new Date("2026-12-24T11:00:00Z") });
+    expect(two.queued).toBe(true);
+    finishChecks(b, { id: two.request.id, result: "pass", by: "agent:director", now: new Date("2026-12-24T11:02:00Z") });
+    expect(checksFeed(b)).toMatchObject({ pending: [], last: { id: two.request.id, done: { result: "pass", by: "agent:director" } } });
+  });
+});
+
+describe("the user's API key (WI-0079)", () => {
+  const FAKE = "sk-ant-fake-key-for-tests-0000wxyz"; // a fake, never a real key
+  it("ENG-TC-143 stores the key only in the data dir, mode 0600, shows only its last 4, never quotes it", () => {
+    const root = tempCopy();
+    expect(secretsStatus(root)).toEqual({ anthropicKey: false });
+    for (const bad of ["", "not-a-key", "sk-ant-short", `sk-ant-${"a".repeat(20)} x`, `sk-ant-${"a".repeat(20)}\n`.repeat(2), 42]) {
+      let msg = "";
+      try { setAnthropicKey(root, bad); } catch (e) { msg = (e as Error).message; }
+      expect(msg).toMatch(/not an Anthropic API key/);
+      if (typeof bad === "string" && bad) expect(msg).not.toContain(bad.trim());
+    }
+    expect(setAnthropicKey(root, `  ${FAKE}\n`)).toEqual({ anthropicKey: true, last4: "wxyz" });
+    const file = secretsFile(root);
+    expect(file).toBe(path.join(root, ".devkit/secrets.json"));
+    expect(fs.statSync(file).mode & 0o777).toBe(0o600);
+    expect(anthropicKey(root)).toBe(FAKE);
+    // replace, then remove
+    expect(setAnthropicKey(root, FAKE.replace("wxyz", "abcd")).last4).toBe("abcd");
+    expect(fs.statSync(file).mode & 0o777).toBe(0o600);
+    // nothing outside the data dir holds it: not the model, not the records
+    const b = buildWorkspace(root);
+    expect(JSON.stringify(b.model)).not.toContain("sk-ant-");
+    expect(removeAnthropicKey(root)).toBe(true);
+    expect(removeAnthropicKey(root)).toBe(false);
+    expect(fs.existsSync(file)).toBe(false);
+    expect(secretsStatus(root)).toEqual({ anthropicKey: false });
+    // a broken file is an error that quotes nothing of it
+    fs.writeFileSync(file, `{"anthropicKey": {"key": "${FAKE}"`);
+    expect(() => secretsStatus(root)).toThrow(/broken/);
+    try { secretsStatus(root); } catch (e) { expect((e as Error).message).not.toContain("sk-ant"); }
+  });
+
+  it("ENG-TC-143 refuses a data dir inside a git work tree that does not ignore it", () => {
+    const root = tempCopy();
+    execFileSync("git", ["init", "-q"], { cwd: root });
+    expect(() => setAnthropicKey(root, FAKE)).toThrow(/not ignored by git/);
+    expect(fs.existsSync(secretsFile(root))).toBe(false);
+    fs.writeFileSync(path.join(root, ".gitignore"), "/.devkit/\n");
+    expect(setAnthropicKey(root, FAKE).anthropicKey).toBe(true);
   });
 });

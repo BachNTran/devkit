@@ -143,11 +143,15 @@ describe("tooling (WI-0040)", () => {
     w("engine/src/write/b.ts", 'import { a } from "../core/a.ts";\nexport const x = 1;\n');
     w("engine/src/cli/z.ts", 'const s = await import("../server/s.ts");\n');
     w("viewer/src/v.tsx", 'import { m } from "../../engine/src/core/model.ts";\n');
+    w("vscode/src/x.ts", 'import { m } from "../../viewer/src/lib/model.ts";\nimport fs from "node:fs";\nimport type { Model } from "../../contract/index.ts";\n');
     const check = (env: Record<string, string>) => spawnSync(process.execPath, [path.join(ENGINE_DIR, "scripts/check-boundaries.mjs")], { encoding: "utf8", env: { ...process.env, ...env } });
     const bad = check({ DEVKIT_CHECK_ROOT: fake });
     expect(bad.status).toBe(1);
     expect(bad.stdout).toContain("engine/src/core/a.ts: core may not import write");
     expect(bad.stdout).toContain("viewer/src/v.tsx: the viewer may not import engine source");
+    expect(bad.stdout).toContain("vscode/src/x.ts: the VS Code extension may not import viewer source");
+    expect(bad.stdout).toContain("vscode/src/x.ts: the VS Code extension must stay web-compatible, no Node module (node:fs)");
+    expect(bad.stdout).not.toContain("contract/index.ts");
     expect(bad.stdout).not.toContain("cli/z.ts");
     expect(bad.stdout).not.toContain("engine/src/write/b.ts:"); // write may import core
     expect(check({}).stdout).toContain("import boundaries: ok"); // the real dev kit
@@ -218,5 +222,47 @@ describe("cli records (WI-0054)", () => {
     expect(dog("--bogus").status).toBe(2);
     fs.rmSync(file);
     expect(dog()).toMatchObject({ status: 2, stderr: expect.stringContaining("no state file") });
+  });
+});
+
+describe("cli: run checks and secrets (WI-0076, WI-0079)", () => {
+  /** Like `facet`, with --root first: after `--` every word belongs to the command being run. */
+  const run = (root: string, ...args: string[]) => {
+    const r = spawnSync(process.execPath, [path.join(ENGINE_DIR, "bin/devkit.mjs"), "--root", root, ...args], { encoding: "utf8" });
+    return { code: r.status, stdout: r.stdout, stderr: r.stderr };
+  };
+
+  it("ENG-TC-211 checks pending lists the owner's requests; checks done reports one", async () => {
+    const root = tempCopy();
+    expect(run(root, "checks", "pending")).toMatchObject({ code: 0, stdout: "no checks requested\n" });
+    const { buildWorkspace } = await import("../../core/model.ts");
+    const { requestChecks } = await import("../../write/checks.ts");
+    const { request } = requestChecks(buildWorkspace(root), { module: "plat.drv" });
+    expect(run(root, "checks", "pending").stdout).toContain(`${request.id} ${request.at} from plat.drv`);
+    expect(JSON.parse(run(root, "checks", "pending", "--json").stdout)).toMatchObject([{ id: request.id, status: "pending" }]);
+    expect(run(root, "checks", "done", request.id, "--result", "maybe")).toMatchObject({ code: 2 });
+    expect(run(root, "checks", "done", request.id, "--result", "pass", "--summary", "all checks passed")).toMatchObject({ code: 0, stdout: `${request.id} done: pass · all checks passed\n` });
+    expect(run(root, "checks", "done", request.id, "--result", "pass").code).toBe(2); // already reported
+    expect(run(root, "checks", "pending").stdout).toBe("no checks requested\n");
+    expect(run(root, "checks", "nope").code).toBe(2);
+  });
+
+  it("ENG-TC-212 secrets env says only by its exit code; secrets exec hands the key to the command's environment", async () => {
+    const FAKE = "sk-ant-fake-key-for-tests-0000wxyz"; // a fake, never a real key
+    const root = tempCopy();
+    expect(run(root, "secrets", "env")).toEqual({ code: 1, stdout: "", stderr: "" });
+    const none = run(root, "secrets", "exec", "--", process.execPath, "-e", "0");
+    expect(none.code).toBe(1);
+    expect(none.stderr).toContain("no Anthropic API key");
+    const { setAnthropicKey } = await import("../../write/secrets.ts");
+    setAnthropicKey(root, FAKE);
+    expect(run(root, "secrets", "env")).toEqual({ code: 0, stdout: "", stderr: "" });
+    // the child sees the key; the CLI itself prints nothing of it; the child's exit code is passed on
+    const probe = `process.stdout.write(process.env.ANTHROPIC_API_KEY === ${JSON.stringify(FAKE)} ? "has key" : "no key"); process.exit(3)`;
+    const r = run(root, "secrets", "exec", "--", process.execPath, "-e", probe);
+    expect(r).toEqual({ code: 3, stdout: "has key", stderr: "" });
+    expect(run(root, "secrets", "exec", "--", "/no/such/command").code).toBe(127);
+    expect(run(root, "secrets", "show").code).toBe(2);
+    expect(run(root, "secrets").stderr).not.toContain(FAKE);
   });
 });

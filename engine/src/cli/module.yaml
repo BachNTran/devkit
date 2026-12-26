@@ -20,6 +20,8 @@ provides:
       - { name: import, signature: "devkit import <url> [--id id] [--path dir] [--branch main]", summary: "Clone a repo into the workspace and add it (SPEC §1.3)" }
       - { name: agent, signature: "devkit agent start|status|done <id> [--role] [--item] [--doing] [--state] | agent [list]", summary: "Live agent status for the hub (SPEC §4.5)" }
       - { name: chat, signature: "devkit chat [list] | <agent> [--json] | <agent> post <text> [--item] [--as]", summary: "The hub's chat with an agent (SPEC §4.6)" }
+      - { name: checks, signature: "devkit checks pending [--json] | checks done <id> --result pass|fail [--summary] [--by]", summary: "Run-checks requests from the hub: list them, report a run (SPEC §4.12)" }
+      - { name: secrets, signature: "devkit secrets env | secrets exec -- <command> [args...]", summary: "Is the user's API key set (exit 0/1, prints nothing); run a command with ANTHROPIC_API_KEY set (SPEC §4.13)" }
       - { name: autopilot, signature: "devkit autopilot state [--json]", summary: "Write the autopilot state file and print its one-line summary (SPEC §4.11, WAY-22)" }
       - { name: report, signature: "devkit report <release> [-o dir] [--json]", summary: "Release report: every module, its key, result and evidence (SPEC §4.4, TST-12)" }
       - { name: export, signature: "devkit export -o model.json", summary: Write the model }

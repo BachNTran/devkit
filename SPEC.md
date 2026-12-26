@@ -682,7 +682,7 @@ given with `devkit serve --allow-origin <origin>[,<origin>…]`
 may call it from a browser: such a request gets its origin echoed in
 `Access-Control-Allow-Origin`; any other origin gets no CORS header on a read
 and 403 on a write. Requests without an `Origin` (CLI, curl, agents) are not
-affected, except the approval routes (§4.10), which need the own origin. **Hosts:** the API answers only when the `Host` header names
+affected, except the approval routes (§4.10), the run-checks request (§4.12) and the API key routes (§4.13), which need the own origin. **Hosts:** the API answers only when the `Host` header names
 loopback (`localhost`, `127.0.0.1`, `::1`), the bind address, or a name given
 with `--allow-host <name>[,<name>…]` (or `DEVKIT_ALLOW_HOSTS`); anything else is
 403, so a DNS-rebinding page (its own name pointed at this address) gets
@@ -970,6 +970,57 @@ task ends with its wake line; it then reads that line and the state file, not it
 resumes from them. Outside a session, a timer runs the one-shot form and hands any wake line to whatever
 starts the director (`claude --continue` with the line as the prompt).
 
+### 4.12 Run-checks requests — `<records dir>/checks/CR-*.yaml` (WI-0076; records §1.4, never hashed)
+
+The hub's "Ask the director to run the checks" queues a request; the director (or an agent it assigns) runs
+`tools/check.sh` and reports the result, which the hub shows. The engine never runs the checks itself, and
+an agent never asks for a run in the owner's name.
+
+```yaml
+devkit: 1
+id: CR-20261224-a1b2            # CR-<yyyymmdd>-<4 hex>
+at: "2026-12-24T10:00:00Z"
+by: human
+status: pending                 # pending | done
+module: fw.drv.sht3x            # optional: where the owner asked from
+facet: runtime                  # optional
+done: { at: "…", by: agent:director, result: pass, summary: "all checks passed" }   # set by `devkit checks done`
+```
+
+At most one request is pending: asking again while one waits returns that one (`queued: false`).
+- `POST /api/checks/request {module?, facet?}` -> `{request, queued}`; only from the hub's own browser origin
+  (a request without an `Origin`, or with another one, is a 403); an unknown module or facet is a 400.
+- `GET /api/checks` -> `{at, pending, last}`: the pending requests, oldest first, and the request with the newest
+  result (or `null`).
+- `devkit checks pending [--json]` lists the pending requests; `devkit checks done <id> --result pass|fail
+  [--summary "..."] [--by <name>]` reports one (`by` defaults to `agent`). A result other than `pass` or `fail`, an
+  unknown id or a request already reported is an error (exit 2).
+
+The hub shows the last result and any waiting request on the Releases page, beside its "Run checks" button.
+
+### 4.13 Bring your own API key — `<data dir>/secrets.json` (WI-0079, WAY-17, WAY-23)
+
+A dev kit user enters their own Anthropic API key once on the hub (Dev kit page, Settings); the director and its
+agents then run on that key. The key is stored only in `<data dir>/secrets.json` (mode 0600 from the moment it is
+written; outside the repo when `DEVKIT_DATA` is set). It is never written to git, the records, a log, `model.json`
+or any answer, and no error message quotes it. When the data dir lies inside a git work tree that does not ignore
+it, storing the key is refused. A key is `sk-ant-` followed by 16 to 400 letters, digits, `-` or `_`.
+
+- `GET /api/secrets` -> `{anthropicKey: boolean, last4?}`, never the key.
+- `POST /api/secrets/anthropic-key {key}` stores or replaces it -> `{anthropicKey: true, last4}`;
+  `DELETE /api/secrets/anthropic-key` removes it -> `{removed, anthropicKey: false}`. Both need the hub's own
+  origin (403 otherwise) and an approver session (`Authorization: Bearer`, §4.10; 401 without).
+- No MCP tool reads or writes the key.
+
+**For a launcher.** Whatever starts the director or an agent reads the key through the CLI only:
+- `devkit secrets env` prints nothing; it exits 0 when a key is stored and 1 when none is.
+- `devkit secrets exec -- <command> [args...]` runs the command with `ANTHROPIC_API_KEY` set in its environment
+  (never on stdout, stderr or its argument list) and exits with its code; 127 when the command cannot be started;
+  1, with a message, when no key is stored. Example: `devkit secrets exec -- claude --continue`.
+
+Follow-up (not built): with an Anthropic admin key stored beside it, `GET /api/usage` (§4.9) may add the billed
+usage from Anthropic's usage API. The engine calls no external API today.
+
 ## 5. Engine output — `model.json` (the ONLY thing the viewer reads)
 
 Typed once in `contract/model.ts`; the file formats of §1–§4 and their fixed sets are generated
@@ -1089,7 +1140,7 @@ is capped at 1 MB (`truncated`); a file with a NUL byte in its first 8 kB is
 `source:` files; each opens in a highlighted read-only view. A static package
 (§5.1) has no engine, so it shows the list only.
 
-### 5.3 Editor in the hub — `tools/editor.sh`, `GET /api/editor` (WI-0015)
+### 5.3 Editor in the hub — `tools/editor.sh`, `GET /api/editor` (WI-0015, WI-0077)
 
 `tools/editor.sh` runs VS Code in the browser (openvscode-server) on the
 whole workspace, bound to the private interface address only (port 4478), like the hub.
@@ -1097,10 +1148,17 @@ The container gets the workspace tree and nothing else (no SSH keys, no git
 credentials, no docker socket); its connection token and VS Code state live in
 the data dir outside the repo. `devkit serve --editor-url <url>
 --editor-token-file <file>` (set by `web.sh` once the editor has a token) makes
-`GET /api/editor` return `{configured: true, url, root, token?}` (else
+`GET /api/editor` return `{configured: true, session: true, url, root, token?}` (else
 `{configured: false}`); like every read it is given to the hub's own origin
 only (§4.3). "Open in editor" on a module opens `?folder=<root>`; on a file it
 adds `payload=[["openFile","vscode-remote://<host><root>/<path>"]]`.
+
+**Behind the passcode (WI-0077, WAY-23).** The link and its token are handed out only to an approver session:
+without a valid `Authorization: Bearer <token>` (the token of `POST /api/approver/login`, §4.10) the answer is
+`{configured: true, session: false}`, with no url, root or token. Without a session the hub's "Open in editor"
+asks for the passcode first, then opens the editor. The viewer keeps the editor access in `sessionStorage` for the
+tab, so the owner is asked once per tab even after the 30-minute approver session ends; closing the tab forgets it.
+`editor.sh` is unchanged.
 
 ### 5.4 Docs tree — `docs.tree.yaml` (DOC-14, WI-0069; hub- and agent-written, committed, never hashed)
 
@@ -1148,13 +1206,22 @@ entry is taken out (default: the end). Ops: `create {title, parent?, index?}`,
 that tree is placed), `remove {group | doc}` (a removed group's entries take its
 place). The hub's Docs page shows the tree and edits it (WI-0068).
 
+### 5.5 VS Code extension — `devkit/vscode/` (WI-0078)
+
+A second client of the HTTP API beside the viewer, for desktop VS Code and the browser editor (§5.3). It uses
+only routes defined above: `GET /api/model`, `/api/attention`, `/api/agents`, `/api/chat/<agent>`,
+`/api/events`; `POST /api/ask` (§4.4, the file and lines added to the sentence, since a place has no file),
+`POST /api/inbox` (§4.2), `POST /api/chat/<agent>` and `/read` (§4.6). It never calls an approval route:
+"Approve" opens the module's hub page (§4.10, WAY-23). Its hub address is the `devkit.hubUrl` setting. See
+`devkit/vscode/vscode.md`.
+
 ## 6. Repos in this sample workspace
 
 Three tiers (LAY-9), each a future repo:
 
 | path | repo id | holds | what |
 |---|---|---|---|
-| `devkit/` | `devkit` | `foundation` (foundation layer), `engine`, `viewer` (platform layer), tools | The dev kit: philosophy as modules + JSON Schemas, TypeScript engine (core, CLI, HTTP API, MCP server), React canvas viewer |
+| `devkit/` | `devkit` | `foundation` (foundation layer), `engine`, `viewer`, `vscode` (platform layer), tools | The dev kit: philosophy as modules + JSON Schemas, TypeScript engine (core, CLI, HTTP API, MCP server), React canvas viewer, VS Code extension |
 | `core/` | `core` | `fw.*` (platform layer) | Common firmware: HAL interfaces, drivers, scheduler, host port |
 | `projects/thermo-alarm/` | `thermo` | `thermo.*` (product layer) | Project: over-temperature alarm (SHT3x + RGB LED) |
 | `work/` | — | — | director-level work items + releases, and the sample firmware's (§4.1) |

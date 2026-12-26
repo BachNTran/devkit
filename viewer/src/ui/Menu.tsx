@@ -181,7 +181,7 @@ export function Dialogs() {
   if (!dialog) return null;
   const close = () => set({ dialog: null });
   return (
-    <div className="fixed inset-0 z-[75] grid place-items-center bg-black/55 p-4" onPointerDown={(e) => { if (e.target === e.currentTarget) close(); }}>
+    <div className="fixed inset-0 z-[77] grid place-items-center bg-black/55 p-4" onPointerDown={(e) => { if (e.target === e.currentTarget) close(); }}>
       <div role="dialog" aria-modal="true" className="w-[min(460px,100%)] rounded-2xl border border-line2 bg-s2 shadow-pop" data-testid={`dialog-${dialog.kind}`}>
         {dialog.kind === 'feedback' ? <FeedbackForm close={close} /> : dialog.kind === 'ask' ? <AskForm close={close} />
           : dialog.kind === 'passcode' ? <PasscodeForm close={close} />
@@ -232,7 +232,7 @@ function PasscodeForm({ close }: { close: () => void }) {
   };
   return (
     <>
-      <Head title={setup ? 'Create the approver passcode' : 'Approve needs passcode'} sub={setup ? 'Set once; the hub keeps only its hash, outside the repo' : 'Asked once per browser session'} close={close} />
+      <Head title={setup ? 'Create the approver passcode' : d.why ?? 'Approve needs passcode'} sub={setup ? 'Set once; the hub keeps only its hash, outside the repo' : 'Asked once per browser session'} close={close} />
       <form className="p-4" onSubmit={(e) => { e.preventDefault(); send(); }} onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); close(); } }}>
         <label className="block text-2xs text-dim" htmlFor="passcode">{setup ? `New passcode (at least ${PASSCODE_MIN} characters)` : 'Passcode'}</label>
         <input id="passcode" type="password" autoFocus value={pass} onChange={(e) => setPass(e.target.value)} data-testid="passcode"

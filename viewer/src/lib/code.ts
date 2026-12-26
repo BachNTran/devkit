@@ -1,12 +1,13 @@
 // Code in the hub (WI-0014, WI-0015; SPEC §5.2, §5.3): read one artifact through the engine, highlight it,
 // and link to the hub's editor. Live mode only: a static page has no engine to read files from.
-import { LIVE } from './source';
+import { fetchEditorAccess, LIVE, NeedPasscode } from './source';
 
 export interface ArtifactText {
   module: string; path: string; role: string; sha256: string; size: number; language: string;
   text?: string; binary?: boolean; truncated?: boolean;
 }
-export interface EditorInfo { configured: boolean; url?: string; root?: string; token?: string }
+/** `session: false`: an editor runs, but its link waits for the passcode (WI-0077). */
+export interface EditorInfo { configured: boolean; session?: boolean; url?: string; root?: string; token?: string }
 
 /** `src/x.c`, `src/x.c:42` or `src/x.c#L42` -> path and line. */
 export function splitRef(ref: string): { path: string; line?: number } {
@@ -21,11 +22,28 @@ export async function fetchArtifact(module: string, path: string): Promise<Artif
   return body as ArtifactText;
 }
 
+// WI-0077 (owner, Q-17: "cache the token for access"): once the passcode unlocked the editor, its link is kept
+// for this tab (sessionStorage), so the owner is asked once per tab; closing the tab forgets it.
+const EDITOR_KEY = 'devkit-editor';
+const keptEditor = (): EditorInfo | null => {
+  try { const e = JSON.parse(sessionStorage.getItem(EDITOR_KEY) ?? 'null') as EditorInfo | null; return e?.url ? e : null; } catch { return null; }
+};
+const keepEditor = (e: EditorInfo) => { try { if (e.url) sessionStorage.setItem(EDITOR_KEY, JSON.stringify(e)); } catch { /* private mode: ask again next time */ } };
+
 let editor: Promise<EditorInfo> | null = null;
 export function editorInfo(): Promise<EditorInfo> {
   if (!LIVE) return Promise.resolve({ configured: false });
-  editor ??= fetch('/api/editor').then((r) => (r.ok ? r.json() : { configured: false })).catch(() => ({ configured: false }));
+  const kept = keptEditor();
+  if (kept) return Promise.resolve(kept);
+  editor ??= fetchEditorAccess().then((e) => { keepEditor(e); return e; });
   return editor;
+}
+/** Ask the engine again with the approver session (run it through asApprover); NeedPasscode when it still says no. */
+export async function unlockEditor(): Promise<EditorInfo> {
+  editor = null;
+  const e = await editorInfo();
+  if (e.configured && !e.url) { editor = null; throw new NeedPasscode('the editor needs the passcode'); }
+  return e;
 }
 
 /** openvscode-server URL that opens the workspace folder and, if given, one file (`rel` from the workspace root). */

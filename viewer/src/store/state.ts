@@ -18,7 +18,7 @@ export type Dialog =
   | { kind: 'ask'; module: string; facet?: string; block?: string; label: string }
   | { kind: 'note'; module: string; facet: string; mark: string }
   /** SPEC §4.10: ask for the approver passcode (create it the first time), then run the approval */
-  | { kind: 'passcode'; setup: boolean; then: () => Promise<void> };
+  | { kind: 'passcode'; setup: boolean; then: () => Promise<void>; why?: string };
 
 export interface Toast { id: number; text: string; tone?: 'ok' | 'warn' | 'err' }
 
@@ -92,8 +92,9 @@ export interface State {
   approveModule: (m: ModuleView) => Promise<void>;
   /** static: undo an approval given in this browser; live: revoke it in the engine (passcode) */
   unapprove: (module: string, facet: string, node: string) => Promise<void>;
-  /** live: run an approve or revoke as the owner, asking for the passcode first when this tab has no session */
-  asApprover: (run: () => Promise<void>) => Promise<void>;
+  /** live: run an approve or revoke (or open the editor, set the API key) as the owner, asking for the passcode
+   *  first when this tab has no session; `why` titles the dialog */
+  asApprover: (run: () => Promise<void>, why?: string) => Promise<void>;
   reply: (item: string, text: string) => Promise<void>;
   set: (p: Partial<State>) => void;
   fit: () => void;

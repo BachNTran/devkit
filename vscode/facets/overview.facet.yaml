@@ -1,0 +1,49 @@
+devkit: 1
+id: overview
+viewpoint: overview
+title: Overview
+summary: The parts of the extension and the one door they share to the hub.
+direction: RIGHT
+nodes:
+  - id: glue
+    kind: step
+    label: Extension glue
+    source: [ src/extension.ts ]
+    doc: facets/overview.md#glue
+  - id: tree
+    kind: step
+    label: Modules and agents
+    source: [ src/tree.ts ]
+    doc: facets/overview.md#tree
+  - id: panel
+    kind: step
+    label: Module panel
+    source: [ src/panel.ts ]
+    doc: facets/overview.md#panel
+  - id: chat
+    kind: step
+    label: Chat view
+    source: [ src/chat.ts ]
+    doc: facets/overview.md#chat
+  - id: client
+    kind: interface
+    label: HTTP client
+    source: [ src/api.ts ]
+    doc: facets/overview.md#client
+  - id: hub
+    kind: module
+    label: Engine HTTP API
+    module: engine.api
+  - id: browser
+    kind: actor
+    label: Hub page (approve)
+    doc: facets/overview.md#browser
+edges:
+  - { from: glue, to: tree, kind: uses }
+  - { from: glue, to: panel, kind: uses }
+  - { from: glue, to: chat, kind: uses }
+  - { from: tree, to: client, kind: uses }
+  - { from: panel, to: client, kind: uses }
+  - { from: chat, to: client, kind: uses }
+  - { from: client, to: hub, kind: uses, label: HTTP + SSE }
+  - { from: panel, to: browser, kind: uses, label: Approve opens }

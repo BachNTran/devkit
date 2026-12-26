@@ -69,3 +69,17 @@ tests:
   file: test/cli.test.ts
   verifies:
   - ENG-REQ-210
+- id: ENG-TC-211
+  title: Checks commands
+  env: host
+  kind: integration
+  file: test/cli.test.ts
+  verifies:
+  - ENG-REQ-211
+- id: ENG-TC-212
+  title: Secrets commands for a launcher
+  env: host
+  kind: integration
+  file: test/cli.test.ts
+  verifies:
+  - ENG-REQ-212

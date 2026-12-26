@@ -45,12 +45,12 @@ export function checkTarget(allowedDir: string, file: string): string {
 }
 
 /** Write `content` to `file` atomically: a unique temp file beside it, then rename. No confinement (use safeWrite). */
-export function writeAtomic(file: string, content: string | Uint8Array): void {
+export function writeAtomic(file: string, content: string | Uint8Array, mode?: number): void {
   const target = path.resolve(file);
   fs.mkdirSync(path.dirname(target), { recursive: true });
   const tmp = `${target}.tmp-${process.pid}-${crypto.randomBytes(4).toString("hex")}`;
   try {
-    fs.writeFileSync(tmp, content);
+    fs.writeFileSync(tmp, content, mode === undefined ? undefined : { mode }); // a secret is never readable by others, not even as the temp file
     fs.renameSync(tmp, target);
   } catch (e) {
     try { fs.rmSync(tmp, { force: true }); } catch { /* best effort */ }
@@ -58,8 +58,8 @@ export function writeAtomic(file: string, content: string | Uint8Array): void {
   }
 }
 
-export function safeWrite(allowedDir: string, file: string, content: string | Uint8Array): void {
-  writeAtomic(checkTarget(allowedDir, file), content);
+export function safeWrite(allowedDir: string, file: string, content: string | Uint8Array, mode?: number): void {
+  writeAtomic(checkTarget(allowedDir, file), content, mode);
 }
 
 export function safeRemove(allowedDir: string, file: string): boolean {

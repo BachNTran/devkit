@@ -24,6 +24,8 @@ import { attention } from "../write/attention.ts";
 import { markSeen, reviewBacklog } from "../write/backlog.ts";
 import { usage } from "../write/usage.ts";
 import { editDocsTree, type DocsTreeOp } from "../write/doctree.ts";
+import { checksFeed, requestChecks } from "../write/checks.ts";
+import { removeAnthropicKey, secretsStatus, setAnthropicKey } from "../write/secrets.ts";
 import { chatAttachment, chatDir, listChats, postChat, readChat } from "../write/chat.ts";
 
 export interface ServeOptions {
@@ -135,9 +137,10 @@ export function createApp(opts: ServeOptions) {
     // approving is a click on the hub (WAY-23): a browser on its own origin only, never curl, an agent or the CLI
     const fromHub = !!origin && allowed;
     const who = req.socket.remoteAddress ?? "?";
-    const approverOnly = (): boolean => {
-      if (!fromHub) { send(res, 403, { error: "approving happens on the hub only (WAY-23)" }); return false; }
-      if (!gate.valid(bearer(req.headers.authorization))) { send(res, 401, { error: "approve needs the passcode: log in on the hub" }); return false; }
+    const session = gate.valid(bearer(req.headers.authorization));
+    const approverOnly = (what = "approving", need = "approve needs the passcode"): boolean => {
+      if (!fromHub) { send(res, 403, { error: `${what} happens on the hub only (WAY-23)` }); return false; }
+      if (!session) { send(res, 401, { error: `${need}: log in on the hub` }); return false; }
       return true;
     };
     let url = new URL("http://x/");
@@ -207,10 +210,12 @@ export function createApp(opts: ServeOptions) {
           // where the hub's "Open in editor" goes (SPEC §5.3); configured: false when no editor runs
           const base = opts.editorUrl ?? process.env.DEVKIT_EDITOR_URL;
           if (!base) return send(res, 200, { configured: false });
+          // WI-0077: the link and its token only to a passcode session (the bearer token of /api/approver/login)
+          if (!session) return send(res, 200, { configured: true, session: false });
           const tokenFile = opts.editorTokenFile ?? process.env.DEVKIT_EDITOR_TOKEN_FILE;
           let token: string | undefined;
           try { token = tokenFile ? fs.readFileSync(tokenFile, "utf8").trim() || undefined : undefined; } catch { /* no token file */ }
-          return send(res, 200, { configured: true, url: base.replace(/\/+$/, ""), root: opts.root, ...(token ? { token } : {}) });
+          return send(res, 200, { configured: true, session: true, url: base.replace(/\/+$/, ""), root: opts.root, ...(token ? { token } : {}) });
         }
         case "GET /diff":
           return send(res, 200, diffSinceApproval(built(), url.searchParams.get("module") ?? "", url.searchParams.get("path") ?? ""));
@@ -256,6 +261,23 @@ export function createApp(opts: ServeOptions) {
           const out = revoke(built(), b.module, { scope: b.scope });
           changed("reviews");
           return send(res, 200, { revoked: out });
+        }
+        case "GET /checks": return send(res, 200, checksFeed(built())); // SPEC §4.12
+        case "POST /checks/:": {
+          // the owner's "run the checks" (SPEC §4.12): queued for the director; a click on the hub, never an agent
+          if (parts[2] !== "request") return send(res, 404, { error: `no route ${req.method} ${url.pathname}` });
+          if (!fromHub) return send(res, 403, { error: "checks are asked for on the hub only" });
+          const b = parseRequest(REQUESTS.checksRequest, await body(req, opts.maxBody));
+          return send(res, 200, requestChecks(built(), b));
+        }
+        case "GET /secrets": return send(res, 200, secretsStatus(opts.root)); // SPEC §4.13: never the key
+        case "POST /secrets/:":
+        case "DELETE /secrets/:": {
+          if (parts[2] !== "anthropic-key") return send(res, 404, { error: `no route ${req.method} ${url.pathname}` });
+          if (!approverOnly("entering a key", "the API key needs the passcode")) return;
+          if (req.method === "DELETE") return send(res, 200, { removed: removeAnthropicKey(opts.root), ...secretsStatus(opts.root) });
+          const b = parseRequest(REQUESTS.anthropicKey, await body(req, opts.maxBody));
+          return send(res, 200, setAnthropicKey(opts.root, b.key));
         }
         case "POST /feedback": {
           const b = parseRequest(REQUESTS.feedback, await body(req, opts.maxBody));

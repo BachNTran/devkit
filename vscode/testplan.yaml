@@ -1,0 +1,65 @@
+tests:
+- id: VSC-TC-001
+  title: "API client against the fake engine"
+  env: host
+  kind: integration
+  file: test/api.test.ts
+  verifies:
+  - VSC-REQ-001
+  - VSC-REQ-006
+  - VSC-REQ-008
+- id: VSC-TC-002
+  title: "SSE parser and event stream"
+  env: host
+  kind: integration
+  file: test/api.test.ts
+  verifies:
+  - VSC-REQ-002
+- id: VSC-TC-003
+  title: "Module tree from a real export"
+  env: host
+  kind: unit
+  file: test/tree.test.ts
+  verifies:
+  - VSC-REQ-003
+- id: VSC-TC-004
+  title: "File to module, line to block, status line, hub link"
+  env: host
+  kind: unit
+  file: test/tree.test.ts
+  verifies:
+  - VSC-REQ-004
+  - VSC-REQ-006
+- id: VSC-TC-005
+  title: "Panel diagram, layout and escaping"
+  env: host
+  kind: unit
+  file: test/tree.test.ts
+  verifies:
+  - VSC-REQ-005
+- id: VSC-TC-006
+  title: "No approval route in the extension"
+  env: host
+  kind: unit
+  file: test/api.test.ts
+  verifies:
+  - VSC-REQ-007
+- id: VSC-TC-007
+  title: "Packaging to .vsix; the browser bundle has no Node module"
+  env: host
+  kind: integration
+  file: test/pack.test.ts
+  verifies:
+  - VSC-REQ-009
+- id: VSC-TC-008
+  title: "Built bundle on a stub VS Code API and the fake engine"
+  env: host
+  kind: integration
+  file: test/pack.test.ts
+  verifies:
+  - VSC-REQ-003
+  - VSC-REQ-004
+  - VSC-REQ-005
+  - VSC-REQ-006
+  - VSC-REQ-007
+  - VSC-REQ-008

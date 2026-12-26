@@ -1,0 +1,133 @@
+{
+  "devkit": 1,
+  "module": "vscode",
+  "hash": "sha256:abc0d61c03cf81dff46c6e6e38f1e6b5b7a60ead249223a8d81218607d7e1151",
+  "closure": "sha256:1880f03a6b81c22fcd7ade6c06cf7785bb36f84235b88bf9329dd33200630ec9",
+  "files": [
+    {
+      "path": "NOTES.md",
+      "role": "docs",
+      "sha256": "bf604fc8fbdaea8ec4ed071cd82fbadbbb8d6bba8bc764d345028e5f51b76856"
+    },
+    {
+      "path": "facets/overview.facet.yaml",
+      "role": "facets",
+      "sha256": "cd5b31193cb7d82e82cdf56c0948bfa81cfa9d29a9a19b7ee426958a7e8aa629"
+    },
+    {
+      "path": "facets/overview.md",
+      "role": "facets",
+      "sha256": "0da94c88f7b844916f329cab0b62dea577b2c7170dc03a64619f7830785b0239"
+    },
+    {
+      "path": "media/icon.svg",
+      "role": "build",
+      "sha256": "0b787453befd9251c91b4fc59f677112f7092a938e09e5bd22389c77fa18e4b1"
+    },
+    {
+      "path": "module.yaml",
+      "role": "manifest",
+      "sha256": "417d05782f2d7a0548c51f0c2a10614c85b17d8a4c3adfab47ec5b833b63a745"
+    },
+    {
+      "path": "package-lock.json",
+      "role": "build",
+      "sha256": "417d8de8a3bb363fc5f25e582ddad32b020aa2fcacc7d45a44f3dff469e39c57"
+    },
+    {
+      "path": "package.json",
+      "role": "build",
+      "sha256": "c70a273e1eeba17afa27f6f92ad1e52b8d26ed206d0840a3015c620de48e6d16"
+    },
+    {
+      "path": "requirements.yaml",
+      "role": "requirements",
+      "sha256": "c1af8bdfb463cedfab513b48e9872e4ea9cb476d2bb0562f44102a91749ac0e2"
+    },
+    {
+      "path": "src/api.ts",
+      "role": "source",
+      "sha256": "35871ae7f7d431680d66dfc07fa7329c4f9bf4567f60166b1a431de5db3a78eb"
+    },
+    {
+      "path": "src/chat.ts",
+      "role": "source",
+      "sha256": "d787184b27735aa2a1851f158f640c7a02d9f03e330beff7e7756cba68be0040"
+    },
+    {
+      "path": "src/extension.ts",
+      "role": "source",
+      "sha256": "48f6730fb7e45660ed6d46510fe83c18926f3e85626fe2787c6bdde47cc9833b"
+    },
+    {
+      "path": "src/panel.ts",
+      "role": "source",
+      "sha256": "f849d99c74cf11018a812d5a01602d04a5ec0fa8021f9398c9a4f78dcaad596e"
+    },
+    {
+      "path": "src/tree.ts",
+      "role": "source",
+      "sha256": "7986738c306e8f0b6bebdb11034513868e62924dda57632eef3e1bbb76595ae5"
+    },
+    {
+      "path": "test/api.test.ts",
+      "role": "tests",
+      "sha256": "fb6f4151a64502db1f9c0f01495abbcc441071e14e4f2c133efc2e65b1fb9ac0"
+    },
+    {
+      "path": "test/fake-engine.ts",
+      "role": "fakes",
+      "sha256": "1eb95ee3ac4cb3ea4f1c10f34222c97d78bf6ab745bc10270defc7aebdb0184d"
+    },
+    {
+      "path": "test/pack.test.ts",
+      "role": "tests",
+      "sha256": "4e51780ed63ab2c5e116516b45f2cbfa5ea4246af508728573452a8210e791a5"
+    },
+    {
+      "path": "test/stub-vscode.ts",
+      "role": "fakes",
+      "sha256": "59722fdd86ddcb2f3d8371e95bf048eb01004856b9870873d23ece611848ae5e"
+    },
+    {
+      "path": "test/tree.test.ts",
+      "role": "tests",
+      "sha256": "8476fe26aec3569885d6fddc4f2886e19a5a0bcdab7b02b0f105a8ed2d6c84c6"
+    },
+    {
+      "path": "testplan.yaml",
+      "role": "testplan",
+      "sha256": "ec15621e28dbd3039acedb1f0981d7b9704be93e8162bb8579438e0fc9223e44"
+    },
+    {
+      "path": "tools/pack.mjs",
+      "role": "build",
+      "sha256": "8155639362f9e8f66403110ac7b35811474dc2e25a94342a55f9d655235e811e"
+    },
+    {
+      "path": "tools/tc.mjs",
+      "role": "tools",
+      "sha256": "1632f2d9d2bba9cbc09babeb74387a2206b46087ba4895c1574239ea9eeb04c3"
+    },
+    {
+      "path": "tsconfig.json",
+      "role": "build",
+      "sha256": "93aa400c4b311ea162e6e0bb24c3857d803e8c056bd10fc234024cd41f19aa4d"
+    },
+    {
+      "path": "tsconfig.test.json",
+      "role": "build",
+      "sha256": "fd090bd47dd920f0074ebd2751f8a989f8baae7c811355204760e608945c38e7"
+    },
+    {
+      "path": "vitest.config.mts",
+      "role": "build",
+      "sha256": "e2fdd2bf7f8df7af12946521c6dc4b522d67331f0ba4f1a877c267928cbf1c57"
+    },
+    {
+      "path": "vscode.md",
+      "role": "docs",
+      "sha256": "bf010e504d8960a670f7195e2fc0b20f8204ead2b64e98fedd43cbb5d5f49a3a"
+    }
+  ]
+}

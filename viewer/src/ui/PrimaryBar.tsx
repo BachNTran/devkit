@@ -12,6 +12,7 @@ import { goItem } from '../lib/actions';
 import { AgentsBadge } from './Agents';
 import { ChatBadge } from './Chat';
 import { AttentionBadge } from './Attention';
+import { ChecksStatus } from './Checks';
 import type { ModuleView } from '../types';
 
 type Tab = 'docs' | 'system' | 'work' | 'releases' | 'devkit' | 'backlog' | 'analysis';
@@ -315,6 +316,7 @@ export function ReleasesPage() {
     <PageShell title="Releases" sub={`${all.length} releases in ${groups.length} project${groups.length === 1 ? '' : 's'} · scope locked before work starts`} testid="releases-page">
       <div className="min-h-0 flex-1 overflow-y-auto p-3 md:p-5" data-testid="release-tabs">
         <div className="mx-auto grid max-w-[900px] grid-cols-[minmax(0,1fr)] gap-5">
+          <ChecksStatus />
           {groups.map(({ repo, rs }) => {
             const rm = ix.model.workspace.repos.find((x) => x.id === repo)?.module;
             return (

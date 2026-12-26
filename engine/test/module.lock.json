@@ -1,13 +1,13 @@
 {
   "devkit": 1,
   "module": "engine.fixtures",
-  "hash": "sha256:6be915aee54a86fb15790965447b7aae660892e0cf74af483fadd826a05a85b5",
-  "closure": "sha256:2c169530944d3f95f2bfc69cd72a57209501ffed208186b93970ef7c53c7c9e2",
+  "hash": "sha256:fefd9081c969fbd901e29ee0f8fdebae602669c5e39fc6baf0ff9cd67611de4f",
+  "closure": "sha256:bda8ba16ce03e79404282658de18ee57183bb402073bfefff72b058a238a3606",
   "files": [
     {
       "path": "fixtures/mini.model.json",
       "role": "fixtures",
-      "sha256": "b2a76f04b7e5928353322fd19c027fb7777323e36f3b3c7f0db9aceecc2f4206"
+      "sha256": "b7cf6788346d0c5187f6da81a3a918e805f3b1d7581726e53801fb3a2104d906"
     },
     {
       "path": "fixtures/mini/devkit.workspace.yaml",

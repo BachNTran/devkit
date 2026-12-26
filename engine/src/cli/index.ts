@@ -18,6 +18,9 @@ import { listChats, postChat, readChat, type ChatFrom } from "../write/chat.ts";
 import { json as toJson, safeWrite, writeAtomic } from "../write/files.ts";
 import { commitRecords, initRecords, migrateRecords, RECORDS_BRANCH } from "../write/records.ts";
 import { writeAutopilotState } from "../write/autopilot.ts";
+import { finishChecks, listChecks } from "../write/checks.ts";
+import { anthropicKey } from "../write/secrets.ts";
+import { spawnSync } from "node:child_process";
 
 const HELP = `devkit — turn module files into a navigable model
 
@@ -56,6 +59,12 @@ usage: devkit <command> [options]      (workspace = --root <dir> or nearest devk
   records migrate [--dry-run]               move work/chat, work/agents, work/inbox into the records dir
   autopilot state [--json]                  write <records dir>/autopilot/state.json (run, releases, questions, agents)
                                             and print its one-line summary; tools/watchdog.sh reads it (WAY-22)
+  checks pending [--json]                   run-checks requests the owner made on the hub, oldest first (SPEC §4.12)
+  checks done <id> --result pass|fail [--summary "..."] [--by <name>]
+                                            report a run of tools/check.sh; the hub shows the last result
+  secrets env                               exit 0 when an Anthropic API key is set on the hub, else 1; prints nothing
+  secrets exec -- <command> [args...]       run <command> with ANTHROPIC_API_KEY set from the key (never printed);
+                                            exits with its code; 1 when no key is set (SPEC §4.13)
   export -o <file> [--now <iso>]            write model.json (--now fixes generatedAt, for reproducible files)
   serve [--port 4477] [--host 127.0.0.1] [--viewer <dist>] [--allow-origin <origin>,...] [--allow-host <name>,...]
                                             HTTP API (+ static viewer); browsers only from its own origin
@@ -316,6 +325,36 @@ export async function main(argv: string[]): Promise<number> {
       const { state } = writeAutopilotState(buildWorkspace(root));
       console.log(args.flags.json ? JSON.stringify(state, null, 2) : state.summary);
       return 0;
+    }
+    case "checks": {
+      const b = buildWorkspace(root);
+      const sub = args._[1];
+      if (sub === "pending" && !args._[2]) {
+        const list = listChecks(b, "pending");
+        if (args.flags.json) { console.log(JSON.stringify(list, null, 2)); return 0; }
+        for (const r of list) console.log(`${r.id} ${r.at}${r.module ? ` from ${r.module}${r.facet ? ` · ${r.facet}` : ""}` : ""}`);
+        if (!list.length) console.log("no checks requested");
+        return 0;
+      }
+      if (sub === "done" && args._[2] && !args._[3]) {
+        const r = finishChecks(b, { id: args._[2], result: str(args.flags.result) ?? "", summary: str(args.flags.summary), by: str(args.flags.by) });
+        console.log(`${r.id} done: ${r.done!.result}${r.done!.summary ? ` · ${r.done!.summary}` : ""}`);
+        return 0;
+      }
+      throw new WriteError("usage: devkit checks pending [--json] | devkit checks done <id> --result pass|fail [--summary \"...\"]");
+    }
+    case "secrets": {
+      // SPEC §4.13: the key never reaches stdout, stderr or an argument list; only the child's environment
+      const sub = args._[1];
+      if (sub === "env" && !args._[2]) return anthropicKey(root) ? 0 : 1;
+      if (sub === "exec" && args._[2]) {
+        const key = anthropicKey(root);
+        if (!key) { process.stderr.write("devkit: no Anthropic API key is set (enter it on the hub: Dev kit, Settings)\n"); return 1; }
+        const r = spawnSync(args._[2], args._.slice(3), { stdio: "inherit", env: { ...process.env, ANTHROPIC_API_KEY: key } });
+        if (r.error) { process.stderr.write(`devkit: cannot run ${args._[2]}: ${(r.error as NodeJS.ErrnoException).code ?? "error"}\n`); return 127; }
+        return r.status ?? 1;
+      }
+      throw new WriteError("usage: devkit secrets env | devkit secrets exec -- <command> [args...]");
     }
     case "export": {
       const out = str(args.flags.o) ?? str(args.flags.out);

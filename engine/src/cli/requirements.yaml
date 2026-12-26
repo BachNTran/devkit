@@ -29,3 +29,9 @@ requirements:
 - id: ENG-REQ-210
   title: Autopilot state command and watchdog
   text: "devkit autopilot state [--json] shall write the autopilot state file and print its one-line summary (with --json, the state); any other autopilot subcommand is a usage error (exit 2). tools/watchdog.sh shall read only that file (after an optional refresh command, skipped with --no-refresh), keep the last state it has seen beside it, and print one line `wake: <reasons> · <summary>` when the owner's latest word is newer than the one seen (answer arrived), an agent finished that had not been seen finished, or the run became stale, and print nothing otherwise; the first check only records what it sees, except a stale run; with --every <minutes> it repeats until a check wakes, then exits 0 (SPEC §4.11, WAY-22, WI-0074)."
+- id: ENG-REQ-211
+  title: Checks commands
+  text: "devkit checks pending [--json] shall list the pending run-checks requests, oldest first; devkit checks done <id> --result pass|fail [--summary <text>] [--by <name>] shall report a run with finishChecks; any other checks subcommand, or a refused report, is an error (exit 2) (SPEC §4.12, WI-0076)."
+- id: ENG-REQ-212
+  title: Secrets commands for a launcher
+  text: "devkit secrets env shall print nothing and exit 0 when an Anthropic API key is stored, 1 when none is; devkit secrets exec -- <command> [args...] shall run the command with ANTHROPIC_API_KEY set to the key in its environment only (never on stdout, stderr or its arguments) and exit with its code, or exit 1 with a message naming no key when none is stored (SPEC §4.13, WI-0079)."

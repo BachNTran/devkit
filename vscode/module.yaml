@@ -1,0 +1,33 @@
+devkit: 1
+id: vscode
+title: VS Code extension
+kind: tool
+layer: platform
+summary: The dev kit inside VS Code (desktop and browser) — modules, facets, docs, status, asks, notes, agents and chat over the hub's HTTP API.
+description: |
+  A web-compatible VS Code extension (WI-0078). A side bar of repos and modules with their status and the
+  dev kit / content mark, a panel beside the code with the module's facet diagram and doc ("Go to source"
+  from a block), a status bar with the module's status, tests and "Needs you", commands to ask an agent about
+  the selection or leave a note, and the director chat. It reads and writes only through the engine's HTTP
+  API, and it never approves: "Approve" opens the hub, which asks for the passcode (WAY-23).
+language: typescript
+default_facet: overview
+requires:
+  - { interface: "engine.api#http_api", as: hub, summary: "model, attention, agents, chat, ask, inbox, events" }
+  - { interface: "engine.fixtures#mini_workspace", as: fixtures, summary: "Test-time only: the fake engine serves its export" }
+entries:                    # MOD-12: where the extension starts
+  - { kind: hook, id: activate, title: editor starts, trigger: "VS Code has started with the extension installed", runs: src/extension.ts }
+artifacts:
+  source: [src/*.ts]
+  build: [package.json, package-lock.json, tsconfig.json, tsconfig.test.json, vitest.config.mts, tools/pack.mjs, media/*]
+  tools: [tools/tc.mjs]
+  requirements: [requirements.yaml]
+  testplan: [testplan.yaml]
+  tests: [test/*.test.ts]
+  fakes: [test/fake-engine.ts, test/stub-vscode.ts]
+  docs: [vscode.md, NOTES.md]
+  facets: [facets/*]
+verify:
+  - env: host
+    title: Vitest in the dev container (fake engine on 127.0.0.1, stub VS Code API, packaging)
+    run: node tools/tc.mjs

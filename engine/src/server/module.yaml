@@ -22,7 +22,12 @@ provides:
       - { name: "POST /api/work/:id/thread", signature: "{ from, kind, text, open?, answers? }", summary: Append to a thread }
       - { name: "PUT /api/modules/:id/facets/:facetId", signature: "FacetFile | FacetView (+ layout)", summary: Validate and write a facet }
       - { name: "GET /api/file", signature: "?module=<id>&path=<artifact path>", summary: "One artifact, read-only, confined to the module's artifacts (SPEC §5.2)" }
-      - { name: "GET /api/editor", summary: "Where \"Open in editor\" goes: {configured, url?, root?, token?} (SPEC §5.3)" }
+      - { name: "GET /api/editor", summary: "Where \"Open in editor\" goes: {configured, session?, url?, root?, token?}; url and token only to an approver session (SPEC §5.3)" }
+      - { name: "GET /api/checks", summary: "Run-checks requests: {at, pending, last} (SPEC §4.12)" }
+      - { name: "POST /api/checks/request", signature: "{ module?, facet? }", summary: "Queue a run-checks request for the director; the hub's own origin only (SPEC §4.12)" }
+      - { name: "GET /api/secrets", summary: "Is the user's API key set: {anthropicKey, last4?}, never the key (SPEC §4.13)" }
+      - { name: "POST /api/secrets/anthropic-key", signature: "{ key } + Authorization: Bearer <token>", summary: "Store or replace the user's Anthropic API key in the data dir (own origin, passcode)" }
+      - { name: "DELETE /api/secrets/anthropic-key", signature: "Authorization: Bearer <token>", summary: "Remove the stored key (own origin, passcode)" }
       - { name: "GET /api/agents", summary: "Live agent status feed: {at, agents, releases} (SPEC §4.5); SSE event `agents` on change" }
       - { name: "POST /api/agents", signature: "{ id, role?, item?, release?, doing?, state? }", summary: "Post an agent's status (SPEC §4.5)" }
       - { name: "GET /api/attention", summary: "Everything waiting on the owner, ranked and grouped by topic (SPEC §4.7)" }
